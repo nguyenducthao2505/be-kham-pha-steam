@@ -6,9 +6,18 @@ const ZONES = {
   E: { n: 'Kỹ thuật', ic: '🏗️', c1: '#fb8500', c2: '#b85c00', em: ['🧱', '🧩', '⚖️'] },
   A: { n: 'Nghệ thuật', ic: '🎨', c1: '#ff70a6', c2: '#c9184a', em: ['🎹', '🖍️', '🦋'] },
   M: { n: 'Toán học', ic: '🔢', c1: '#9d4edd', c2: '#5a189a', em: ['🥭', '🔺', '➕'] },
+  L: { n: 'Ngôn ngữ', ic: '🔤', c1: '#06d6a0', c2: '#078c68', em: ['📖', '✍️', '🇬🇧'] },
+  W: { n: 'Cuộc sống', ic: '🌏', c1: '#ef476f', c2: '#a4133c', em: ['🕐', '💵', '🆘'] },
   B: { n: 'Trí não', ic: '🧠', c1: '#ffbe0b', c2: '#c48a00', em: ['🃏', '🌀', '✨'] }
 };
 const BRAIN = { L: ['🧩', 'Não trái', 'Logic, số, chữ, trình tự'], R: ['🌈', 'Não phải', 'Sáng tạo, hình ảnh, âm nhạc, không gian'], LR: ['⚖️', 'Cả hai', 'Phối hợp hai bên'] };
+const AGES = { 1: ['🌱', '5–6 tuổi'], 2: ['🌿', '7–8 tuổi'], 3: ['🌳', '9–10 tuổi'] };
+// trò cũ thiên về bé nhỏ: chỉ hiện ở cấp 5–8 tuổi
+const OLD_AGES = { habitat: [1, 2], senses: [1, 2], weather: [1, 2], daynight: [1, 2], healthy: [1, 2], vehicle: [1, 2], more: [1, 2], size: [1, 2], addsub: [1, 2], count: [1, 2], shapes: [1, 2], letter: [1, 2], feed: [1, 1], life: [1, 2], origin: [1, 2], traffic: [1, 3], mix: [1, 2], shadow: [1, 2], balance: [1, 2], copy: [1, 3], float: [1, 2], magnet: [1, 3] };
+ACTS.forEach(a => { a.ages = a.ages || OLD_AGES[a.id] || [1, 3]; });
+const forAge = a => AGE() >= a.ages[0] && AGE() <= a.ages[1];
+const ageTag = a => a.ages[0] === 1 && a.ages[1] === 3 ? '' : `<span class="agetag">${a.ages[0] === a.ages[1] ? AGES[a.ages[0]][1] : AGES[a.ages[0]][1].split(' ')[0].split('–')[0] + '–' + AGES[a.ages[1]][1]}</span>`;
+function setAge(n) { settings.age = n; save(); toast(AGES[n][0] + ' ' + AGES[n][1]); route(); }
 const brainBadge = b => `<span class="bb ${b}">${BRAIN[b][0]}</span>`;
 const accuracy = id => { const s = progress.stats[id]; return s && s.total ? s.ok / s.total : null; };
 
@@ -28,6 +37,7 @@ function home() {
   const L = progress.left, R = progress.right, T = Math.max(1, L + R);
   $('#app').innerHTML = `<div class="home">
     <div class="hero">${Mascot.html('big')}<div class="bubble">👋 ${settings.childName ? escapeHtml(settings.childName) + ' ơi, ' : ''}<b>khám phá</b> nào!</div></div>
+    <div class="agesel">${[1, 2, 3].map(n => `<button class="agebtn ${AGE() === n ? 'sel' : ''}" onclick="setAge(${n})">${AGES[n][0]} ${AGES[n][1]}</button>`).join('')}</div>
     <div class="brainbar" onclick="go('#/brain')">
       <span class="side l">🧩 <b>${L}</b></span>
       <div class="meter"><i class="l" style="width:${L / T * 100}%"></i><i class="r" style="width:${R / T * 100}%"></i><span class="brain-ic">🧠</span></div>
@@ -36,7 +46,7 @@ function home() {
     <div class="zones">${Object.entries(ZONES).map(([k, z], i) => `<button class="zone pop-in" style="--c1:${z.c1};--c2:${z.c2};animation-delay:${i * 90}ms" onclick="go('#/z/${k}')">
         <span class="zl">${k === 'B' ? '🧠' : k}</span><span class="zic">${z.ic}</span><span class="zn">${z.n}</span>
         <span class="zem">${z.em.map((e, j) => `<i style="animation-delay:${-j * .7}s">${e}</i>`).join('')}</span>
-        <span class="zcount">${ACTS.filter(a => a.zone === k).length} trò</span></button>`).join('')}</div>
+        <span class="zcount">${ACTS.filter(a => a.zone === k && forAge(a)).length} trò</span></button>`).join('')}</div>
     <div class="dock">
       <button class="dk" onclick="go('#/b/L')">🧩<small>Não trái</small></button>
       <button class="dk" onclick="go('#/b/R')">🌈<small>Não phải</small></button>
@@ -56,7 +66,7 @@ function list(title, acts, z) {
     <div class="agrid">${acts.map((a, i) => { const acc = accuracy(a.id); const st = acc == null ? 0 : acc > .85 ? 3 : acc > .6 ? 2 : 1;
       return `<button class="acard pop-in" style="--c1:${ZONES[a.zone].c1};--c2:${ZONES[a.zone].c2};animation-delay:${i * 60}ms" onclick="go('#/a/${a.id}')">
         <span class="aic">${I(a.ic)}</span><span class="an">${a.name}</span><span class="as">${a.sub}</span>
-        ${brainBadge(a.brain)}<span class="ast">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span></button>`; }).join('')}</div></div>`;
+        ${brainBadge(a.brain)}${ageTag(a)}<span class="ast">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span></button>`; }).join('')}</div></div>`;
 }
 
 /* ---- Giải thích não trái / não phải ---- */
@@ -96,10 +106,11 @@ function parentGate(ok) {
 /* ---- Góc bố mẹ ---- */
 function parent() {
   setTitle('Góc bố mẹ');
-  const rows = ACTS.map(a => { const s = progress.stats[a.id] || { ok: 0, total: 0, plays: 0 }; return `<tr><td>${I(a.ic)}</td><td>${a.name}</td><td>${ZONES[a.zone].n}</td><td>${BRAIN[a.brain][1]}</td><td>${s.plays}</td><td>${s.total ? Math.round(s.ok / s.total * 100) + '%' : '–'}</td></tr>`; }).join('');
+  const rows = ACTS.map(a => { const s = progress.stats[a.id] || { ok: 0, total: 0, plays: 0 }; return `<tr><td>${I(a.ic)}</td><td>${a.name}</td><td>${ZONES[a.zone].n}</td><td>${BRAIN[a.brain][1]}</td><td>${AGES[a.ages[0]][1].split(' ')[0].split('–')[0]}–${AGES[a.ages[1]][1]}</td><td>${s.plays}</td><td>${s.total ? Math.round(s.ok / s.total * 100) + '%' : '–'}</td></tr>`; }).join('');
   $('#app').innerHTML = `<div class="parent">
     <section><h3>Thiết lập</h3>
       <label>Tên của bé <input id="pName" value="${escapeHtml(settings.childName)}" maxlength="20" placeholder="VD: Mina"></label>
+      <label>Lứa tuổi của bé <select id="pAge">${[1, 2, 3].map(n => `<option value="${n}">${AGES[n][0]} ${AGES[n][1]}</option>`).join('')}</select></label>
       <label>Nhạc nền <select id="pMusic"><option value="1">Bật</option><option value="0">Tắt</option></select></label>
       <label>Hiệu ứng âm thanh <select id="pSfx"><option value="1">Bật</option><option value="0">Tắt</option></select></label>
       <label>Giới hạn thời gian chơi mỗi lượt <select id="pLimit">${[0, 10, 15, 20, 30, 45].map(v => `<option value="${v}">${v ? v + ' phút' : 'Không giới hạn'}</option>`).join('')}</select></label>
@@ -107,13 +118,14 @@ function parent() {
     </section>
     <section><h3>Tiến bộ của bé</h3>
       <p>⭐ Tổng sao: <b>${progress.stars}</b> · 🧩 Não trái: <b>${progress.left}</b> · 🌈 Não phải: <b>${progress.right}</b> · ⏱️ Hôm nay: <b>${Math.round(Timer.today() / 60)}</b> phút</p>
-      <div class="tbl"><table><tr><th></th><th>Trò chơi</th><th>Khu</th><th>Nhóm</th><th>Lượt</th><th>Đúng</th></tr>${rows}</table></div>
+      <div class="tbl"><table><tr><th></th><th>Trò chơi</th><th>Khu</th><th>Nhóm</th><th>Tuổi</th><th>Lượt</th><th>Đúng</th></tr>${rows}</table></div>
     </section>
     <section><h3>Về ứng dụng</h3>
-      <p>${ACTS.length} hoạt động theo 5 lĩnh vực STEAM (Khoa học, Công nghệ, Kỹ thuật, Nghệ thuật, Toán) và khu Trí não, dành cho trẻ 5–6 tuổi. Không dùng giọng nói: mọi hướng dẫn bằng hình ảnh và bàn tay chỉ mẫu; nút 💡 ở mỗi trò cho bé xem gợi ý. Chạy hoàn toàn không cần mạng, không quảng cáo.</p>
+      <p>${ACTS.length} hoạt động theo 5 lĩnh vực STEAM (Khoa học, Công nghệ, Kỹ thuật, Nghệ thuật, Toán) cùng các khu Ngôn ngữ, Cuộc sống và Trí não, dành cho trẻ 5–10 tuổi, chia 3 cấp tuổi. Mỗi cấp chỉ hiện các trò phù hợp và độ khó tự điều chỉnh. Không dùng giọng nói: mọi hướng dẫn bằng hình ảnh và bàn tay chỉ mẫu; nút 💡 ở mỗi trò cho bé xem gợi ý. Chạy hoàn toàn không cần mạng, không quảng cáo.</p>
       <p class="mut">Mỗi hoạt động gắn nhãn 🧩 (thiên về logic, ngôn ngữ, con số) hoặc 🌈 (thiên về hình ảnh, sáng tạo, âm nhạc, không gian). Đây là cách phân nhóm để cân bằng hoạt động, không phải chẩn đoán năng lực của trẻ.</p>
       <button class="btn red" id="pReset">Xoá toàn bộ tiến trình</button>
     </section></div>`;
+  $('#pAge').value = AGE(); $('#pAge').onchange = e => { settings.age = +e.target.value; save(); };
   $('#pSfx').value = settings.sfx ? '1' : '0'; $('#pMusic').value = settings.music ? '1' : '0';
   $('#pMusic').onchange = e => { settings.music = e.target.value === '1'; save(); $('#btnMusic').classList.toggle('off', !settings.music); settings.music ? Music.start() : Music.stop(); }; $('#pLimit').value = settings.limit;
   $('#pName').oninput = e => { settings.childName = e.target.value.trim(); save(); };
@@ -146,11 +158,11 @@ function route() {
   const h = location.hash || '#/'; const app = $('#app');
   app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); app.scrollTop = 0;
   const p = h.slice(2).split('/');
-  if (p[0] === 'z' && ZONES[p[1]]) return list(ZONES[p[1]].n, ACTS.filter(a => a.zone === p[1]), p[1]);
-  if (p[0] === 'b' && BRAIN[p[1]]) return list(BRAIN[p[1]][0] + ' ' + BRAIN[p[1]][1], ACTS.filter(a => a.brain === p[1] || a.brain === 'LR'));
+  if (p[0] === 'z' && ZONES[p[1]]) return list(ZONES[p[1]].n, ACTS.filter(a => a.zone === p[1] && forAge(a)), p[1]);
+  if (p[0] === 'b' && BRAIN[p[1]]) return list(BRAIN[p[1]][0] + ' ' + BRAIN[p[1]][1], ACTS.filter(a => (a.brain === p[1] || a.brain === 'LR') && forAge(a)));
   if (p[0] === 'a' && p[1] === 'music') Music.stop(); else if (settings.music && !$('.intro')) Music.start();
   if (p[0] === 'a') { const a = ACTS.find(x => x.id === p[1]); if (a) { setTitle(a.name); document.body.dataset.zone = a.zone; return a.run(); } }
-  if (p[0] === 'random') { const a = pick(ACTS.filter(a => a.id !== 'breathe')); return go('#/a/' + a.id); }
+  if (p[0] === 'random') { const a = pick(ACTS.filter(a => a.id !== 'breathe' && forAge(a))); return go('#/a/' + a.id); }
   if (p[0] === 'brain') return brainPage();
   if (p[0] === 'stickers') return stickers();
   if (p[0] === 'gallery') return gallery();

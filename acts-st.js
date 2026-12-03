@@ -157,7 +157,7 @@ const CODE_LEVELS = [
 act({ id: 'code', zone: 'T', brain: 'L', ic: '🤖', name: 'Lập trình cho Nghé', sub: 'Xếp mũi tên đưa Nghé tới bó cỏ',
   run() {
     const tok = ++screenTok, me = this; played(me.id);
-    let lv = Math.min(store.get('codeLv', 0), CODE_LEVELS.length - 1);
+    let lv = Math.min(Math.max(store.get('codeLv', 0), byAge(0, 3, 6)), CODE_LEVELS.length - 1);
     const DIR = { u: [0, -1, '⬆️'], d: [0, 1, '⬇️'], l: [-1, 0, '⬅️'], r: [1, 0, '➡️'] };
     const first = firstTime(me.id);
     function level() {

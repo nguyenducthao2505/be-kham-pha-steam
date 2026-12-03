@@ -7,7 +7,7 @@ const PAL = ['#e63946', '#fb8500', '#ffb703', '#ffd6a5', '#52b788', '#2a9d8f', '
 act({ id: 'copy', zone: 'E', brain: 'R', ic: '🧱', name: 'Xếp gạch theo mẫu', sub: 'Tô ô cho giống hình mẫu',
   run() {
     const tok = ++screenTok, me = this; played(me.id); let lv = 0; const first = firstTime(me.id);
-    const LV = [[3, 2], [3, 3], [4, 3], [4, 4], [5, 4], [5, 5]];
+    const LV = byAge([[3, 2], [3, 3], [4, 3], [4, 4], [5, 4], [5, 5]], [[4, 3], [4, 4], [5, 4], [5, 5], [6, 4]], [[5, 4], [5, 5], [6, 5], [6, 6], [7, 5]]);
     function level() {
       const [N, nc] = LV[lv]; const cols = sample(['#e63946', '#ffb703', '#219ebc', '#52b788', '#8e44ad'], nc);
       let target; do { target = Array.from({ length: N * N }, () => Math.random() < .55 ? rnd(0, nc - 1) : -1); } while (target.filter(v => v >= 0).length < N);
@@ -84,7 +84,7 @@ function drawScene(type, W, H) {
 act({ id: 'puzzle', zone: 'E', brain: 'R', ic: '🧩', name: 'Ghép tranh quê hương', sub: 'Đổi chỗ mảnh ghép cho đúng',
   run() {
     const tok = ++screenTok, me = this; played(me.id); let lv = 0; const first = firstTime(me.id);
-    const LV = [['dongque', 2], ['bien', 2], ['trungthu', 3], ['phoco', 3], ['vuonhoa', 3], ['dongque', 4]];
+    const LV = byAge([['dongque', 2], ['bien', 2], ['trungthu', 3], ['phoco', 3], ['vuonhoa', 3], ['dongque', 4]], [['dongque', 3], ['bien', 3], ['trungthu', 4], ['phoco', 4], ['vuonhoa', 4]], [['dongque', 4], ['bien', 4], ['trungthu', 5], ['phoco', 5], ['vuonhoa', 6]]);
     function level() {
       const [sc, N] = LV[lv]; const src = drawScene(sc, 600, 600);
       let order; do { order = shuffle([...Array(N * N).keys()]); } while (order.every((v, i) => v === i));
@@ -367,7 +367,7 @@ act({ id: 'mix', zone: 'A', brain: 'R', ic: '🧪', name: 'Pha màu kỳ diệu'
 act({ id: 'mirror', zone: 'A', brain: 'R', ic: '🦋', name: 'Hình đối xứng', sub: 'Tô nửa còn lại như soi gương',
   run() {
     const tok = ++screenTok, me = this; played(me.id); let lv = 0; const first = firstTime(me.id);
-    const LV = [[4, 4, 1], [4, 4, 2], [6, 5, 2], [6, 5, 3], [6, 6, 3], [8, 6, 3]];
+    const LV = byAge([[4, 4, 1], [4, 4, 2], [6, 5, 2], [6, 5, 3], [6, 6, 3], [8, 6, 3]], [[6, 5, 2], [6, 6, 3], [8, 6, 3], [8, 7, 3]], [[8, 6, 3], [8, 8, 3], [10, 8, 4], [10, 10, 4]]);
     function level() {
       const [C, R, nc] = LV[lv]; const H = C / 2; const cols = sample(['#e63946', '#ffb703', '#219ebc', '#52b788', '#8e44ad', '#ff8fab'], nc);
       let left; do { left = Array.from({ length: R * H }, () => Math.random() < .5 ? rnd(0, nc - 1) : -1); } while (left.filter(v => v >= 0).length < R);

@@ -24,7 +24,7 @@ const ART = {
   xemay: `<svg viewBox="0 0 100 100"><circle cx="22" cy="72" r="14" fill="#343a40"/><circle cx="22" cy="72" r="6" fill="#adb5bd"/><circle cx="80" cy="72" r="14" fill="#343a40"/><circle cx="80" cy="72" r="6" fill="#adb5bd"/><path d="M22 72 L40 52 H66 L80 72" stroke="#495057" stroke-width="5" fill="none"/><path d="M36 50 Q50 36 66 48 L70 58 H38Z" fill="#e63946"/><path d="M66 48 L74 30 H84" stroke="#495057" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="40" y="40" width="22" height="7" rx="3" fill="#343a40"/></svg>`
 };
 /* Vẽ một đồ vật: tên trong ART → SVG; còn lại coi là emoji */
-const I = k => ART[k] ? `<span class="art">${ART[k]}</span>` : `<span class="emo">${k}</span>`;
+const I = k => k.startsWith('__') ? `<span class="txt word2">${k.slice(2)}</span>` : ART[k] ? `<span class="art">${ART[k]}</span>` : `<span class="emo">${k}</span>`;
 const SVGI = k => ART[k] ? ART[k] : `<svg viewBox="0 0 100 100"><text x="50" y="62" font-size="64" text-anchor="middle" dominant-baseline="middle">${k}</text></svg>`;
 
 /* Hình dán thưởng (mở dần theo số sao) */

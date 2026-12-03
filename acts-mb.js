@@ -13,7 +13,7 @@ function scatter(n, e, cls = '') { // xếp đồ vật lộn xộn nhưng khôn
 act({ id: 'count', zone: 'M', brain: 'L', ic: '🥭', name: 'Đếm ở chợ quê', sub: 'Có bao nhiêu quả?',
   run() {
     runQuiz(this, { rounds: 10, make(i) {
-      const max = i < 4 ? 5 : 10; const n = rnd(1, max), e = pick(FRUITS);
+      const max = byAge(i < 4 ? 5 : 10, 20); const n = rnd(1, max), e = pick(FRUITS);
       return { q: `${I('🧺')} = <span class="qmark">?</span>`, tip: 'Đếm xem có bao nhiêu', visual: `<div class="basket">${scatter(n, e)}</div>`,
         options: numOpts(n, 1, max).map(v => ({ html: numCard(v) + dots(v), ok: v === n })),
         explain: `<span class="num">${n}</span>` };
@@ -120,25 +120,29 @@ act({ id: 'addsub', zone: 'M', brain: 'L', ic: '➕', name: 'Thêm và bớt', s
 act({ id: 'sudoku', zone: 'M', brain: 'L', ic: '🔢', name: 'Sắp xếp hình', sub: 'Mỗi hàng, mỗi cột không trùng',
   run() {
     const tok = ++screenTok, me = this; played(me.id); let lv = 0; const first = firstTime(me.id);
-    const LV = [3, 4, 5, 6, 7, 8];
+    const N = byAge(4, 4, 6); const LV = N === 4 ? byAge([3, 4, 5, 6, 7, 8], [6, 7, 8, 9, 10]) : [8, 10, 12, 14, 16];
     function level() {
-      const icons = sample(['🥭', '🐃', '🌸', '⭐', '🐟', 'nonla', '🍉', '🦋'], 4);
-      const base = [[0, 1, 2, 3], [2, 3, 0, 1], [1, 0, 3, 2], [3, 2, 1, 0]];
-      const pr = shuffle([0, 1, 2, 3]), rows = shuffle([0, 1, 2, 3]), cols = shuffle([0, 1, 2, 3]);
-      const sol = rows.map(r => cols.map(c => pr[base[r][c]]));
-      const blanks = new Set(sample([...Array(16).keys()], LV[lv])); const cur = {};
-      $('#app').innerHTML = `<div class="quiz sudo">${topBar(`${icons.map(I).join('')}`, `Màn ${lv + 1}/${LV.length}: mỗi hàng và mỗi cột có đủ 4 hình, không trùng`)}
-        <div class="grid sk" style="--n:4">${[...Array(16).keys()].map(k => `<div class="cell ${blanks.has(k) ? 'blank' : 'given'}" data-k="${k}">${blanks.has(k) ? '' : I(icons[sol[(k / 4) | 0][k % 4]])}</div>`).join('')}</div>
+      const icons = N === 4 ? sample(['🥭', '🐃', '🌸', '⭐', '🐟', 'nonla', '🍉', '🦋'], 4) : ['__1', '__2', '__3', '__4', '__5', '__6'];
+      const bw = N === 4 ? 2 : 3, bh = 2; // khối 2×2 hoặc 2×3
+      const base = Array.from({ length: N }, (_, r) => Array.from({ length: N }, (_, c) => (c + (r % bh) * bw + Math.floor(r / bh)) % N));
+      const pr = shuffle([...Array(N).keys()]);
+      const bandR = shuffle([...Array(N / bh).keys()]).flatMap(b => shuffle([...Array(bh).keys()]).map(x => b * bh + x));
+      const bandC = shuffle([...Array(N / bw).keys()]).flatMap(b => shuffle([...Array(bw).keys()]).map(x => b * bw + x));
+      const sol = bandR.map(r => bandC.map(c => pr[base[r][c]]));
+      const blanks = new Set(sample([...Array(N * N).keys()], LV[lv])); const cur = {};
+      $('#app').innerHTML = `<div class="quiz sudo">${topBar(`${icons.map(I).join('')}`, `Màn ${lv + 1}/${LV.length}: mỗi hàng, mỗi cột${N === 6 ? ' và mỗi khối 2×3' : ''} có đủ các hình, không trùng`)}
+        <div class="grid sk ${N === 6 ? 'six' : ''}" style="--n:${N}">${[...Array(N * N).keys()].map(k => `<div class="cell ${blanks.has(k) ? 'blank' : 'given'} ${N === 6 && k % 6 === 2 ? 'brm' : ''} ${N === 6 && [1, 3].includes((k / 6) | 0) ? 'bbm' : ''}" data-k="${k}">${blanks.has(k) ? '' : I(icons[sol[(k / N) | 0][k % N]])}</div>`).join('')}</div>
         <div class="palette">${icons.map((ic, k) => `<button class="sw ic" data-v="${k}">${I(ic)}</button>`).join('')}</div></div>`;
       let sel = [...blanks][0]; const cells = $$('.sk .cell');
       const mark = () => cells.forEach(c => c.classList.toggle('sel', +c.dataset.k === sel));
       mark();
-      cells.forEach(c => c.onclick = () => { if (!blanks.has(+c.dataset.k)) return; sel = +c.dataset.k; mark(); sfx.pop(); Hand.stop(); });
-      $('#hintBtn').onclick = () => { const k = [...blanks].find(k => cur[k] !== sol[(k / 4) | 0][k % 4]); if (k == null) return; if (sel !== k) Hand.tap(cells[k], 1); else Hand.tap($(`.sw[data-v="${sol[(k / 4) | 0][k % 4]}"]`), 2); };
-      if (first && lv === 0) setTimeout(() => alive(tok) && Hand.tap($(`.sw[data-v="${sol[(sel / 4) | 0][sel % 4]}"]`), 2), 700);
+      cells.forEach(c => c.onclick = () => { if (!blanks.has(+c.dataset.k) || cur[+c.dataset.k] != null) return; sel = +c.dataset.k; mark(); sfx.pop(); Hand.stop(); });
+      const want = k => sol[(k / N) | 0][k % N];
+      $('#hintBtn').onclick = () => { const k = [...blanks].find(k => cur[k] == null); if (k == null) return; if (sel !== k) Hand.tap(cells[k], 1); else Hand.tap($(`.sw[data-v="${want(k)}"]`), 2); };
+      if (first && lv === 0) setTimeout(() => alive(tok) && Hand.tap($(`.sw[data-v="${want(sel)}"]`), 2), 700);
       $$('.sw.ic').forEach(b => b.onclick = async () => {
         Hand.stop(); if (sel == null) return; const v = +b.dataset.v, c = cells[sel];
-        if (v === sol[(sel / 4) | 0][sel % 4]) { cur[sel] = v; c.innerHTML = I(icons[v]); c.classList.add('ok', 'pop-in'); sfx.ok(); const nx = [...blanks].find(k => cur[k] == null); sel = nx; mark();
+        if (v === want(sel)) { cur[sel] = v; c.innerHTML = I(icons[v]); c.classList.add('ok', 'pop-in'); sfx.ok(); const nx = [...blanks].find(k => cur[k] == null); sel = nx; mark();
           if (nx == null) { sfx.win(); Confetti.burst(); stat(me.id, true); addStar(2, me.brain); await sleep(1400); if (!alive(tok)) return; lv++; if (lv >= LV.length) finish(me, 0, 0); else level(); } }
         else { sfx.bad(); c.classList.add('shake'); setTimeout(() => c.classList.remove('shake'), 500); stat(me.id, false); }
       });
@@ -151,7 +155,7 @@ const MEM_ICONS = ['nonla', 'banhchung', 'aodai', 'denongsao', 'hoasen', 'dieu',
 act({ id: 'memory', zone: 'B', brain: 'R', ic: '🃏', name: 'Lật thẻ trí nhớ', sub: 'Tìm hai thẻ giống nhau',
   run() {
     const tok = ++screenTok, me = this; played(me.id); let lv = 0; const first = firstTime(me.id);
-    const LV = [[6, 3], [8, 4], [12, 4], [16, 4], [20, 5]];
+    const LV = [[6, 3], [8, 4], [12, 4], [16, 4], [20, 5], [24, 6]]; lv = byAge(0, 2, 3);
     function level() {
       const [n, c] = LV[lv]; const ic = sample(MEM_ICONS, n / 2); const deck = shuffle([...ic, ...ic]);
       $('#app').innerHTML = `<div class="quiz mem">${topBar('🃏 = 🃏', `Màn ${lv + 1}/${LV.length}: lật 2 thẻ, tìm cặp giống nhau`)}
@@ -227,7 +231,7 @@ act({ id: 'letter', zone: 'B', brain: 'L', ic: '🔤', name: 'Chữ cái đầu 
 act({ id: 'spot', zone: 'B', brain: 'R', ic: '👀', name: 'Tìm điểm khác nhau', sub: 'Hai tranh khác nhau ở đâu?',
   run() {
     const tok = ++screenTok, me = this; played(me.id); let lv = 0; const first = firstTime(me.id);
-    const LV = [[3, 2], [3, 3], [4, 3], [4, 4], [5, 5]];
+    const LV = byAge([[3, 2], [3, 3], [4, 3], [4, 4], [5, 5]], [[4, 3], [4, 4], [5, 4], [5, 5], [6, 5]], [[5, 4], [5, 5], [6, 5], [6, 6], [7, 6]]);
     function level() {
       const [N, d] = LV[lv]; const pool = sample(['🥭', '🐃', '🌸', '⭐', '🐟', '🍉', '🦋', '🐓', '🌴', '🏮', '🍌', '🐢', '🚲', '🎈', '🌙', '🐝', '🍄', '🐞'], 8);
       const A = Array.from({ length: N * N }, () => pick(pool)); const diff = new Set(sample([...A.keys()], d));
@@ -272,7 +276,7 @@ act({ id: 'firefly', zone: 'B', brain: 'R', ic: '✨', name: 'Bắt đom đóm',
 act({ id: 'maze', zone: 'B', brain: 'R', ic: '🌀', name: 'Mê cung', sub: 'Vẽ đường đưa Nghé về nhà',
   run() {
     const tok = ++screenTok, me = this; played(me.id); let lv = 0; const first = firstTime(me.id);
-    const LV = [4, 5, 6, 7, 8, 9];
+    const LV = byAge([4, 5, 6, 7, 8, 9], [6, 7, 8, 9, 10, 11], [8, 10, 12, 13, 14, 15]);
     function gen(N) { // đào mê cung bằng tìm kiếm theo chiều sâu
       const W = Array.from({ length: N * N }, () => [1, 1, 1, 1]), seen = new Set([0]), st = [0];
       while (st.length) { const c = st[st.length - 1], x = c % N, y = (c / N) | 0;
