@@ -1,0 +1,6 @@
+{
+  "appId": "vn.bekhamphasteam.app",
+  "appName": "Bé Khám Phá STEAM",
+  "webDir": "www",
+  "android": { "backgroundColor": "#9ad6f5" }
+}
