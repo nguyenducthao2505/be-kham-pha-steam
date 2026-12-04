@@ -38,7 +38,7 @@ jobs:
       - name: Chuẩn bị thư mục web
         run: |
           mkdir -p www
-          cp index.html style.css core.js art.js engine.js acts-st.js acts-ea.js acts-mb.js acts-lw.js acts-mx.js app.js manifest.webmanifest icon-192.png icon-512.png www/
+          cp index.html style.css core.js art.js engine.js acts-st.js acts-ea.js acts-mb.js acts-lw.js acts-mx.js acts-cr.js app.js manifest.webmanifest icon-192.png icon-512.png www/
 
       - name: Cài Capacitor
         run: npm install
