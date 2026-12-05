@@ -125,14 +125,14 @@ act({ id: 'dressup', zone: 'A', brain: 'R', ages: [1, 2], ic: '🎩', name: 'Tra
   run() {
     const tok = ++screenTok, me = this; played(me.id);
     const OPT = { hat: ['', 'nonla', '🎩', '👑', '🧢', 'mubaohiem', '🎓', '🎀'], eye: ['', '🕶️', '👓', '🥽'], hold: ['', '🎈', 'dieu', 'denongsao', '🌸', '⚽', '🍦', '📚'], scarf: ['#e63946', '#ffb703', '#219ebc', '#52b788', '#8e44ad', '#ff8fab', '#212529'], bg: ['#bde0fe', '#ffd6e8', '#d8f3dc', '#fff3bf', '#e0c3fc'] };
-    const st = store.get('dress', { hat: 'nonla', eye: '', hold: 'denongsao', scarf: '#e63946', bg: '#bde0fe' });
+    const st = store.get('dress2', { hat: '', eye: '', hold: '', scarf: '#e63946', bg: '#bde0fe' });
     $('#app').innerHTML = `<div class="dress"><div class="dstage" id="ds"></div><div class="dpanel">${['hat', 'eye', 'hold', 'scarf', 'bg'].map(k => `<div class="drow"><span class="dlb">${{ hat: '👒', eye: '👀', hold: '✋', scarf: '🧣', bg: '🖼️' }[k]}</span>${OPT[k].map(v => `<button class="dopt" data-k="${k}" data-v="${v}" ${k === 'scarf' || k === 'bg' ? `style="background:${v}"` : ''}>${k === 'scarf' || k === 'bg' ? '' : v ? I(v) : '🚫'}</button>`).join('')}</div>`).join('')}
       <div class="row"><button class="btn pink" id="dance">💃</button><button class="btn green" id="dok">✅</button></div></div></div>`;
     const render = () => {
       const svg = NGHE_SVG.replace('#e63946', st.scarf).replace('#d62828', st.scarf).replace('<g class="body">', '<g class="body">');
       $('#ds').style.background = st.bg;
       $('#ds').innerHTML = `<div class="dwrap"><div class="mascot big dm">${svg}</div>${st.hat ? `<span class="acc hat">${I(st.hat)}</span>` : ''}${st.eye ? `<span class="acc eye">${I(st.eye)}</span>` : ''}${st.hold ? `<span class="acc hold">${I(st.hold)}</span>` : ''}</div>`;
-      $$('.dopt').forEach(b => b.classList.toggle('sel', st[b.dataset.k] === b.dataset.v)); store.set('dress', st);
+      $$('.dopt').forEach(b => b.classList.toggle('sel', st[b.dataset.k] === b.dataset.v)); store.set('dress2', st);
     };
     $$('.dopt').forEach(b => b.onclick = () => { st[b.dataset.k] = b.dataset.v; sfx.pop(); render(); const a = $('.dwrap'); a.classList.add('pop-in'); Hand.stop(); });
     $('#dance').onclick = () => { $('.dwrap').classList.remove('dancing'); void $('.dwrap').offsetWidth; $('.dwrap').classList.add('dancing'); sfx.win(); Confetti.at($('#ds'), 30); };
