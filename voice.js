@@ -22,7 +22,7 @@ const Voice = {
   async load() { try { const r = await fetch('audio/index.json'); this.keys = new Set(await r.json()); } catch (e) { this.keys = new Set(); } },
   has(t) { const c = this.clean(t); return !!c && this.keys && this.keys.has(this.key(c)); },
   stop() { this.token++; this.queue = []; if (this.cur) { this.cur.pause(); this.cur = null; } Mascot.talk(false); this.sub(''); if (Native.tts) Native.tts.stop().catch(() => {}); },
-  sub(t) { const s = $('#subtitle'); if (!s) return; s.textContent = t; s.classList.toggle('show', !!t && settings.subs); },
+  sub(t, force) { const s = $('#subtitle'); if (!s) return; s.textContent = t; s.classList.toggle('show', !!t && (settings.subs || !!force)); },
   /* Nói một hoặc nhiều câu nối tiếp; trả về Promise khi nói xong */
   say(...parts) {
     if (!settings.voice) return Promise.resolve();
@@ -40,7 +40,7 @@ const Voice = {
       } else if (settings.deviceTts && Native.tts) {
         Mascot.talk(true); this.sub(t);
         Native.tts.speak({ text: t, lang: 'vi-VN', rate: .95, pitch: 1.15, category: 'playback' }).then(fin, fin);
-      } else { this.sub(t); setTimeout(fin, Math.min(4000, 600 + t.length * 45)); }
+      } else { this.sub(t, true); setTimeout(fin, Math.min(4000, 600 + t.length * 45)); }
     });
   },
   /* Câu hướng dẫn của mỗi màn: chỉ đọc khi khác câu trước để không lặp đi lặp lại */

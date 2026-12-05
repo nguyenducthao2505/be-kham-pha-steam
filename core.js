@@ -13,7 +13,9 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('bkps_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('bkps_' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const settings = Object.assign({ rate: 0.9, voice: true, sfx: true, music: true, childName: '', limit: 20, age: 1, subs: true, deviceTts: false }, store.get('settings', {}));
+const settings = Object.assign({ rate: 0.9, voice: true, sfx: true, music: true, childName: '', limit: 20, age: 1, subs: false, deviceTts: false }, store.get('settings', {}));
+/* v1.10: phụ đề mặc định ẩn (đã có giọng đọc) */
+if (!store.get('subsOff1')) { settings.subs = false; store.set('settings', settings); store.set('subsOff1', 1); }
 const progress = Object.assign({ stars: 0, left: 0, right: 0, stats: {}, stickers: [] }, store.get('progress', {}));
 /* Cấp tuổi: 1 = 5–6 tuổi, 2 = 7–8 tuổi, 3 = 9–10 tuổi */
 const AGE = () => settings.age || 1;
