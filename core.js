@@ -13,7 +13,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('bkps_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('bkps_' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const settings = Object.assign({ rate: 0.9, voice: true, sfx: true, music: true, childName: '', limit: 20, age: 1 }, store.get('settings', {}));
+const settings = Object.assign({ rate: 0.9, voice: true, sfx: true, music: true, childName: '', limit: 20, age: 1, subs: true, deviceTts: false }, store.get('settings', {}));
 const progress = Object.assign({ stars: 0, left: 0, right: 0, stats: {}, stickers: [] }, store.get('progress', {}));
 /* Cấp tuổi: 1 = 5–6 tuổi, 2 = 7–8 tuổi, 3 = 9–10 tuổi */
 const AGE = () => settings.age || 1;
@@ -115,40 +115,45 @@ const Confetti = (() => {
   };
 })();
 
-/* ---- Linh vật: Nghé Tò Mò (chú trâu con quàng khăn đỏ) ---- */
+/* ---- Linh vật: Mèo Mít — mèo con lông vàng kiểu mèo quê Việt Nam, quàng khăn đỏ ---- */
 const NGHE_SVG = `<svg viewBox="0 0 120 120"><g class="body">
 <ellipse cx="60" cy="114" rx="30" ry="5" fill="rgba(0,0,0,.12)"/>
-<rect x="38" y="84" width="10" height="24" rx="5" fill="#5c6b73"/><rect x="72" y="84" width="10" height="24" rx="5" fill="#5c6b73"/>
-<ellipse cx="60" cy="82" rx="30" ry="22" fill="#6d7f88"/>
-<ellipse cx="60" cy="88" rx="18" ry="12" fill="#8fa3ad"/>
-<g class="earL"><ellipse cx="22" cy="44" rx="12" ry="6" transform="rotate(-20 22 44)" fill="#6d7f88"/><ellipse cx="22" cy="44" rx="7" ry="3" transform="rotate(-20 22 44)" fill="#f4a3b4"/></g>
-<g class="earR"><ellipse cx="98" cy="44" rx="12" ry="6" transform="rotate(20 98 44)" fill="#6d7f88"/><ellipse cx="98" cy="44" rx="7" ry="3" transform="rotate(20 98 44)" fill="#f4a3b4"/></g>
-<path d="M34 34 Q18 26 22 10 Q30 22 42 26Z" fill="#f1e3c8" stroke="#c9b48a" stroke-width="1.5"/>
-<path d="M86 34 Q102 26 98 10 Q90 22 78 26Z" fill="#f1e3c8" stroke="#c9b48a" stroke-width="1.5"/>
-<ellipse cx="60" cy="46" rx="28" ry="25" fill="#7b8f99"/>
-<path d="M50 24 Q60 16 70 24 Q64 22 60 28 Q56 22 50 24Z" fill="#4f5d64"/>
-<ellipse cx="60" cy="60" rx="18" ry="12" fill="#c9d6dc"/>
-<ellipse cx="53" cy="60" rx="3" ry="2.2" fill="#4f5d64"/><ellipse cx="67" cy="60" rx="3" ry="2.2" fill="#4f5d64"/>
-<circle cx="48" cy="42" r="6" fill="#fff"/><circle cx="72" cy="42" r="6" fill="#fff"/>
-<circle cx="49" cy="43" r="3.6" fill="#222"/><circle cx="71" cy="43" r="3.6" fill="#222"/>
-<circle cx="50" cy="41.5" r="1.3" fill="#fff"/><circle cx="72" cy="41.5" r="1.3" fill="#fff"/>
-<g class="eyelid" style="transform-box:fill-box"><rect x="41" y="35" width="14" height="14" rx="7" fill="#7b8f99"/><rect x="65" y="35" width="14" height="14" rx="7" fill="#7b8f99"/></g>
-<circle cx="38" cy="54" r="4" fill="#ff8fab" opacity=".6"/><circle cx="82" cy="54" r="4" fill="#ff8fab" opacity=".6"/>
-<path class="mouth" style="transform-box:fill-box;transform-origin:50% 0" d="M54 66 Q60 71 66 66 Q60 68 54 66Z" fill="#c1121f"/>
-<path d="M36 68 Q60 80 84 68 L82 76 Q60 86 38 76Z" fill="#e63946"/>
-<path d="M70 76 L80 92 L72 90 L68 96 L64 79Z" fill="#d62828"/>
-<circle cx="60" cy="78" r="3" fill="#ffb703"/>
+<g class="tail"><path d="M84 96 Q112 92 106 64 Q103 52 94 56 Q100 66 96 78 Q92 88 80 88Z" fill="#f2a53a"/><path d="M104 70 q-6 2 -10 -2 M100 82 q-6 1 -9 -4" stroke="#c97a1c" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+<ellipse cx="60" cy="88" rx="27" ry="22" fill="#f2a53a"/>
+<path d="M46 74 Q60 70 74 74 Q72 100 60 104 Q48 100 46 74Z" fill="#fff3dc"/>
+<path d="M38 82 q5 2 7 0 M36 92 q6 2 8 -1 M82 82 q-5 2 -7 0 M84 92 q-6 2 -8 -1" stroke="#c97a1c" stroke-width="3" fill="none" stroke-linecap="round"/>
+<ellipse cx="48" cy="108" rx="8" ry="5" fill="#fff3dc"/><ellipse cx="72" cy="108" rx="8" ry="5" fill="#fff3dc"/>
+<g class="earL"><path d="M28 40 L30 8 L54 26Z" fill="#f2a53a"/><path d="M33 33 L34 16 L47 27Z" fill="#ffb3c1"/></g>
+<g class="earR"><path d="M92 40 L90 8 L66 26Z" fill="#f2a53a"/><path d="M87 33 L86 16 L73 27Z" fill="#ffb3c1"/></g>
+<ellipse cx="60" cy="46" rx="33" ry="28" fill="#f6b04a"/>
+<path d="M60 20 l-4 10 M52 21 l-2 8 M68 21 l2 8" stroke="#c97a1c" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M28 44 l8 2 M28 52 l8 0 M92 44 l-8 2 M92 52 l-8 0" stroke="#c97a1c" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="60" cy="60" rx="17" ry="12" fill="#fff3dc"/>
+<ellipse cx="47" cy="45" rx="7.5" ry="8.5" fill="#fff"/><ellipse cx="73" cy="45" rx="7.5" ry="8.5" fill="#fff"/>
+<ellipse cx="48" cy="46" rx="5.2" ry="6.4" fill="#5fae4f"/><ellipse cx="72" cy="46" rx="5.2" ry="6.4" fill="#5fae4f"/>
+<ellipse cx="48" cy="46.5" rx="2.2" ry="4.8" fill="#1d2a1a"/><ellipse cx="72" cy="46.5" rx="2.2" ry="4.8" fill="#1d2a1a"/>
+<circle cx="50" cy="43" r="1.8" fill="#fff"/><circle cx="74" cy="43" r="1.8" fill="#fff"/>
+<g class="eyelid" style="transform-box:fill-box"><ellipse cx="47" cy="45" rx="8" ry="9" fill="#f6b04a"/><ellipse cx="73" cy="45" rx="8" ry="9" fill="#f6b04a"/></g>
+<circle cx="36" cy="56" r="4.5" fill="#ff8fab" opacity=".55"/><circle cx="84" cy="56" r="4.5" fill="#ff8fab" opacity=".55"/>
+<path d="M56 55 L64 55 L60 60Z" fill="#ff7b93"/>
+<path d="M60 60 q-4 5 -9 2 M60 60 q4 5 9 2" stroke="#8a5a2b" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path class="mouth" style="transform-box:fill-box;transform-origin:50% 0" d="M55 64 Q60 70 65 64 Q60 66 55 64Z" fill="#d6455f"/>
+<path d="M40 58 L22 54 M40 61 L22 62 M80 58 L98 54 M80 61 L98 62" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
+<path d="M36 70 Q60 82 84 70 L82 78 Q60 88 38 78Z" fill="#e63946"/>
+<path d="M68 78 L78 94 L70 92 L66 98 L62 81Z" fill="#d62828"/>
+<circle cx="60" cy="80" r="3" fill="#ffb703"/>
 </g></svg>`;
 const Mascot = {
   html(cls = '') { return `<div class="mascot ${cls}" onclick="Mascot.poke()">${NGHE_SVG}</div>`; },
   each(f) { $$('.mascot').forEach(f); },
   mood(m) { this.each(o => { o.classList.remove('happy', 'sad'); void o.offsetWidth; o.classList.add(m); setTimeout(() => o.classList.remove(m), 1600); }); },
-  poke() { sfx.boing(); this.mood('happy'); }
+  talk(on) { this.each(o => o.classList.toggle('talk', on)); },
+  poke() { sfx.boing(); this.mood('happy'); if (window.Voice) Voice.say(pick(MEOW)); }
 };
 const PRAISE = ['Giỏi quá!', 'Đúng rồi!', 'Tuyệt vời!', 'Con làm tốt lắm!', 'Hoan hô!', 'Xuất sắc!', 'Thông minh quá!', 'Chính xác!'];
 const RETRY = ['Chưa đúng rồi, con thử lại nhé!', 'Gần đúng rồi, thử lần nữa nào!', 'Không sao, con nghĩ thêm chút nữa nhé!'];
 
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
+function toast(msg) { if (window.Voice && Voice.has(msg)) Voice.say(msg); const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
 function setTitle(t) { $('#title').textContent = t; document.title = t + ' – Bé Khám Phá STEAM'; }
 function go(h) { location.hash = h; }
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }

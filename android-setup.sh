@@ -50,6 +50,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // cho phép Mèo Mít nói ngay, không cần bé chạm trước
+        getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
         hideBars();
     }
     @Override
@@ -65,6 +67,10 @@ public class MainActivity extends BridgeActivity {
 }
 JAVA
 fi
+
+# Android 11+: khai báo dịch vụ đọc văn bản (dùng khi bố mẹ bật giọng đọc của máy)
+M=android/app/src/main/AndroidManifest.xml
+grep -q TTS_SERVICE $M || sed -i 's#<application#<queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\n    <application#' $M
 
 # Khoá ký cố định (để cài bản mới đè lên bản cũ) + số phiên bản theo lần build
 N=${GITHUB_RUN_NUMBER:-1}

@@ -147,14 +147,14 @@ act({ id: 'machine', zone: 'T', brain: 'L', ic: '🔌', name: 'Máy móc trong n
     } });
   } });
 
-/* ---- Lập trình cho Nghé: xếp mũi tên rồi bấm chạy ---- */
+/* ---- Lập trình cho Mít: xếp mũi tên rồi bấm chạy ---- */
 const CODE_LEVELS = [
   { n: 4, s: [0, 3], g: [3, 3], w: [] }, { n: 4, s: [3, 3], g: [3, 0], w: [] }, { n: 4, s: [0, 3], g: [3, 0], w: [] },
   { n: 5, s: [0, 4], g: [4, 4], w: [[2, 4]] }, { n: 5, s: [0, 0], g: [4, 4], w: [[1, 1], [3, 3]] }, { n: 5, s: [0, 4], g: [4, 0], w: [[0, 2], [1, 2], [2, 2]] },
   { n: 5, s: [2, 4], g: [2, 0], w: [[2, 2], [1, 2], [3, 2]] }, { n: 6, s: [0, 5], g: [5, 0], w: [[1, 4], [2, 4], [3, 2], [4, 2], [4, 1]] },
   { n: 6, s: [0, 0], g: [5, 5], w: [[0, 2], [1, 2], [2, 2], [4, 3], [4, 4], [4, 5]] }, { n: 6, s: [5, 5], g: [0, 0], w: [[5, 3], [4, 3], [3, 3], [1, 1], [1, 2], [1, 0]] },
   { n: 6, s: [0, 2], g: [5, 2], w: [[2, 1], [2, 2], [2, 3], [3, 3], [3, 4], [4, 1]] }, { n: 6, s: [2, 5], g: [3, 0], w: [[0, 3], [1, 3], [2, 3], [3, 3], [4, 1], [3, 1], [2, 1]] }];
-act({ id: 'code', zone: 'T', brain: 'L', ic: '🤖', name: 'Lập trình cho Nghé', sub: 'Xếp mũi tên đưa Nghé tới bó cỏ',
+act({ id: 'code', zone: 'T', brain: 'L', ic: '🤖', name: 'Lập trình cho Mít', sub: 'Xếp mũi tên đưa Mít tới con cá',
   run() {
     const tok = ++screenTok, me = this; played(me.id);
     let lv = Math.min(Math.max(store.get('codeLv', 0), byAge(0, 3, 6)), CODE_LEVELS.length - 1);
@@ -163,9 +163,9 @@ act({ id: 'code', zone: 'T', brain: 'L', ic: '🤖', name: 'Lập trình cho Ngh
     function level() {
       const L = CODE_LEVELS[lv], N = L.n; let prog = [], running = false;
       const wall = (x, y) => L.w.some(w => w[0] === x && w[1] === y);
-      $('#app').innerHTML = `<div class="quiz code">${topBar(`${Mascot.html('tiny')} ➜ 🌿`, `Màn ${lv + 1}/${CODE_LEVELS.length}: xếp mũi tên rồi bấm ▶️`)}
+      $('#app').innerHTML = `<div class="quiz code">${topBar(`${Mascot.html('tiny')} ➜ 🐟`, `Màn ${lv + 1}/${CODE_LEVELS.length}: xếp mũi tên rồi bấm ▶️`)}
         <div class="code-wrap"><div class="grid" style="--n:${N}">${Array.from({ length: N * N }, (_, k) => { const x = k % N, y = (k / N) | 0;
-          return `<div class="cell ${wall(x, y) ? 'rock' : ''}">${wall(x, y) ? '🪨' : x === L.g[0] && y === L.g[1] ? '<span class="goal">🌿</span>' : ''}</div>`; }).join('')}
+          return `<div class="cell ${wall(x, y) ? 'rock' : ''}">${wall(x, y) ? '🪨' : x === L.g[0] && y === L.g[1] ? '<span class="goal">🐟</span>' : ''}</div>`; }).join('')}
           <div class="bot" id="bot">${Mascot.html('tiny')}</div></div>
         <div class="panel"><div class="prog" id="prog"></div>
           <div class="pad">${['u', 'l', 'r', 'd'].map(k => `<button class="opt dir" data-d="${k}">${DIR[k][2]}</button>`).join('')}</div>

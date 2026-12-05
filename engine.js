@@ -3,9 +3,10 @@
 
 /* Thanh trên cùng của mỗi màn: linh vật + câu hỏi bằng hình + nút gợi ý */
 function topBar(qHtml, tip, rounds, i) {
+  if (tip) setTimeout(() => Voice.tip(tip), 0);
   const dots = rounds ? `<div class="dots">${Array.from({ length: rounds }, (_, k) => `<span class="dot ${k < i ? 'done' : k === i ? 'now' : ''}"></span>`).join('')}</div>` : '';
   return `<div class="quiz-top">${Mascot.html('small')}<div class="qbox"><div class="qpic">${qHtml}</div>${tip ? `<div class="tip">${tip}</div>` : ''}</div>
-    <button class="icon-btn hint" id="hintBtn" aria-label="Gợi ý">💡</button></div>${dots}`;
+    <button class="icon-btn" onclick="Voice.say(Voice.lastTip)" aria-label="Nghe lại">🔊</button><button class="icon-btn hint" id="hintBtn" aria-label="Gợi ý">💡</button></div>${dots}`;
 }
 
 /* ---------- 1. Câu đố chọn hình ----------
@@ -36,13 +37,13 @@ async function runQuiz(act, opt) {
         const o = q.options[+b.dataset.k];
         if (o.ok) {
           btns.forEach(x => x.disabled = true);
-          b.classList.add('right'); sfx.ok(); Confetti.at(b, 40); Mascot.mood('happy');
+          b.classList.add('right'); sfx.ok(); Confetti.at(b, 40); Mascot.mood('happy'); Voice.praise();
           if (q.after) await q.after(true, b);
           if (q.explain) { const ex = $('#explain'); ex.innerHTML = q.explain; ex.classList.add('show'); await sleep(1500); }
           await sleep(700);
           resolve(tries === 0);
         } else {
-          tries++; b.classList.add('wrong'); b.disabled = true; sfx.bad(); Mascot.mood('sad');
+          tries++; b.classList.add('wrong'); b.disabled = true; sfx.bad(); Mascot.mood('sad'); Voice.retry();
           if (q.after) q.after(false, b);
           if (tries >= 2) setTimeout(() => Hand.tap(good, 2), 500);
         }
@@ -69,7 +70,7 @@ function finish(act, score, total, extra = '') {
       <button class="btn green" id="replay">🔁</button>
       <button class="btn blue" onclick="go('#/')">🏠</button>
     </div></div>`;
-  Mascot.mood('happy');
+  Mascot.mood('happy'); setTimeout(() => Voice.say(pick(stars === 3 ? FINISH3 : stars === 2 ? FINISH2 : FINISH1)), 300);
   $('#replay').onclick = () => { const h = location.hash; location.hash = '#/x'; setTimeout(() => location.hash = h, 0); };
 }
 
@@ -105,10 +106,10 @@ async function runSort(act, opt) {
             if (opt.onPlace) opt.onPlace(it, el, t);
             if (!missed.has(el.dataset.k)) { score++; addStar(1, act.brain); }
             total++; stat(act.id, !missed.has(el.dataset.k));
-            if (--left === 0) setTimeout(resolve, 900);
+            if (--left === 0) { Voice.praise(); setTimeout(resolve, 1300); }
             return true;
           }
-          missed.add(el.dataset.k); sfx.bad(); t.classList.add('shake'); setTimeout(() => t.classList.remove('shake'), 500); Mascot.mood('sad');
+          missed.add(el.dataset.k); sfx.bad(); Voice.retry(); t.classList.add('shake'); setTimeout(() => t.classList.remove('shake'), 500); Mascot.mood('sad');
           if (missed.size && [...missed].includes(el.dataset.k)) setTimeout(() => Hand.drag(el, binEls.find(b => b.dataset.key === it.bin), 1), 400);
           return false;
         }
@@ -143,8 +144,8 @@ async function runSequence(act, opt) {
       if (b.disabled) return; Hand.stop();
       if (+b.dataset.k === next) {
         b.disabled = true; b.classList.add('used'); slots[next].innerHTML = I(seq[next]); slots[next].classList.add('filled', 'pop-in'); sfx.pop();
-        if (++next === seq.length) { sfx.ok(); Confetti.at(slots[seq.length - 1], 50); Mascot.mood('happy'); setTimeout(resolve, 1000); }
-      } else { err++; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 500); sfx.bad(); if (err >= 2) Hand.drag(want(), slots[next], 1); }
+        if (++next === seq.length) { sfx.ok(); Confetti.at(slots[seq.length - 1], 50); Mascot.mood('happy'); Voice.praise(); setTimeout(resolve, 1400); }
+      } else { err++; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 500); sfx.bad(); Voice.retry(); if (err >= 2) Hand.drag(want(), slots[next], 1); }
     }));
     stat(act.id, err === 0);
     if (err === 0) { score++; addStar(1, act.brain); }

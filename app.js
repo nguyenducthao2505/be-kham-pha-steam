@@ -36,7 +36,7 @@ function home() {
   setTitle('Bé Khám Phá STEAM'); document.body.dataset.zone = '';
   const L = progress.left, R = progress.right, T = Math.max(1, L + R);
   $('#app').innerHTML = `<div class="home">
-    <div class="hero">${Mascot.html('big')}<div class="bubble">👋 ${settings.childName ? escapeHtml(settings.childName) + ' ơi, ' : ''}<b>khám phá</b> nào!</div></div>
+    <div class="hero">${Mascot.html('big')}<div class="bubble">👋 ${settings.childName ? escapeHtml(settings.childName) + ' ơi, ' : ''}Mít chào bé! <b>Khám phá</b> nào!</div></div>
     <div class="agesel">${[1, 2, 3].map(n => `<button class="agebtn ${AGE() === n ? 'sel' : ''}" onclick="setAge(${n})">${AGES[n][0]} ${AGES[n][1]}</button>`).join('')}</div>
     <div class="brainbar" onclick="go('#/brain')">
       <span class="side l">🧩 <b>${L}</b></span>
@@ -59,6 +59,7 @@ function home() {
 
 /* ---- Danh sách trò trong một khu / theo não ---- */
 function list(title, acts, z) {
+  Voice.say(z && NARR_ZONE[z] ? NARR_ZONE[z] : '');
   setTitle(title); document.body.dataset.zone = z || '';
   const zc = z && ZONES[z] ? `--c1:${ZONES[z].c1};--c2:${ZONES[z].c2}` : '';
   $('#app').innerHTML = `<div class="alist" style="${zc}">
@@ -111,10 +112,13 @@ function parent() {
     <section><h3>Thiết lập</h3>
       <label>Tên của bé <input id="pName" value="${escapeHtml(settings.childName)}" maxlength="20" placeholder="VD: Mina"></label>
       <label>Lứa tuổi của bé <select id="pAge">${[1, 2, 3].map(n => `<option value="${n}">${AGES[n][0]} ${AGES[n][1]}</option>`).join('')}</select></label>
+      <label>Lời dẫn của Mèo Mít <select id="pVoice"><option value="1">Bật</option><option value="0">Tắt</option></select></label>
+      <label>Phụ đề lời dẫn <select id="pSubs"><option value="1">Hiện</option><option value="0">Ẩn</option></select></label>
+      <label>Câu chưa có giọng thu sẵn thì dùng giọng đọc của máy <select id="pDev"><option value="0">Không</option><option value="1">Có</option></select></label>
       <label>Nhạc nền <select id="pMusic"><option value="1">Bật</option><option value="0">Tắt</option></select></label>
       <label>Hiệu ứng âm thanh <select id="pSfx"><option value="1">Bật</option><option value="0">Tắt</option></select></label>
       <label>Giới hạn thời gian chơi mỗi lượt <select id="pLimit">${[0, 10, 15, 20, 30, 45].map(v => `<option value="${v}">${v ? v + ' phút' : 'Không giới hạn'}</option>`).join('')}</select></label>
-      <p class="mut">Hết giờ, app hiện màn hình "Nghé đi ngủ" và cần bố mẹ mở khoá. Thời gian tính lại khi mở lại app.</p>
+      <p class="mut">Hết giờ, app hiện màn hình "Mít đi ngủ" và cần bố mẹ mở khoá. Thời gian tính lại khi mở lại app.</p>
     </section>
     <section><h3>Tiến bộ của bé</h3>
       <p>⭐ Tổng sao: <b>${progress.stars}</b> · 🧩 Não trái: <b>${progress.left}</b> · 🌈 Não phải: <b>${progress.right}</b> · ⏱️ Hôm nay: <b>${Math.round(Timer.today() / 60)}</b> phút</p>
@@ -125,6 +129,10 @@ function parent() {
       <p class="mut">Mỗi hoạt động gắn nhãn 🧩 (thiên về logic, ngôn ngữ, con số) hoặc 🌈 (thiên về hình ảnh, sáng tạo, âm nhạc, không gian). Đây là cách phân nhóm để cân bằng hoạt động, không phải chẩn đoán năng lực của trẻ.</p>
       <button class="btn red" id="pReset">Xoá toàn bộ tiến trình</button>
     </section></div>`;
+  $('#pVoice').value = settings.voice ? '1' : '0'; $('#pSubs').value = settings.subs ? '1' : '0'; $('#pDev').value = settings.deviceTts ? '1' : '0';
+  $('#pVoice').onchange = e => { settings.voice = e.target.value === '1'; save(); if (!settings.voice) Voice.stop(); };
+  $('#pSubs').onchange = e => { settings.subs = e.target.value === '1'; save(); };
+  $('#pDev').onchange = e => { settings.deviceTts = e.target.value === '1'; save(); };
   $('#pAge').value = AGE(); $('#pAge').onchange = e => { settings.age = +e.target.value; save(); };
   $('#pSfx').value = settings.sfx ? '1' : '0'; $('#pMusic').value = settings.music ? '1' : '0';
   $('#pMusic').onchange = e => { settings.music = e.target.value === '1'; save(); $('#btnMusic').classList.toggle('off', !settings.music); settings.music ? Music.start() : Music.stop(); }; $('#pLimit').value = settings.limit;
@@ -145,6 +153,7 @@ const Timer = {
   rest() {
     ++screenTok; runCleanups(); Hand.stop();
     const m = document.createElement('div'); m.className = 'sleep';
+    Voice.say(NARR_MISC.sleep);
     m.innerHTML = `<div class="moon">🌙</div>${Array.from({ length: 12 }, (_, k) => `<i class="tw" style="left:${rnd(2, 96)}%;top:${rnd(2, 60)}%;animation-delay:${k * .3}s">✦</i>`).join('')}
       <div class="sleeper">${Mascot.html('big')}<span class="zz">💤</span></div><div class="slmsg">😴 👀 🏃‍♀️ 🌳</div><button class="btn grey" id="unl">👨‍👩‍👧</button>`;
     document.body.appendChild(m);
@@ -159,15 +168,17 @@ function route() {
   app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); app.scrollTop = 0;
   const p = h.slice(2).split('/');
   if (p[0] === 'z' && ZONES[p[1]]) return list(ZONES[p[1]].n, ACTS.filter(a => a.zone === p[1] && forAge(a)), p[1]);
-  if (p[0] === 'b' && BRAIN[p[1]]) return list(BRAIN[p[1]][0] + ' ' + BRAIN[p[1]][1], ACTS.filter(a => (a.brain === p[1] || a.brain === 'LR') && forAge(a)));
+  if (p[0] === 'b' && BRAIN[p[1]]) { setTimeout(() => Voice.say(NARR_BRAIN[p[1]] || ''), 30); } if (p[0] === 'b' && BRAIN[p[1]]) return list(BRAIN[p[1]][0] + ' ' + BRAIN[p[1]][1], ACTS.filter(a => (a.brain === p[1] || a.brain === 'LR') && forAge(a)));
   if (p[0] === 'a' && p[1] === 'music') Music.stop(); else if (settings.music && !$('.intro')) Music.start();
-  if (p[0] === 'a') { const a = ACTS.find(x => x.id === p[1]); if (a) { setTitle(a.name); document.body.dataset.zone = a.zone; return a.run(); } }
+  if (p[0] === 'a') { const a = ACTS.find(x => x.id === p[1]); if (a) { setTitle(a.name); document.body.dataset.zone = a.zone; Voice.stop(); Voice.lastTip = ''; Voice.introPending = NARR[a.id] || null; a.run(); setTimeout(() => { if (Voice.introPending) { const t = Voice.introPending; Voice.introPending = null; Voice.say(t); } }, 60); return; } }
   if (p[0] === 'random') { const a = pick(ACTS.filter(a => a.id !== 'breathe' && forAge(a))); return go('#/a/' + a.id); }
   if (p[0] === 'brain') return brainPage();
+  if (NARR_MISC[p[0]]) setTimeout(() => Voice.say(NARR_MISC[p[0]]), 30);
   if (p[0] === 'stickers') return stickers();
   if (p[0] === 'gallery') return gallery();
   if (p[0] === 'parent') return parent();
   if (p[0] === 'x') return;
+  if (!$('.intro')) Voice.say(pick(NARR_HOME));
   home();
 }
 
@@ -185,10 +196,10 @@ window.addEventListener('load', () => {
   intro.innerHTML = `${Mascot.html()}<div class="logo">${'Bé Khám Phá'.split(' ').map((w, i) => `<span style="animation-delay:${.6 + i * .15}s">${w}</span>`).join(' ')}</div>
     <div class="steam">${SC.map(([l, c], i) => `<b style="background:${c};animation-delay:${1 + i * .12}s">${l}</b>`).join('')}</div><button class="play">▶</button>`;
   document.body.appendChild(intro);
-  $('.play', intro).onclick = () => { ac(); sfx.win(); Music.start(); intro.classList.add('out'); setTimeout(() => intro.remove(), 700); };
+  $('.play', intro).onclick = () => { ac(); sfx.win(); Music.start(); setTimeout(() => Voice.say(pick(NARR_HOME)), 400); intro.classList.add('out'); setTimeout(() => intro.remove(), 700); };
   setInterval(() => Timer.tick(), 15000);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.Capacitor) navigator.serviceWorker.register('sw.js').catch(() => {});
   // nút Back của Android: quay lại màn trước, ở trang chủ thì thoát
   const C = window.Capacitor; if (C && C.Plugins && C.Plugins.App) C.Plugins.App.addListener('backButton', () => { if ((location.hash || '#/') === '#/') C.Plugins.App.exitApp(); else $('#btnHome').click(); });
-  route();
+  Voice.load().then(route);
 });

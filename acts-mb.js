@@ -20,13 +20,13 @@ act({ id: 'count', zone: 'M', brain: 'L', ic: '🥭', name: 'Đếm ở chợ qu
     } });
   } });
 
-act({ id: 'feed', zone: 'M', brain: 'L', ic: '🌿', name: 'Cho Nghé ăn cỏ', sub: 'Kéo đúng số bó cỏ',
+act({ id: 'feed', zone: 'M', brain: 'L', ic: '🐟', name: 'Cho Mít ăn cá', sub: 'Kéo đúng số con cá',
   run() {
     const tok = ++screenTok, me = this; played(me.id); let r = 0, score = 0; const R = 8; const first = firstTime(me.id);
     function round() {
       const n = rnd(r < 3 ? 1 : 3, r < 3 ? 5 : 9); let got = 0;
-      $('#app').innerHTML = `<div class="quiz feed">${topBar(`${numCard(n)} ${dots(n)} ➜ ${Mascot.html('tiny')}`, 'Kéo đúng số bó cỏ vào giỏ rồi bấm ✅', R, r)}
-        <div class="feedrow"><div class="grass">${Array.from({ length: 10 }, (_, k) => `<div class="chip g" data-k="${k}">🌿</div>`).join('')}</div>
+      $('#app').innerHTML = `<div class="quiz feed">${topBar(`${numCard(n)} ${dots(n)} ➜ ${Mascot.html('tiny')}`, 'Kéo đúng số con cá vào giỏ rồi bấm ✅', R, r)}
+        <div class="feedrow"><div class="grass">${Array.from({ length: 10 }, (_, k) => `<div class="chip g" data-k="${k}">🐟</div>`).join('')}</div>
         <div class="bin basket2" id="bk"><div class="bin-head">${Mascot.html('mid')}</div><div class="bin-in" id="bin"></div><div class="cnt" id="cnt">0</div></div></div>
         <div class="row"><button class="btn red" id="minus">↩️</button><button class="btn green" id="okb">✅</button></div></div>`;
       const bk = $('#bk');
@@ -40,7 +40,7 @@ act({ id: 'feed', zone: 'M', brain: 'L', ic: '🌿', name: 'Cho Nghé ăn cỏ',
         if (got === n) {
           sfx.ok(); Mascot.mood('happy'); bk.classList.add('munch'); Confetti.at(bk, 50); stat(me.id, tries === 0); if (!tries) { score++; addStar(1, me.brain); }
           await sleep(1400); if (!alive(tok)) return; if (++r >= R) finish(me, score, R); else round();
-        } else { tries++; sfx.bad(); Mascot.mood('sad'); bk.classList.add('shake'); setTimeout(() => bk.classList.remove('shake'), 500); toast(got < n ? '➕ 🌿' : '➖ 🌿'); }
+        } else { tries++; sfx.bad(); Mascot.mood('sad'); bk.classList.add('shake'); setTimeout(() => bk.classList.remove('shake'), 500); toast(got < n ? '➕ 🐟' : '➖ 🐟'); }
       };
     }
     round();
@@ -272,8 +272,8 @@ act({ id: 'firefly', zone: 'B', brain: 'R', ic: '✨', name: 'Bắt đom đóm',
     onLeave(() => clearInterval(clock));
   } });
 
-/* Mê cung: kéo ngón tay đưa Nghé tới bó cỏ */
-act({ id: 'maze', zone: 'B', brain: 'R', ic: '🌀', name: 'Mê cung', sub: 'Vẽ đường đưa Nghé về nhà',
+/* Mê cung: kéo ngón tay đưa Mít tới con cá */
+act({ id: 'maze', zone: 'B', brain: 'R', ic: '🌀', name: 'Mê cung', sub: 'Vẽ đường đưa Mít tới con cá',
   run() {
     const tok = ++screenTok, me = this; played(me.id); let lv = 0; const first = firstTime(me.id);
     const LV = byAge([4, 5, 6, 7, 8, 9], [6, 7, 8, 9, 10, 11], [8, 10, 12, 13, 14, 15]);
@@ -286,8 +286,8 @@ act({ id: 'maze', zone: 'B', brain: 'R', ic: '🌀', name: 'Mê cung', sub: 'V�
     }
     function level() {
       const N = LV[lv]; const W = gen(N); const path = [0];
-      $('#app').innerHTML = `<div class="quiz mz">${topBar(`${Mascot.html('tiny')} ➜ 🌿`, `Màn ${lv + 1}/${LV.length}: kéo ngón tay theo đường đi`)}
-        <div class="maze" style="--n:${N}">${W.map((w, k) => `<div class="mc" data-k="${k}" style="border-width:${w.map(v => v ? '4px' : '0').join(' ')}">${k === N * N - 1 ? '<span class="goal">🌿</span>' : ''}</div>`).join('')}<div class="bot" id="mb">${Mascot.html('tiny')}</div></div></div>`;
+      $('#app').innerHTML = `<div class="quiz mz">${topBar(`${Mascot.html('tiny')} ➜ 🐟`, `Màn ${lv + 1}/${LV.length}: kéo ngón tay theo đường đi`)}
+        <div class="maze" style="--n:${N}">${W.map((w, k) => `<div class="mc" data-k="${k}" style="border-width:${w.map(v => v ? '4px' : '0').join(' ')}">${k === N * N - 1 ? '<span class="goal">🐟</span>' : ''}</div>`).join('')}<div class="bot" id="mb">${Mascot.html('tiny')}</div></div></div>`;
       const mz = $('.maze'), mb = $('#mb'), cells = $$('.mc'); mb.style.width = mb.style.height = 100 / N + '%';
       const put = k => { mb.style.transform = `translate(${(k % N) * 100}%,${((k / N) | 0) * 100}%)`; };
       const paint = () => cells.forEach((c, k) => c.classList.toggle('trail', path.includes(k))); put(0); paint();
@@ -335,7 +335,7 @@ act({ id: 'vanish', zone: 'B', brain: 'R', ic: '🎩', name: 'Cái gì biến m�
     round();
   } });
 
-act({ id: 'breathe', zone: 'B', brain: 'R', ic: '🫧', name: 'Thở cùng Nghé', sub: 'Thư giãn 1 phút',
+act({ id: 'breathe', zone: 'B', brain: 'R', ic: '🫧', name: 'Thở cùng Mít', sub: 'Thư giãn 1 phút',
   run() {
     const tok = ++screenTok, me = this; played(me.id); let k = 0;
     $('#app').innerHTML = `<div class="breathe"><div class="bub" id="bub">${Mascot.html()}</div><div class="bstep" id="bs"></div><div class="bdots">${Array.from({ length: 5 }, () => '<i></i>').join('')}</div></div>`;
@@ -343,9 +343,9 @@ act({ id: 'breathe', zone: 'B', brain: 'R', ic: '🫧', name: 'Thở cùng Nghé
     (async () => {
       for (k = 0; k < 5; k++) {
         if (!alive(tok)) return;
-        bs.innerHTML = '👃 ⬆️ 🌸'; bub.className = 'bub in'; await sleep(4000); if (!alive(tok)) return;
-        bs.innerHTML = '🤫'; bub.className = 'bub hold'; await sleep(1500); if (!alive(tok)) return;
-        bs.innerHTML = '👄 ⬇️ 🕯️'; bub.className = 'bub out'; await sleep(4500);
+        bs.innerHTML = '👃 ⬆️ 🌸'; bub.className = 'bub in'; Voice.say(k ? 'Hít vào thật sâu.' : 'Nào, hít vào thật sâu cùng Mít nhé.'); await sleep(4000); if (!alive(tok)) return;
+        bs.innerHTML = '🤫'; bub.className = 'bub hold'; Voice.say('Nín thở.'); await sleep(1500); if (!alive(tok)) return;
+        bs.innerHTML = '👄 ⬇️ 🕯️'; bub.className = 'bub out'; Voice.say('Thở ra từ từ.'); await sleep(4500);
         $$('.bdots i')[k].classList.add('on');
       }
       if (alive(tok)) { addStar(2, me.brain); stat(me.id, true); finish(me, 0, 0); }

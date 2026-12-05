@@ -173,7 +173,7 @@ act({ id: 'hanoi', zone: 'B', brain: 'L', ages: [2, 3], ic: '🗼', name: 'Tháp
     level();
   } });
 
-act({ id: 'caro', zone: 'B', brain: 'L', ages: [1, 3], ic: '⭕', name: 'Cờ ca-rô với Nghé', sub: 'Xếp 3 ô thẳng hàng',
+act({ id: 'caro', zone: 'B', brain: 'L', ages: [1, 3], ic: '⭕', name: 'Cờ ca-rô với Mít', sub: 'Xếp 3 ô thẳng hàng',
   run() {
     const tok = ++screenTok, me = this; played(me.id); let wins = 0, games = 0;
     const L = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
@@ -188,7 +188,7 @@ act({ id: 'caro', zone: 'B', brain: 'L', ages: [1, 3], ic: '⭕', name: 'Cờ ca
       const cells = $$('#cr .cell');
       const end = async w => { busy = true; games++; if (w === 'X') { wins++; sfx.win(); Confetti.burst(); addStar(2, me.brain); } else if (w === 'O') { sfx.bad(); Mascot.mood('happy'); } else { sfx.pop(); addStar(1, me.brain); }
         const line = L.find(([a, c, d]) => b[a] && b[a] === b[c] && b[a] === b[d]); if (line) line.forEach(i => cells[i].classList.add('win'));
-        stat(me.id, w !== 'O'); toast(w === 'X' ? '🎉 Bé thắng!' : w === 'O' ? '🐃 Nghé thắng ván này!' : '🤝 Hòa!'); await sleep(1800); if (!alive(tok)) return; if (games >= 5) finish(me, wins, games); else game(); };
+        stat(me.id, w !== 'O'); toast(w === 'X' ? '🎉 Bé thắng!' : w === 'O' ? '🐱 Mít thắng ván này!' : '🤝 Hòa!'); await sleep(1800); if (!alive(tok)) return; if (games >= 5) finish(me, wins, games); else game(); };
       $('#hintBtn').onclick = () => { let bv = 2, bi = -1; for (let i = 0; i < 9; i++) if (!b[i]) { b[i] = 'X'; const v = mm(b, true); b[i] = null; if (v < bv) { bv = v; bi = i; } } if (bi >= 0) Hand.tap(cells[bi], 1); };
       cells.forEach(c => c.onclick = async () => {
         const k = +c.dataset.k; if (busy || b[k]) return; Hand.stop(); b[k] = 'X'; c.innerHTML = '<span class="pop-in">✖️</span>'; sfx.pop(); let w = winner(b); if (w) return end(w);
@@ -310,7 +310,7 @@ act({ id: 'magic', zone: 'B', brain: 'L', ages: [3, 3], ic: '✨', name: 'Ma ph�
     level();
   } });
 
-act({ id: 'nim', zone: 'B', brain: 'L', ages: [2, 3], ic: '🥢', name: 'Bốc que với Nghé', sub: 'Ai bốc que cuối cùng thì thua',
+act({ id: 'nim', zone: 'B', brain: 'L', ages: [2, 3], ic: '🥢', name: 'Bốc que với Mít', sub: 'Ai bốc que cuối cùng thì thua',
   run() {
     const tok = ++screenTok, me = this; played(me.id); let wins = 0, games = 0;
     function game() {
@@ -318,7 +318,7 @@ act({ id: 'nim', zone: 'B', brain: 'L', ages: [2, 3], ic: '🥢', name: 'Bốc q
       $('#app').innerHTML = `<div class="quiz">${topBar(`🥢 ➜ 1, 2, 3`, 'Mỗi lượt bốc 1, 2 hoặc 3 que. Ai phải bốc que CUỐI CÙNG sẽ thua!')}<div class="hudbar"><span>🏆 <b>${wins}</b> / ${games}</span></div>
         <div class="sticks" id="sk"></div><div class="turn" id="tn"></div><div class="opts cols3">${[1, 2, 3].map(k => `<button class="opt" data-k="${k}">${'🥢'.repeat(k)}</button>`).join('')}</div></div>`;
       const draw = () => { $('#sk').innerHTML = Array.from({ length: n }, (_, i) => `<i style="animation-delay:${i * 20}ms"></i>`).join(''); $$('.opt').forEach(b => b.disabled = +b.dataset.k > n || busy); };
-      const end = async meWin => { games++; if (meWin) { wins++; sfx.win(); Confetti.burst(); addStar(3, me.brain); toast('🎉 Bé thắng!'); } else { sfx.bad(); toast('🐃 Nghé thắng ván này!'); } stat(me.id, meWin); await sleep(1800); if (!alive(tok)) return; if (games >= 3) finish(me, wins, games); else game(); };
+      const end = async meWin => { games++; if (meWin) { wins++; sfx.win(); Confetti.burst(); addStar(3, me.brain); toast('🎉 Bé thắng!'); } else { sfx.bad(); toast('🐱 Mít thắng ván này!'); } stat(me.id, meWin); await sleep(1800); if (!alive(tok)) return; if (games >= 3) finish(me, wins, games); else game(); };
       $('#hintBtn').onclick = () => { const k = (n - 1) % 4 || 1; Hand.tap($(`.opt[data-k="${Math.min(k, n)}"]`), 1); };
       $$('.opt').forEach(b => b.onclick = async () => {
         if (busy) return; const k = +b.dataset.k; n -= k; sfx.pop(); draw(); if (n === 0) return end(false);

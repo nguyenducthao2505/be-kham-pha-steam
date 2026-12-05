@@ -25,7 +25,7 @@ act({ id: 'scene', zone: 'A', brain: 'R', ages: [1, 3], ic: '🏞️', name: 'D�
     const tok = ++screenTok, me = this; played(me.id); let bg = 'que', tab = '🐾', sel = null, items = [];
     $('#app').innerHTML = `<div class="studio">
       <div class="stage2" id="stg" style="background:${BG_CSS[bg]}"></div>
-      <div class="side">
+      <div class="sside">
         <div class="bgs">${Object.keys(BG_CSS).map(k => `<button class="bgb ${k === bg ? 'sel' : ''}" data-b="${k}" style="background:${BG_CSS[k]}"></button>`).join('')}</div>
         <div class="tabs">${Object.keys(STK).map(t => `<button class="tabb ${t === tab ? 'sel' : ''}" data-t="${t}">${t}</button>`).join('')}</div>
         <div class="stkgrid" id="sg"></div>
@@ -121,7 +121,7 @@ act({ id: 'mandala', zone: 'A', brain: 'R', ages: [1, 3], ic: '❄️', name: 'V
   } });
 
 /* ---------------- 4. TRANG PHỤC CHO NGHÉ ---------------- */
-act({ id: 'dressup', zone: 'A', brain: 'R', ages: [1, 2], ic: '🎩', name: 'Trang phục cho Nghé', sub: 'Chọn mũ, kính, khăn, đồ chơi',
+act({ id: 'dressup', zone: 'A', brain: 'R', ages: [1, 2], ic: '🎩', name: 'Trang phục cho Mít', sub: 'Chọn mũ, kính, khăn, đồ chơi',
   run() {
     const tok = ++screenTok, me = this; played(me.id);
     const OPT = { hat: ['', 'nonla', '🎩', '👑', '🧢', 'mubaohiem', '🎓', '🎀'], eye: ['', '🕶️', '👓', '🥽'], hold: ['', '🎈', 'dieu', 'denongsao', '🌸', '⚽', '🍦', '📚'], scarf: ['#e63946', '#ffb703', '#219ebc', '#52b788', '#8e44ad', '#ff8fab', '#212529'], bg: ['#bde0fe', '#ffd6e8', '#d8f3dc', '#fff3bf', '#e0c3fc'] };
@@ -141,31 +141,35 @@ act({ id: 'dressup', zone: 'A', brain: 'R', ages: [1, 2], ic: '🎩', name: 'Tra
   } });
 
 /* ---------------- 5. TRUYỆN CỦA BÉ ---------------- */
-const ST_HERO = [['👧', 'bé Na'], ['👦', 'bé Bin'], ['🐃', 'Nghé Tò Mò'], ['🐰', 'Thỏ Trắng'], ['🦸', 'Siêu nhân nhí'], ['🤖', 'Rô-bốt Bíp']];
+const ST_HERO = [['👧', 'bé Na'], ['👦', 'bé Bin'], ['🐱', 'Mèo Mít'], ['🐰', 'Thỏ Trắng'], ['🦸', 'Siêu nhân nhí'], ['🤖', 'Rô-bốt Bíp']];
 const ST_PLACE = [['🌾', 'cánh đồng lúa', 'linear-gradient(#bde0fe,#b5e48c)'], ['🏖️', 'bãi biển', 'linear-gradient(#ffd6a5,#48cae4)'], ['🌳', 'khu rừng xanh', 'linear-gradient(#d8f3dc,#2d6a4f)'], ['🌙', 'đêm Trung thu', 'linear-gradient(#10002b,#5a189a)'], ['🚀', 'vũ trụ bao la', 'radial-gradient(#5a189a,#03001c)']];
 const ST_FRIEND = [['🐢', 'cụ Rùa'], ['🦜', 'chị Vẹt'], ['🐒', 'chú Khỉ'], ['🐟', 'bạn Cá'], ['🐝', 'cô Ong']];
 const ST_PROB = [['😢', 'bị lạc đường', 'chỉ đường về nhà'], ['🌧️', 'bị ướt mưa', 'che ô cho bạn'], ['🎈', 'làm bay mất quả bóng', 'trèo lên lấy lại quả bóng'], ['🍎', 'bị đói bụng', 'chia đồ ăn cho bạn'], ['🌋', 'gặp con sông rất rộng', 'cùng nhau làm một chiếc bè']];
 const ST_END = [['🎉', 'mở một bữa tiệc thật vui'], ['🌈', 'ngắm cầu vồng rực rỡ'], ['🏮', 'rước đèn ông sao'], ['🎶', 'cùng hát một bài hát'], ['🤗', 'trở thành bạn thân']];
+function storyPages(H, P, F, Q, E) {
+  const Hn = H[1][0].toUpperCase() + H[1].slice(1), Fn = F[1][0].toUpperCase() + F[1].slice(1);
+  return [
+    { pic: `${I(H[0])}`, t: `Ngày xửa ngày xưa, ở ${P[1]} có ${H[1]} rất tò mò và tốt bụng.` },
+    { pic: `${I(F[0])}<span class="sad">${Q[0]}</span>`, t: `Một hôm, ${Hn} gặp ${F[1]}. ${Fn} đang buồn vì ${Q[1]}.` },
+    { pic: `${I(H[0])}💡${I(F[0])}`, t: `${Hn} nghĩ một lúc rồi nói: "Đừng lo, mình sẽ giúp bạn!" Thế là ${H[1]} ${Q[2]}.` },
+    { pic: `${I(H[0])}${I(F[0])}${I(E[0])}`, t: `Hai bạn vui lắm. Rồi cả hai cùng nhau ${E[1]}. Từ đó, ${H[1]} và ${F[1]} luôn giúp đỡ nhau. Hết!` }];
+}
 act({ id: 'story', zone: 'L', brain: 'LR', ages: [1, 3], ic: '📚', name: 'Truyện của bé', sub: 'Chọn nhân vật, tự làm truyện tranh',
   run() {
     const tok = ++screenTok, me = this; played(me.id); const ch = {}; const steps = [['hero', ST_HERO, '🦸 Ai là nhân vật chính?'], ['place', ST_PLACE, '🗺️ Câu chuyện ở đâu?'], ['friend', ST_FRIEND, '🐾 Gặp người bạn nào?'], ['prob', ST_PROB, '⚡ Chuyện gì xảy ra?'], ['end', ST_END, '🎬 Kết thúc thế nào?']];
     let i = 0;
     function ask() {
       const [k, list, t] = steps[i];
-      $('#app').innerHTML = `<div class="quiz">${topBar(t, 'Chọn một hình để tạo câu chuyện của riêng bé', steps.length, i)}<div class="opts cols${Math.min(list.length, 5)}">${list.map((x, j) => `<button class="opt pop-in" style="animation-delay:${j * 70}ms" data-j="${j}">${card(x[0], x[1])}</button>`).join('')}</div></div>`;
+      $('#app').innerHTML = `<div class="quiz">${topBar(t, t.replace(/^\S+ /, ''), steps.length, i)}<div class="opts cols${Math.min(list.length, 5)}">${list.map((x, j) => `<button class="opt pop-in" style="animation-delay:${j * 70}ms" data-j="${j}">${card(x[0], x[1])}</button>`).join('')}</div></div>`;
       $('#hintBtn').onclick = () => Hand.sweep($$('.opt'));
       $$('.opt').forEach(b => b.onclick = () => { ch[k] = list[+b.dataset.j]; sfx.pop(); b.classList.add('right'); setTimeout(() => { if (!alive(tok)) return; if (++i < steps.length) ask(); else show(); }, 350); });
     }
     function show() {
-      const H = ch.hero, P = ch.place, F = ch.friend, Q = ch.prob, E = ch.end; const Hn = H[1][0].toUpperCase() + H[1].slice(1);
-      const pages = [
-        { pic: `${I(H[0])}`, t: `Ngày xửa ngày xưa, ở ${P[1]} có ${H[1]} rất tò mò và tốt bụng.` },
-        { pic: `${I(F[0])}<span class="sad">${Q[0]}</span>`, t: `Một hôm, ${Hn} gặp ${F[1]}. ${F[1][0].toUpperCase() + F[1].slice(1)} đang buồn vì ${Q[1]}.` },
-        { pic: `${I(H[0])}💡${I(F[0])}`, t: `${Hn} nghĩ một lúc rồi nói: "Đừng lo, mình sẽ giúp bạn!" Thế là ${H[1]} ${Q[2]}.` },
-        { pic: `${I(H[0])}${I(F[0])}${I(E[0])}`, t: `Hai bạn vui lắm. Rồi cả hai cùng nhau ${E[1]}. Từ đó, ${H[1]} và ${F[1]} luôn giúp đỡ nhau. Hết!` }];
+      const H = ch.hero, P = ch.place, F = ch.friend, Q = ch.prob, E = ch.end; const pages = storyPages(H, P, F, Q, E);
       let p = 0;
       const pg = () => { $('#app').innerHTML = `<div class="book"><div class="page pop-in" style="background:${P[2]}"><div class="ppic">${pages[p].pic}</div><div class="ptext">${pages[p].t}</div><div class="pno">${p + 1}/4</div></div>
         <div class="row"><button class="btn blue" id="pv" ${p ? '' : 'disabled'}>⬅️</button><button class="btn green" id="nx">${p < 3 ? '➡️' : '⭐'}</button></div></div>`;
+        Voice.say(pages[p].t); $('.page').onclick = () => Voice.say(pages[p].t);
         $('#pv').onclick = () => { p--; sfx.flip(); pg(); };
         $('#nx').onclick = () => { if (p < 3) { p++; sfx.flip(); pg(); } else { addStar(3, me.brain); stat(me.id, true); const lib = store.get('stories', []); lib.unshift(pages.map(x => x.t).join(' ')); store.set('stories', lib.slice(0, 10)); finish(me, 0, 0, `<div class="score">📚 ${H[0]}${F[0]}${E[0]}</div>`); } }; };
       pg(); sfx.win();
@@ -188,7 +192,7 @@ act({ id: 'feelings', zone: 'W', brain: 'LR', ages: [1, 3], ic: '😊', name: 'C
 
 /* ---------------- 7. VẬN ĐỘNG CÙNG NGHÉ ---------------- */
 const POSES = [['🧍➡️🙆', 'Vươn tay lên cao như cây tre', 'stretch'], ['🦩', 'Đứng một chân như con cò', 'wobble'], ['🐸', 'Nhảy ếch 5 lần', 'jump'], ['⭐', 'Dang tay chân thành ngôi sao', 'star'], ['🐢', 'Bò chậm như cụ rùa', 'crawl'], ['🐈', 'Cong lưng như mèo', 'arch'], ['🏃', 'Chạy tại chỗ thật nhanh', 'run'], ['🌳', 'Tư thế cái cây, chắp tay trên đầu', 'wobble'], ['👏', 'Vỗ tay 10 cái', 'clap'], ['🦋', 'Ngồi vỗ cánh bướm bằng hai chân', 'flap'], ['🙇', 'Cúi người chạm ngón chân', 'bend'], ['🤸', 'Xoay người sang trái, sang phải', 'twist']];
-act({ id: 'move', zone: 'W', brain: 'R', ages: [1, 3], ic: '🤸', name: 'Vận động cùng Nghé', sub: 'Nghỉ giải lao, khởi động cơ thể',
+act({ id: 'move', zone: 'W', brain: 'R', ages: [1, 3], ic: '🤸', name: 'Vận động cùng Mít', sub: 'Nghỉ giải lao, khởi động cơ thể',
   run() {
     const tok = ++screenTok, me = this; played(me.id); const list = sample(POSES, 6); let k = 0;
     const show = () => {
@@ -197,7 +201,7 @@ act({ id: 'move', zone: 'W', brain: 'R', ages: [1, 3], ic: '🤸', name: 'Vận 
         <div class="pose ${a}">${e}</div><div class="ptxt">${t}</div>
         <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="rbg"/><circle cx="50" cy="50" r="44" class="rfg" id="rf"/></svg><b id="cd">${sec}</b></div>
         <div class="row"><button class="btn green" id="nxt">✅</button></div></div>`;
-      let s = sec; const rf = $('#rf'); rf.style.strokeDashoffset = 0;
+      let s = sec; const rf = $('#rf'); rf.style.strokeDashoffset = 0; setTimeout(() => Voice.say(t), k ? 0 : 3500);
       const t2 = setInterval(() => { if (!alive(tok)) return clearInterval(t2); s--; if (s >= 0) { $('#cd').textContent = s; rf.style.strokeDashoffset = (1 - s / sec) * 276; sfx.tick(); } if (s === 0) { sfx.ok(); $('#nxt').classList.add('glowb'); } }, 1000);
       onLeave(() => clearInterval(t2));
       $('#nxt').onclick = () => { clearInterval(t2); addStar(1, me.brain); Confetti.burst(); if (++k >= list.length) { stat(me.id, true); finish(me, 0, 0); } else show(); };
@@ -307,6 +311,7 @@ act({ id: 'mapcolor', zone: 'B', brain: 'LR', ages: [2, 3], ic: '🗺️', name:
 /* ---------------- 11. THÁM TỬ NHÍ ---------------- */
 const KIDS = [['👧', 'Na'], ['👦', 'Bin'], ['🧒', 'Su'], ['👱', 'Tí']];
 const THINGS = [[['🐱', 'mèo'], ['🐶', 'chó'], ['🐰', 'thỏ'], ['🐟', 'cá']], [['🥭', 'xoài'], ['🍌', 'chuối'], ['🍉', 'dưa hấu'], ['🍊', 'cam']], [['🚲', 'xe đạp'], ['🪁', 'diều'], ['⚽', 'bóng'], ['🎸', 'đàn']]];
+const clueText = (k, t, yes) => `${k[0]} <b>${k[1]}</b> ${yes ? 'thích' : 'không thích'} ${t[0]} ${t[1]}.`;
 act({ id: 'detective', zone: 'B', brain: 'L', ages: [2, 3], ic: '🕵️', name: 'Thám tử nhí', sub: 'Đọc manh mối, tìm ra đáp án',
   run() {
     const tok = ++screenTok, me = this; played(me.id); let r = 0, score = 0; const R = 5;
@@ -316,12 +321,13 @@ act({ id: 'detective', zone: 'B', brain: 'L', ages: [2, 3], ic: '🕵️', name:
       const all = perms([...Array(n).keys()]); const clues = []; let cand = all;
       const pool = shuffle([...kids.keys()].flatMap(i => [{ t: 'yes', i }, ...[...things.keys()].filter(j => j !== sol[i]).map(j => ({ t: 'no', i, j }))]));
       for (const c of pool.filter(c => c.t === 'no').concat(pool.filter(c => c.t === 'yes'))) { if (cand.length <= 1) break; const f = c.t === 'no' ? p => p[c.i] !== c.j : p => p[c.i] === sol[c.i]; const nc = cand.filter(f); if (nc.length < cand.length) { clues.push(c); cand = nc; } }
-      const ctext = c => c.t === 'no' ? `${kids[c.i][0]} <b>${kids[c.i][1]}</b> không thích ${things[c.j][0]} ${things[c.j][1]}.` : `${kids[c.i][0]} <b>${kids[c.i][1]}</b> thích ${things[sol[c.i]][0]} ${things[sol[c.i]][1]}.`;
+      const ctext = c => c.t === 'no' ? clueText(kids[c.i], things[c.j], false) : clueText(kids[c.i], things[sol[c.i]], true);
       const pickd = Array(n).fill(-1);
       $('#app').innerHTML = `<div class="quiz">${topBar('🕵️ 🔍', 'Mỗi bạn thích một thứ khác nhau. Đọc manh mối rồi chọn cho đúng', R, r)}
         <div class="clues">${shuffle(clues).map(c => `<div class="clue pop-in">🔎 ${ctext(c)}</div>`).join('')}</div>
         <div class="dgrid">${kids.map((k, i) => `<div class="drow2"><span class="kid">${k[0]}<small>${k[1]}</small></span>${things.map((t, j) => `<button class="dopt2" data-i="${i}" data-j="${j}">${I(t[0])}</button>`).join('')}</div>`).join('')}</div>
         <div class="row"><button class="btn green" id="chk">✅</button></div></div>`;
+      const shown = $$('.clue').map(c => c.textContent); setTimeout(() => Voice.say(...shown), 80); $$('.clue').forEach(c => c.onclick = () => Voice.say(c.textContent));
       const btns = $$('.dopt2');
       const paint = () => btns.forEach(b => { const i = +b.dataset.i, j = +b.dataset.j; b.classList.toggle('sel', pickd[i] === j); b.classList.toggle('dim', pickd[i] !== j && pickd.includes(j)); });
       btns.forEach(b => b.onclick = () => { const i = +b.dataset.i, j = +b.dataset.j; pickd[i] = pickd[i] === j ? -1 : j; sfx.pop(); paint(); Hand.stop(); });
@@ -336,21 +342,21 @@ act({ id: 'detective', zone: 'B', brain: 'L', ages: [2, 3], ic: '🕵️', name:
   } });
 
 /* ---------------- 12. ĐỌC MÃ ĐƯỜNG ĐI ---------------- */
-act({ id: 'pathcode', zone: 'B', brain: 'LR', ages: [2, 3], ic: '🧭', name: 'Đọc mã đường đi', sub: 'Làm theo mũi tên, Nghé dừng ở đâu?',
+act({ id: 'pathcode', zone: 'B', brain: 'LR', ages: [2, 3], ic: '🧭', name: 'Đọc mã đường đi', sub: 'Làm theo mũi tên, Mít dừng ở đâu?',
   run() {
     const tok = ++screenTok, me = this; played(me.id); let r = 0, score = 0; const R = 8;
     const D = { u: [0, -1, '⬆️'], d: [0, 1, '⬇️'], l: [-1, 0, '⬅️'], r: [1, 0, '➡️'] };
     function round() {
       const N = byAge(5, 5, 6), L = byAge(3, 3 + Math.min(r, 3), 4 + Math.min(r, 4)); let x = rnd(0, N - 1), y = rnd(0, N - 1); const sx = x, sy = y; const cmds = [];
       while (cmds.length < L) { const k = pick(Object.keys(D)); const times = AGE() === 3 ? rnd(1, 3) : 1; const nx = x + D[k][0] * times, ny = y + D[k][1] * times; if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue; x = nx; y = ny; cmds.push([k, times]); }
-      $('#app').innerHTML = `<div class="quiz">${topBar(`<div class="cmds">${cmds.map(([k, t]) => `<span class="cmd">${D[k][2]}${t > 1 ? `<sub>×${t}</sub>` : ''}</span>`).join('')}</div>`, 'Nghé đi theo các mũi tên. Chạm vào ô Nghé dừng lại', R, r)}
+      $('#app').innerHTML = `<div class="quiz">${topBar(`<div class="cmds">${cmds.map(([k, t]) => `<span class="cmd">${D[k][2]}${t > 1 ? `<sub>×${t}</sub>` : ''}</span>`).join('')}</div>`, 'Mít đi theo các mũi tên. Chạm vào ô Mít dừng lại', R, r)}
         <div class="grid pathg" style="--n:${N}">${Array.from({ length: N * N }, (_, k) => `<div class="cell" data-k="${k}">${k === sy * N + sx ? Mascot.html('tiny') : ''}</div>`).join('')}</div></div>`;
       const cells = $$('.pathg .cell'); let tries = 0;
       $('#hintBtn').onclick = () => Hand.tap(cells[y * N + x], 1);
       cells.forEach(c => c.onclick = async () => {
         const k = +c.dataset.k; if (k === sy * N + sx) return;
         if (k === y * N + x) { // chạy lại đường đi cho bé xem
-          c.innerHTML = '🌿'; sfx.ok(); let cx = sx, cy = sy;
+          c.innerHTML = '🐟'; sfx.ok(); let cx = sx, cy = sy;
           for (const [d, t] of cmds) for (let s = 0; s < t; s++) { cx += D[d][0]; cy += D[d][1]; cells[cy * N + cx].classList.add('trail'); await sleep(140); }
           Confetti.at(c, 40); stat(me.id, !tries); if (!tries) { score++; addStar(1, me.brain); } await sleep(900); if (!alive(tok)) return; if (++r >= R) finish(me, score, R); else round();
         } else { tries++; sfx.bad(); c.classList.add('wrong2'); setTimeout(() => c.classList.remove('wrong2'), 500); }
@@ -402,7 +408,7 @@ act({ id: 'connect4', zone: 'B', brain: 'L', ages: [2, 3], ic: '🔴', name: 'B�
         <div class="c4" id="c4" style="--w:${W};--h:${H}">${b.map((_, i) => `<div class="hole" data-c="${i % W}"><i></i></div>`).join('')}</div></div>`;
       const holes = $$('.hole');
       const put = (i, p) => { b[i] = p; const d = holes[i].firstElementChild; d.className = p === 1 ? 'red drop' : 'yel drop'; d.style.setProperty('--fall', (-((i / W) | 0) - 1) * 110 + '%'); sfx.tick(); };
-      const end = async (p, L) => { busy = true; games++; if (L) L.forEach(i => holes[i].classList.add('win')); if (p === 1) { wins++; sfx.win(); Confetti.burst(); addStar(3, me.brain); toast('🎉 Bé thắng!'); } else if (p === 2) { sfx.bad(); toast('🐃 Nghé thắng!'); } else toast('🤝 Hòa!');
+      const end = async (p, L) => { busy = true; games++; if (L) L.forEach(i => holes[i].classList.add('win')); if (p === 1) { wins++; sfx.win(); Confetti.burst(); addStar(3, me.brain); toast('🎉 Bé thắng!'); } else if (p === 2) { sfx.bad(); toast('🐱 Mít thắng!'); } else toast('🤝 Hòa!');
         stat(me.id, p !== 2); await sleep(2000); if (!alive(tok)) return; if (games >= 3) finish(me, wins, games); else game(); };
       $('#hintBtn').onclick = () => { let bc = 3, bv = -1e9; for (let c = 0; c < W; c++) { const i = drop(b, c); if (i < 0) continue; b[i] = 1; const v = -mm(b, 2, true); b[i] = 0; if (v > bv) { bv = v; bc = c; } } Hand.tap(holes[bc], 1); };
       holes.forEach(h => h.onclick = async () => {
@@ -417,7 +423,7 @@ act({ id: 'connect4', zone: 'B', brain: 'L', ages: [2, 3], ic: '🔴', name: 'B�
 
 /* ---------------- 15. Ô ĂN QUAN ---------------- */
 /* Bàn 12 ô theo vòng: 0 = quan trái, 1–5 hàng trên (Nghé), 6 = quan phải, 7–11 hàng dưới (bé, từ phải sang trái). Quân dân = 1 điểm, quan = 10 điểm. */
-act({ id: 'oanquan', zone: 'B', brain: 'L', ages: [2, 3], ic: '🪨', name: 'Ô ăn quan', sub: 'Trò chơi dân gian, đấu trí với Nghé',
+act({ id: 'oanquan', zone: 'B', brain: 'L', ages: [2, 3], ic: '🪨', name: 'Ô ăn quan', sub: 'Trò chơi dân gian, đấu trí với Mít',
   run() {
     const tok = ++screenTok, me = this; played(me.id);
     const B = { d: Array(12).fill(5), q: Array(12).fill(false) }; [0, 6].forEach(i => { B.d[i] = 0; B.q[i] = true; });
@@ -441,7 +447,7 @@ act({ id: 'oanquan', zone: 'B', brain: 'L', ages: [2, 3], ic: '🪨', name: 'Ô 
       return { s, got };
     };
     const over = () => !B.q[0] && !B.q[6] && B.d[0] === 0 && B.d[6] === 0;
-    const refill = p => { if (own(p).some(i => B.d[i] > 0)) return true; if (sc[p] < 5) return false; sc[p] -= 5; own(p).forEach(i => B.d[i] = 1); toast(p === 0 ? '🧒 Bé rải 5 dân ra bàn' : '🐃 Nghé rải 5 dân ra bàn'); return true; };
+    const refill = p => { if (own(p).some(i => B.d[i] > 0)) return true; if (sc[p] < 5) return false; sc[p] -= 5; own(p).forEach(i => B.d[i] = 1); toast(p === 0 ? '🧒 Bé rải 5 dân ra bàn' : '🐱 Mít rải 5 dân ra bàn'); return true; };
     const cellHtml = i => `<div class="oq ${isQ(i) ? 'quan' : 'dan'} ${own(0).includes(i) ? 'mine' : ''}" data-i="${i}">${B.q[i] ? '<span class="bigstone"></span>' : ''}<span class="stones">${Array.from({ length: Math.min(B.d[i], 15) }, (_, k) => `<i style="--r:${(k * 47) % 360}deg;--d:${4 + (k % 5) * 5}px"></i>`).join('')}</span><b>${val(B, i) || ''}</b></div>`;
     function render() {
       $('#app').innerHTML = `<div class="quiz">${topBar(`🧒 <b>${sc[0]}</b> : <b>${sc[1]}</b> ${Mascot.html('tiny')}`, 'Chọn một ô của bé (hàng dưới) rồi chọn hướng rải ⬅️ ➡️. Quan = 10 điểm, dân = 1 điểm')}
@@ -470,7 +476,7 @@ act({ id: 'oanquan', zone: 'B', brain: 'L', ages: [2, 3], ic: '🪨', name: 'Ô 
     async function end() {
       own(0).forEach(i => { sc[0] += B.d[i]; B.d[i] = 0; }); own(1).forEach(i => { sc[1] += B.d[i]; B.d[i] = 0; });
       const w = sc[0] > sc[1] ? 0 : sc[0] < sc[1] ? 1 : -1; stat(me.id, w !== 1); if (w === 0) { addStar(5, me.brain); sfx.win(); } else if (w === -1) addStar(2, me.brain);
-      finish(me, 0, 0, `<div class="score">${w === 0 ? '🎉 Bé thắng!' : w === 1 ? '🐃 Nghé thắng!' : '🤝 Hòa!'}<br>🧒 ${sc[0]} : ${sc[1]} 🐃</div>`);
+      finish(me, 0, 0, `<div class="score">${w === 0 ? '🎉 Bé thắng!' : w === 1 ? '🐱 Mít thắng!' : '🤝 Hòa!'}<br>🧒 ${sc[0]} : ${sc[1]} 🐱</div>`);
     }
     render(); if (firstTime(me.id)) setTimeout(() => alive(tok) && Hand.tap($('.oq.mine'), 2), 700);
   } });
