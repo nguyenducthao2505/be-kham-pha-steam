@@ -1,6 +1,6 @@
 # Bé Khám Phá STEAM
 
-Ứng dụng Android cho bé **5–10 tuổi**: 102 trò chơi trong 8 khu — 5 lĩnh vực STEAM (Khoa học, Công nghệ, Kỹ thuật, Nghệ thuật, Toán) cùng Ngôn ngữ, Cuộc sống và Trí não. Mỗi trò gắn nhãn 🧩 não trái (logic, số, chữ, trình tự) hoặc 🌈 não phải (hình ảnh, sáng tạo, âm nhạc, không gian).
+Ứng dụng Android cho bé **5–10 tuổi**: 108 trò chơi trong 9 khu — 5 lĩnh vực STEAM (Khoa học, Công nghệ, Kỹ thuật, Nghệ thuật, Toán) cùng Ngôn ngữ, Cuộc sống và Trí não. Mỗi trò gắn nhãn 🧩 não trái (logic, số, chữ, trình tự) hoặc 🌈 não phải (hình ảnh, sáng tạo, âm nhạc, không gian).
 
 - **3 cấp tuổi:** 🌱 5–6, 🌿 7–8, 🌳 9–10 (chọn ở trang chủ hoặc Góc bố mẹ). Mỗi cấp chỉ hiện các trò phù hợp, và các trò dùng chung tự tăng độ khó (phạm vi số, số màn, kích thước lưới, tốc độ…).
 - **Mèo Mít dẫn chuyện:** chú mèo con lông vàng kiểu mèo quê Việt Nam, quàng khăn đỏ, đọc lời dẫn tiếng Việt cho mọi trò chơi và câu đố (giọng AI Hoài My tạo sẵn lúc dựng app, chạy không cần mạng), có phụ đề. Bàn tay 👆 vẫn làm mẫu ở lần chơi đầu, nút 🔊 nghe lại, 💡 gợi ý.
@@ -25,6 +25,7 @@ Mỗi lần đẩy thay đổi lên nhánh `main`, GitHub Actions tự dựng AP
 | 🔤 Ngôn ngữ (11) | Truyện của bé, Tập tô chữ và số, Ghép vần, Dấu thanh, Chính tả, Từ trái nghĩa, Đọc từ chọn hình, Xếp chữ thành từ, Sắp xếp câu, Bảng chữ cái, Tiếng Anh vui |
 | 🌏 Cuộc sống (9) | Cảm xúc của em, Vận động cùng Nghé, Xem đồng hồ, Tiền Việt Nam (đếm tiền, tính tiền thừa), Thứ ngày tháng, Bốn mùa, Kỹ năng an toàn, Phân loại rác, Cờ các nước |
 | 🧠 Trí não (27) | Đố vui trí tuệ (209 câu đố có tranh, 10 chủ đề, kèm sổ đáp án), Ô ăn quan, Bốn quân thẳng hàng, Tô màu bản đồ, Thám tử nhí, Đọc mã đường đi, Đoàn tàu trí nhớ, Lật thẻ trí nhớ, Cái nào khác loại?, Trái hay phải?, Chữ cái đầu tiên, Tìm điểm khác nhau, Bắt đom đóm, Mê cung, Cái gì biến mất?, Thở cùng Nghé, Trượt số, Cờ ca-rô với Nghé, Tắt hết đèn, Đoán mã màu, Đếm khối lập phương, Xoay hình trong đầu, Giải đố hình – số, Ma phương, Bốc que với Nghé, Giải mật mã |
+| 🧸 Phòng chơi của Na (6) | Chơi tự do, không đúng sai (theo tinh thần Pok Pok): Nhà của Mít, Bếp Việt (nấu phở, gói bánh chưng), Chợ quê (bán hàng, cân, thu tiền), Phố phường (xe cộ, đèn giao thông), Khối gỗ (xếp và đổ), Xưởng máy (bánh răng, guồng nước – cối giã gạo, ròng rọc, đèn ba màu) |
 
 Thưởng: mỗi câu đúng ngay lần đầu được ⭐; cứ 10 ⭐ mở một hình dán (20 hình dán). Thanh 🧠 ở trang chủ cho thấy bé đã chơi bên nào nhiều hơn.
 

@@ -8,7 +8,8 @@ const ZONES = {
   M: { n: 'Toán học', ic: '🔢', c1: '#9d4edd', c2: '#5a189a', em: ['🥭', '🔺', '➕'] },
   L: { n: 'Ngôn ngữ', ic: '🔤', c1: '#06d6a0', c2: '#078c68', em: ['📖', '✍️', '🇬🇧'] },
   W: { n: 'Cuộc sống', ic: '🌏', c1: '#ef476f', c2: '#a4133c', em: ['🕐', '💵', '🆘'] },
-  B: { n: 'Trí não', ic: '🧠', c1: '#ffbe0b', c2: '#c48a00', em: ['🃏', '🌀', '✨'] }
+  B: { n: 'Trí não', ic: '🧠', c1: '#ffbe0b', c2: '#c48a00', em: ['🃏', '🌀', '✨'] },
+  P: { n: 'Phòng chơi của Na', ic: '🧸', c1: '#80c3a8', c2: '#3a7d6b', em: ['🏡', '🍲', '🚦'] }
 };
 const BRAIN = { L: ['🧩', 'Não trái', 'Logic, số, chữ, trình tự'], R: ['🌈', 'Não phải', 'Sáng tạo, hình ảnh, âm nhạc, không gian'], LR: ['⚖️', 'Cả hai', 'Phối hợp hai bên'] };
 const AGES = { 1: ['🌱', '5–6 tuổi'], 2: ['🌿', '7–8 tuổi'], 3: ['🌳', '9–10 tuổi'] };
@@ -43,8 +44,8 @@ function home() {
       <div class="meter"><i class="l" style="width:${L / T * 100}%"></i><i class="r" style="width:${R / T * 100}%"></i><span class="brain-ic">🧠</span></div>
       <span class="side r"><b>${R}</b> 🌈</span>
     </div>
-    <div class="zones">${Object.entries(ZONES).map(([k, z], i) => `<button class="zone pop-in" style="--c1:${z.c1};--c2:${z.c2};animation-delay:${i * 90}ms" onclick="go('#/z/${k}')">
-        <span class="zl">${k === 'B' ? '🧠' : k}</span><span class="zic">${z.ic}</span><span class="zn">${z.n}</span>
+    <div class="zones">${Object.entries(ZONES).map(([k, z], i) => `<button class="zone pop-in z-${k}" style="--c1:${z.c1};--c2:${z.c2};animation-delay:${i * 90}ms" onclick="go('#/z/${k}')">
+        <span class="zl">${k === 'B' ? '🧠' : k === 'P' ? '🧸' : k}</span><span class="zic">${z.ic}</span><span class="zn">${z.n}</span>
         <span class="zem">${z.em.map((e, j) => `<i style="animation-delay:${-j * .7}s">${e}</i>`).join('')}</span>
         <span class="zcount">${ACTS.filter(a => a.zone === k && forAge(a)).length} trò</span></button>`).join('')}</div>
     <div class="dock">

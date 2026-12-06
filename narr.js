@@ -10,7 +10,8 @@ const NARR_ZONE = {
   M: 'Khu Toán học đây! Mình cùng đếm, so sánh và tính toán thật vui nhé!',
   L: 'Khu Ngôn ngữ đây bé ơi! Mình cùng học chữ, ghép vần, đọc truyện nhé!',
   W: 'Khu Cuộc sống! Mít sẽ dạy bé xem giờ, tiêu tiền, giữ an toàn và hiểu cảm xúc của mình.',
-  B: 'Khu Trí não! Toàn những câu đố và trò chơi hack não. Bé sẵn sàng chưa?'
+  B: 'Khu Trí não! Toàn những câu đố và trò chơi hack não. Bé sẵn sàng chưa?',
+  P: 'Chào mừng Na đến phòng chơi! Ở đây không có đúng sai, Na thích chơi thế nào cũng được!'
 };
 const NARR_BRAIN = { L: 'Đây là các trò chơi luyện não trái: con số, chữ cái, quy luật và suy luận.', R: 'Đây là các trò chơi luyện não phải: màu sắc, hình ảnh, âm nhạc và trí tưởng tượng.' };
 const NARR_MISC = { stickers: 'Đây là bộ hình dán của bé. Cứ mười ngôi sao là bé được thêm một hình dán mới đấy!', gallery: 'Đây là phòng tranh của bé. Những bức tranh đẹp bé vẽ được treo ở đây.', parent: 'Đây là góc dành cho bố mẹ.', sleep: 'Ôi, Mít buồn ngủ quá rồi. Mình nghỉ một chút, bé ra ngoài chơi rồi quay lại sau nhé!', random: 'Mít chọn ngẫu nhiên một trò cho bé nhé!' };
@@ -126,3 +127,13 @@ const NARR = {
   oanquan: 'Ô ăn quan là trò chơi dân gian của Việt Nam đấy! Bé chọn một ô của mình, chọn hướng rải, rồi ăn thật nhiều quân nhé.',
   riddles: 'Mình cùng chơi đố vui nhé! Mít đọc câu đố, bé suy nghĩ rồi chọn đáp án đúng nhé.'
 };
+
+/* Phòng chơi của Na */
+Object.assign(NARR, {
+  house: 'Đây là nhà của Mít! Na kéo mọi người đi tắm, đi ngủ, ngồi xem ti vi, ra vườn tưới cây và phơi quần áo nhé.',
+  kitchen: 'Vào bếp nấu ăn thôi! Na kéo đồ ăn vào nồi rồi bật bếp. Muốn gói bánh chưng thì đặt lá dong, gạo nếp, đỗ xanh và thịt lên mâm nhé.',
+  market: 'Hôm nay Na bán hàng ở chợ quê! Khách muốn mua gì thì Na kéo món đó vào giỏ của khách nhé.',
+  town: 'Phố phường đông vui quá! Na kéo xe xuống đường, chạm vào đèn giao thông để đổi màu, chạm vào xe để bấm còi nhé.',
+  blocks: 'Mình cùng xếp khối gỗ! Na kéo khối gỗ lên để xây nhà, xây tháp. Muốn đổ thì bấm nút núi lửa nhé!',
+  workshop: 'Chào mừng Na đến xưởng máy! Na quay bánh răng, mở nước cho guồng quay, kéo ròng rọc và bật đèn màu nhé.'
+});
