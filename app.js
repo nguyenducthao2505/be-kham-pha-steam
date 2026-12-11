@@ -39,7 +39,7 @@ function home() {
   setTitle('Bé Khám Phá STEAM'); document.body.dataset.zone = '';
   const L = progress.left, R = progress.right, T = Math.max(1, L + R);
   $('#app').innerHTML = `<div class="home">
-    <div class="hero">${Mascot.html('big', 'wave')}<div class="bubble">👋 ${settings.childName ? escapeHtml(settings.childName) + ' ơi, ' : ''}Mít chào bé! <b>Khám phá</b> nào!</div></div>
+    <div class="hero">${Mascot.html('big', 'wave')}<div class="bubble">👋 ${settings.childName ? escapeHtml(settings.childName) + ' ơi, ' : ''}${settings.childName ? '' : 'Bé ơi, '}cùng Mít <b>khám phá</b> nào!</div></div>
     <div class="agesel">${[1, 2, 3].map(n => `<button class="agebtn ${AGE() === n ? 'sel' : ''}" onclick="setAge(${n})">${AGES[n][0]} ${AGES[n][1]}</button>`).join('')}</div>
     <div class="brainbar" onclick="go('#/brain')">
       <span class="side l">🧩 <b>${L}</b></span>
@@ -113,7 +113,7 @@ function parent() {
   const rows = ACTS.map(a => { const s = progress.stats[a.id] || { ok: 0, total: 0, plays: 0 }; return `<tr><td>${I(a.ic)}</td><td>${a.name}</td><td>${ZONES[a.zone].n}</td><td>${BRAIN[a.brain][1]}</td><td>${AGES[a.ages[0]][1].split(' ')[0].split('–')[0]}–${AGES[a.ages[1]][1]}</td><td>${s.plays}</td><td>${s.total ? Math.round(s.ok / s.total * 100) + '%' : '–'}</td></tr>`; }).join('');
   $('#app').innerHTML = `<div class="parent">
     <section><h3>Thiết lập</h3>
-      <label>Tên của bé <input id="pName" value="${escapeHtml(settings.childName)}" maxlength="20" placeholder="VD: Mina"></label>
+      <label>Tên của bé <input id="pName" value="${escapeHtml(settings.childName)}" maxlength="20" placeholder="VD: Na"></label>
       <label>Lứa tuổi của bé <select id="pAge">${[1, 2, 3].map(n => `<option value="${n}">${AGES[n][0]} ${AGES[n][1]}</option>`).join('')}</select></label>
       <label>Lời dẫn của Mèo Mít <select id="pVoice"><option value="1">Bật</option><option value="0">Tắt</option></select></label>
       <label>Phụ đề lời dẫn <select id="pSubs"><option value="1">Hiện</option><option value="0">Ẩn</option></select></label>

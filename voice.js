@@ -3,12 +3,12 @@
    lưu ở audio/<mã>.mp3. Mã = băm FNV-1a của câu chữ. Câu nào chưa có tệp thì Mít im lặng
    (hoặc dùng giọng đọc của máy nếu bố mẹ bật trong Góc bố mẹ). */
 'use strict';
-const MEOW = ['Meo meo! Tớ là Mít đây!', 'Meo! Bé ơi, mình chơi tiếp nhé!', 'Mít thích chơi với bé lắm!', 'Meo meo, bé giỏi quá đi!', 'Hihi, Mít nhột quá!'];
-const PRAISES = ['Giỏi quá!', 'Đúng rồi, bé giỏi lắm!', 'Hoan hô bé!', 'Tuyệt vời!', 'Chính xác luôn!', 'Meo meo, bé thông minh quá!', 'Xuất sắc!', 'Bé làm đúng rồi!'];
-const RETRIES = ['Chưa đúng rồi, bé thử lại nhé!', 'Gần đúng rồi, bé nghĩ thêm chút nữa nào!', 'Không sao đâu, mình thử lần nữa nhé!', 'Ồ, chưa phải rồi. Bé nhìn kỹ lại xem!'];
-const FINISH3 = ['Hoan hô! Bé được ba ngôi sao rồi! Mít tự hào về bé lắm!', 'Tuyệt vời quá! Bé làm đúng gần hết luôn!'];
-const FINISH2 = ['Bé làm tốt lắm! Chơi lại để được ba sao nhé!', 'Giỏi lắm! Thêm một chút nữa là ba sao rồi!'];
-const FINISH1 = ['Bé đã cố gắng rồi! Mình chơi lại nhé, lần sau sẽ giỏi hơn!', 'Không sao đâu, tập thêm là bé giỏi ngay thôi!'];
+const MEOW = ['Meo meo! Tớ là Mít đây!', 'Meo! Na ơi, mình chơi tiếp nhé!', 'Mít thích chơi với Na lắm!', 'Meo meo, Na giỏi quá đi!', 'Hihi, Mít nhột quá!'];
+const PRAISES = ['Giỏi quá!', 'Đúng rồi, Na giỏi lắm!', 'Hoan hô Na!', 'Tuyệt vời!', 'Chính xác luôn!', 'Meo meo, Na thông minh quá!', 'Xuất sắc!', 'Na làm đúng rồi!'];
+const RETRIES = ['Chưa đúng rồi, Na thử lại nhé!', 'Gần đúng rồi, Na nghĩ thêm chút nữa nào!', 'Không sao đâu, mình thử lần nữa nhé!', 'Ồ, chưa phải rồi. Na nhìn kỹ lại xem!'];
+const FINISH3 = ['Hoan hô! Na được ba ngôi sao rồi! Mít tự hào về Na lắm!', 'Tuyệt vời quá! Na làm đúng gần hết luôn!'];
+const FINISH2 = ['Na làm tốt lắm! Chơi lại để được ba sao nhé!', 'Giỏi lắm! Thêm một chút nữa là ba sao rồi!'];
+const FINISH1 = ['Na đã cố gắng rồi! Mình chơi lại nhé, lần sau sẽ giỏi hơn!', 'Không sao đâu, tập thêm là Na giỏi ngay thôi!'];
 
 const Voice = {
   keys: null, cur: null, queue: [], token: 0, lastTip: '',
@@ -52,7 +52,7 @@ const Voice = {
 const Native = (() => { const C = window.Capacitor; const on = !!(C && C.isNativePlatform && C.isNativePlatform()); return { on, tts: on && C.Plugins ? C.Plugins.TextToSpeech : null }; })();
 
 /* Lời khen khi qua màn ở các trò tự do (gắn vào âm thanh chiến thắng), lời động viên khi sai (tối đa 4 giây một lần) */
-const LEVEL_WIN = ['Hoan hô! Bé qua màn rồi!', 'Tuyệt quá! Mình chơi tiếp nhé!', 'Meo meo, bé làm được rồi!', 'Giỏi lắm! Màn tiếp theo khó hơn đấy!'];
+const LEVEL_WIN = ['Hoan hô! Na qua màn rồi!', 'Tuyệt quá! Mình chơi tiếp nhé!', 'Meo meo, Na làm được rồi!', 'Giỏi lắm! Màn tiếp theo khó hơn đấy!'];
 (() => {
   const w = sfx.win, b = sfx.bad; let lastBad = 0;
   sfx.win = () => { w(); Voice.say(pick(LEVEL_WIN)); };

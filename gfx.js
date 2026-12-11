@@ -72,5 +72,6 @@ function gfxDress(root) {
     bg(null, 'bg-kitchen'); [['.stove', 'stove'], ['.sink', 'sink'], ['.pboard', 'board'], ['.bcmat', 'mam']].forEach(([s, n]) => gfxProp($(s, root), n));
   }
   if (root.classList.contains('market')) bg(null, 'bg-market');
+  [['garden', 'bg-garden'], ['vet', 'bg-vet'], ['bakery', 'bg-bakery'], ['salon', 'bg-salon'], ['pond', 'bg-pond'], ['tet', 'bg-tet'], ['band', 'bg-band']].forEach(([c, n]) => { if (root.classList.contains(c)) { bg(null, n); if (gBg(n)) root.classList.add('hasbg'); } });
   if (root.classList.contains('town')) { bg(null, 'bg-town'); $$('.bld', root).forEach(b => gfxProp(b, 'b-' + b.dataset.b)); }
 }
