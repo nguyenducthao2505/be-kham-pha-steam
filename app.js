@@ -24,7 +24,9 @@ const accuracy = id => { const s = progress.stats[id]; return s && s.total ? s.o
 
 /* ---- Cảnh nền chuyển động (vẽ một lần, chạy bằng CSS) ---- */
 function scenery() {
-  $('#scene').innerHTML = `
+  const hb = (window.GFX_BG || []).includes('bg-home');
+  document.body.classList.toggle('ghome', hb);
+  $('#scene').innerHTML = (hb ? '<div class="homebg"></div>' : '') + `
     <div class="sun"></div>
     ${[0, 1, 2, 3].map(i => `<div class="cloud c${i}"><i></i><i></i><i></i></div>`).join('')}
     <div class="birds"><span>🕊️</span><span>🕊️</span></div>
@@ -37,7 +39,7 @@ function home() {
   setTitle('Bé Khám Phá STEAM'); document.body.dataset.zone = '';
   const L = progress.left, R = progress.right, T = Math.max(1, L + R);
   $('#app').innerHTML = `<div class="home">
-    <div class="hero">${Mascot.html('big')}<div class="bubble">👋 ${settings.childName ? escapeHtml(settings.childName) + ' ơi, ' : ''}Mít chào bé! <b>Khám phá</b> nào!</div></div>
+    <div class="hero">${Mascot.html('big', 'wave')}<div class="bubble">👋 ${settings.childName ? escapeHtml(settings.childName) + ' ơi, ' : ''}Mít chào bé! <b>Khám phá</b> nào!</div></div>
     <div class="agesel">${[1, 2, 3].map(n => `<button class="agebtn ${AGE() === n ? 'sel' : ''}" onclick="setAge(${n})">${AGES[n][0]} ${AGES[n][1]}</button>`).join('')}</div>
     <div class="brainbar" onclick="go('#/brain')">
       <span class="side l">🧩 <b>${L}</b></span>
@@ -156,7 +158,7 @@ const Timer = {
     const m = document.createElement('div'); m.className = 'sleep';
     Voice.say(NARR_MISC.sleep);
     m.innerHTML = `<div class="moon">🌙</div>${Array.from({ length: 12 }, (_, k) => `<i class="tw" style="left:${rnd(2, 96)}%;top:${rnd(2, 60)}%;animation-delay:${k * .3}s">✦</i>`).join('')}
-      <div class="sleeper">${Mascot.html('big')}<span class="zz">💤</span></div><div class="slmsg">😴 👀 🏃‍♀️ 🌳</div><button class="btn grey" id="unl">👨‍👩‍👧</button>`;
+      <div class="sleeper">${Mascot.html('big mslp')}<span class="zz">💤</span></div><div class="slmsg">😴 👀 🏃‍♀️ 🌳</div><button class="btn grey" id="unl">👨‍👩‍👧</button>`;
     document.body.appendChild(m);
     $('#unl').onclick = () => parentGate(() => { this.unlocked = true; m.remove(); route(); });
   }
@@ -194,7 +196,7 @@ window.addEventListener('load', () => {
   // màn chào: chạm ▶️ để vào (đồng thời mở khoá âm thanh)
   const intro = document.createElement('div'); intro.className = 'intro';
   const SC = [['S', '#52b788'], ['T', '#4cc9f0'], ['E', '#fb8500'], ['A', '#ff70a6'], ['M', '#9d4edd']];
-  intro.innerHTML = `${Mascot.html()}<div class="logo">${'Bé Khám Phá'.split(' ').map((w, i) => `<span style="animation-delay:${.6 + i * .15}s">${w}</span>`).join(' ')}</div>
+  intro.innerHTML = `${Mascot.html('', 'wave')}<div class="logo">${'Bé Khám Phá'.split(' ').map((w, i) => `<span style="animation-delay:${.6 + i * .15}s">${w}</span>`).join(' ')}</div>
     <div class="steam">${SC.map(([l, c], i) => `<b style="background:${c};animation-delay:${1 + i * .12}s">${l}</b>`).join('')}</div><button class="play">▶</button>`;
   document.body.appendChild(intro);
   $('.play', intro).onclick = () => { ac(); sfx.win(); Music.start(); setTimeout(() => Voice.say(pick(NARR_HOME)), 400); intro.classList.add('out'); setTimeout(() => intro.remove(), 700); };

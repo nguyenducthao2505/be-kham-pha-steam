@@ -79,7 +79,8 @@ const PA = {
   sponge: `<svg viewBox="0 0 100 70"><rect x="10" y="14" width="80" height="44" rx="10" fill="#ffd60a"/><rect x="10" y="44" width="80" height="14" rx="5" fill="#52b788"/>${[24, 44, 64, 80, 34, 56].map((x, i) => `<circle cx="${x}" cy="${24 + (i % 3) * 7}" r="3" fill="#e9c46a"/>`).join('')}</svg>`,
   spoon: `<svg viewBox="0 0 100 100"><ellipse cx="30" cy="30" rx="20" ry="14" transform="rotate(-40 30 30)" fill="#adb5bd" stroke="#6c757d" stroke-width="3"/><path d="M44 44 L88 88" stroke="#6c757d" stroke-width="9" stroke-linecap="round"/></svg>`
 };
-const pmit = () => `<span class="pmit">${NGHE_SVG}</span>`;
+const pcan = () => (window.GFX_P || []).includes('can') ? `<img class="pimg" src="gfx/p/can.webp" alt="" draggable="false">` : PA.can;
+const pmit = () => `<span class="pmit"><img src="gfx/mit-dung.webp" alt="Mít" draggable="false"></span>`;
 
 /* ---------- Bộ máy chung ---------- */
 const PSay = {
@@ -99,6 +100,7 @@ function pStage(me, icon, tip, cls, inner) {
   const fitH = () => { if (!root.isConnected) return removeEventListener('resize', fitH); const pb = parseFloat(getComputedStyle(app).paddingBottom) || 0;
     root.style.height = Math.max(400, innerHeight - root.getBoundingClientRect().top - Math.min(pb, 14)) + 'px'; };
   fitH(); addEventListener('resize', fitH);
+  if (window.gfxDress) setTimeout(() => gfxDress(root), 0);
   return { tok, root };
 }
 /* vị trí theo % của khung chơi */
@@ -196,7 +198,7 @@ act({ id: 'house', zone: 'P', brain: 'R', ic: '🏡', name: 'Nhà của Mít', s
     };
     const dOpt = { drop: onDrop };
     CH.forEach(([h, id], i) => { const el = pItem(root, h, 4 + (i % 4) * 9, 18 + Math.floor(i / 4) * 12, 'char', { k: 'char', z: 'who' }); pDrag(el, root, dOpt); });
-    const can = pItem(root, PA.can, 84, 84, 'tool', { k: 'can' }); pDrag(can, root, dOpt);
+    const can = pItem(root, pcan(), 84, 84, 'tool', { k: 'can' }); pDrag(can, root, dOpt);
     $$('.psp', root).forEach(sp => pSpawner(sp, root, s => s.dataset.sp === 'food' ? pItem(root, pick(FOOD), 0, 0, 'small', { k: 'food' }) : pItem(root, pick(CLOTH), 0, 0, 'small', { k: 'cloth' }), dOpt));
     $$('[data-sw]', root).forEach(b => pTap(b, () => { b.closest('.room').classList.toggle('dark'); sfx.tick(); pTick(me); }));
     $$('[data-win]', root).forEach(w => pTap(w, () => { const n = root.classList.toggle('pnight'); $$('.room', root).forEach(r => r.classList.toggle('dark', n)); n ? note(330, 1, .2) : note(660, 1, .2); PSay.say(n ? 'night' : 'day', true); pTick(me); }));
@@ -342,7 +344,7 @@ act({ id: 'town', zone: 'P', brain: 'R', ic: '🚦', name: 'Phố phường', su
       <div class="light" data-light><i class="r"></i><i class="y"></i><i class="g on"></i></div>
       <div class="garage" data-z="garage">${VEH.map(v => `<div class="psp vh" data-v="${v[0]}">${v[1]}</div>`).join('')}<span class="sep"></span>${PED.map(p => `<div class="psp pd" data-p="${p}">${p}</div>`).join('')}</div>`);
     /* emoji xe (Android) quay đầu sang phải; xích lô vẽ quay đầu sang trái */
-    const flipFor = (v, lane) => (lane === 0) !== (v === 'xichlo');
+    const flipFor = (v, lane) => GFX_ON ? (lane === 1) : ((lane === 0) !== (v === 'xichlo'));
     let light = 'g'; const cars = [], peds = []; const lightEl = $('[data-light]', root);
     const setLight = l => { light = l; $$('i', lightEl).forEach(i => i.classList.toggle('on', i.classList.contains(l))); };
     const geo = () => { const R = pRel(root, $('.proad', root)), Z = pRel(root, $('.pzebra', root)); return { R, Z, W: R.W }; };

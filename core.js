@@ -145,13 +145,25 @@ const NGHE_SVG = `<svg viewBox="0 0 120 120"><g class="body">
 <path d="M68 78 L78 94 L70 92 L66 98 L62 81Z" fill="#d62828"/>
 <circle cx="60" cy="80" r="3" fill="#ffb703"/>
 </g></svg>`;
+/* Mèo Mít: ảnh 3D (Gemini) – thân + miệng nói, đổi tư thế theo cảm xúc */
+const MIT = { stand: 'gfx/mit-dung.webp', talk: 'gfx/mit-noi.webp', wave: 'gfx/mit-chao.webp', happy: ['gfx/mit-vui.webp', 'gfx/mit-khen.webp'], sad: 'gfx/mit-dongvien.webp',
+  think: 'gfx/mit-nghi.webp', point: 'gfx/mit-chi.webp', sleep: 'gfx/mit-ngu.webp', sit: 'gfx/mit-ngoi.webp', face: 'gfx/mit-mat.webp' };
 const Mascot = {
-  html(cls = '') { return `<div class="mascot ${cls}" onclick="Mascot.poke()">${NGHE_SVG}</div>`; },
+  html(cls = '', pose) {
+    if (/\btiny\b/.test(cls)) return `<div class="mascot mimg ${cls}" onclick="Mascot.poke()"><img class="m0" src="${MIT.face}" alt="Mít" draggable="false"></div>`;
+    const base = MIT[pose] || (/\bmslp\b/.test(cls) ? MIT.sleep : MIT.stand);
+    return `<div class="mascot mimg ${cls}" onclick="Mascot.poke()"><div class="mb"><img class="m0" src="${base}" alt="Mít" draggable="false">${base === MIT.stand ? `<img class="m1" src="${MIT.talk}" alt="" draggable="false">` : ''}<img class="mp" alt="" draggable="false"></div></div>`;
+  },
   each(f) { $$('.mascot').forEach(f); },
-  mood(m) { this.each(o => { o.classList.remove('happy', 'sad'); void o.offsetWidth; o.classList.add(m); setTimeout(() => o.classList.remove(m), 1600); }); },
+  mood(m) { this.each(o => { o.classList.remove('happy', 'sad', 'posing'); void o.offsetWidth; o.classList.add(m);
+    const mp = o.querySelector('.mp'); if (mp) { const src = m === 'happy' ? pick(MIT.happy) : m === 'sad' ? MIT.sad : MIT[m]; if (src) { mp.src = src; o.classList.add('posing'); } }
+    clearTimeout(o._mt); o._mt = setTimeout(() => o.classList.remove(m, 'posing'), 1700); }); },
+  pose(p, ms = 2000) { this.mood(p); },
   talk(on) { this.each(o => o.classList.toggle('talk', on)); },
   poke() { sfx.boing(); this.mood('happy'); if (window.Voice) Voice.say(pick(MEOW)); }
 };
+/* tải trước ảnh Mít */
+setTimeout(() => Object.values(MIT).flat().forEach(u => { const i = new Image(); i.src = u; }), 500);
 const PRAISE = ['Giỏi quá!', 'Đúng rồi!', 'Tuyệt vời!', 'Con làm tốt lắm!', 'Hoan hô!', 'Xuất sắc!', 'Thông minh quá!', 'Chính xác!'];
 const RETRY = ['Chưa đúng rồi, con thử lại nhé!', 'Gần đúng rồi, thử lần nữa nào!', 'Không sao, con nghĩ thêm chút nữa nhé!'];
 

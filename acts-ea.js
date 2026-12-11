@@ -251,7 +251,7 @@ act({ id: 'draw', zone: 'A', brain: 'R', ic: '🖍️', name: 'Bé vẽ tranh', 
     const saved = store.get('drawing', null); if (saved) { const im = new Image(); im.onload = () => x.drawImage(im, 0, 0, r.width, r.height); im.src = saved; }
     let color = PAL[0], size = 8, mode = 'pen', stamp = null, hue = 0, last = null;
     const imgCache = {};
-    const stampImg = k => { if (imgCache[k]) return imgCache[k]; const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVGI(k).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" ')); return imgCache[k] = im; };
+    const stampImg = k => { if (imgCache[k]) return imgCache[k]; const g = window.gfxImg && gfxImg(k); if (g) return imgCache[k] = g; const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVGI(k).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" ')); return imgCache[k] = im; };
     $$('.sw').forEach(b => b.onclick = () => { color = b.dataset.c; mode = 'pen'; $$('.sw').forEach(y => y.classList.toggle('sel', y === b)); $$('.tool[data-t]').forEach(y => y.classList.remove('sel')); $('#stamps').classList.remove('show'); sfx.pop(); });
     $$('.tool').forEach(b => b.onclick = () => {
       sfx.pop();

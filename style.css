@@ -949,3 +949,32 @@ body[data-zone]:not([data-zone=""]) #scene{filter:saturate(.8) brightness(1.04)}
 }
 .quiz.pl .qpic{display:none}.quiz.pl .qbox{min-height:0;padding:8px 14px}.quiz.pl .tip{margin:0;font-size:15px;opacity:.75}
 @media (max-width:640px){.pr.workshop{overflow-y:auto;touch-action:pan-y}.pr.workshop .wk{grid-template-rows:none;grid-auto-rows:minmax(230px,auto);height:auto}}
+/* ===== Mèo Mít bằng ảnh 3D ===== */
+.mascot.mimg{position:relative}
+.mascot.mimg .mb{position:absolute;inset:0;animation:bob 2.4s ease-in-out infinite;transform-origin:50% 100%}
+.mascot.mimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.18))}
+.mascot.mimg .m1,.mascot.mimg .mp{opacity:0}
+.mascot.mimg.talk .m1{animation:mtalk .36s steps(1) infinite}
+.mascot.mimg.talk .mb{animation:bob .9s ease-in-out infinite}
+@keyframes mtalk{0%{opacity:1}50%{opacity:0}}
+.mascot.mimg.posing .m0,.mascot.mimg.posing .m1{opacity:0!important;animation:none}
+.mascot.mimg.posing .mp{opacity:1}
+.mascot.mimg.happy .mb{animation:hop .5s ease-in-out 3}
+.mascot.mimg.sad .mb{animation:tilt 1s ease-in-out 1}
+.mascot.mimg.tiny img{filter:none;object-position:50% 50%}
+.sleeper .mascot.mimg .mb{animation:bob 4s ease-in-out infinite}
+.pmit img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+/* tranh 3D thay emoji */
+.emj{display:inline-block;width:1.22em;height:1.22em;vertical-align:-.24em;background:center/contain no-repeat;line-height:1;position:relative}
+.emj i{font-size:0;font-style:normal;position:absolute;opacity:0}
+.aimg{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+/* cảnh nền & đồ đạc 3D */
+.gbg{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+.gimg{background-color:transparent!important;background-position:center bottom!important;background-size:contain!important;background-repeat:no-repeat!important;box-shadow:none!important;border:none!important;border-radius:0!important}
+.gimg::before,.gimg::after{display:none!important}
+.tv.gimg{display:flex;align-items:center;justify-content:center}.tv.gimg b{background:#caf0f8;border-radius:8px;padding:4px 6px;min-width:50%;text-align:center}.tv.gimg b:empty{display:none}
+.stove.gimg .pot2{background:transparent!important;box-shadow:none}.stove.gimg .pot2 .lid{display:none}.stove.gimg .flame{bottom:22%}
+.bld.gimg{background-position:center bottom!important}.bld.gimg .wins{visibility:hidden}.bld.gimg.lit{filter:brightness(1.12) drop-shadow(0 0 14px #ffd60a)}
+.pimg{width:1.3em;height:1.3em;object-fit:contain;display:block;pointer-events:none}
+.homebg{position:absolute;inset:0;background:url(gfx/bg/bg-home.webp) center bottom/cover no-repeat}
+body.ghome #scene .hills,body.ghome #scene .field,body.ghome #scene .sun{display:none}

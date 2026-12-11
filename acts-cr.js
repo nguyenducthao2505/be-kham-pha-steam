@@ -1,7 +1,7 @@
 /* ==== Trò chơi sáng tạo và tư duy (ý tưởng từ Khan Academy Kids và GCompris) ==== */
 'use strict';
 const saveToGallery = url => { const g = store.get('gallery', []); g.unshift(url); store.set('gallery', g.slice(0, 12)); toast('🖼️ Đã cất vào Phòng tranh'); };
-const svgImg = (k, size = 200) => { const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVGI(k).replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" `)); return im; };
+const svgImg = (k, size = 200) => { const g = window.gfxImg && gfxImg(k); if (g) return g; const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVGI(k).replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" `)); return im; };
 const EMOJI_FONT = '"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
 
 /* ---------------- 1. DỰNG CẢNH TỰ DO ---------------- */
@@ -58,7 +58,7 @@ act({ id: 'scene', zone: 'A', brain: 'R', ages: [1, 3], ic: '🏞️', name: 'D�
       const order = $$('.it2', stg).map(e => items.find(i => i.el === e)).filter(Boolean);
       for (const it of order) { const r = it.el.getBoundingClientRect(); const sz = (r.width / Math.abs(it.s) / b.width) * cv.width * .9;
         x.save(); x.translate(it.x / 100 * cv.width, it.y / 100 * cv.height); x.rotate(it.r * Math.PI / 180); x.scale(it.s * (it.f ? -1 : 1), it.s);
-        if (ART[it.k]) { const im = svgImg(it.k); await new Promise(res => { im.complete ? res() : (im.onload = res, im.onerror = res); }); x.drawImage(im, -sz / 2, -sz / 2, sz, sz); }
+        if (ART[it.k] || (window.Gfx && Gfx.url(it.k))) { const im = svgImg(it.k); await new Promise(res => { im.complete ? res() : (im.onload = res, im.onerror = res); }); x.drawImage(im, -sz / 2, -sz / 2, sz, sz); }
         else { x.font = `${sz * .85}px ${EMOJI_FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(it.k, 0, 0); } x.restore(); }
       saveToGallery(cv.toDataURL('image/jpeg', .75)); addStar(2, me.brain); stat(me.id, true); Confetti.at($('#sv'), 40); sfx.win();
     };
