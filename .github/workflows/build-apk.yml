@@ -39,6 +39,7 @@ jobs:
         run: |
           mkdir -p www
           cp index.html style.css *.js manifest.webmanifest icon-192.png icon-512.png www/
+          cp -r gfx www/
           rm -f www/sw.js
 
       - uses: actions/setup-python@v5
