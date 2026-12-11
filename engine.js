@@ -63,7 +63,7 @@ function finish(act, score, total, extra = '') {
   const stars = total ? (score >= total * .85 ? 3 : score >= total * .5 ? 2 : 1) : 3;
   sfx.win(); Confetti.burst(null, null, 140);
   app.innerHTML = `<div class="finish">
-    ${Mascot.html()}
+    <div class="finpair">${Mascot.html()}${window.naImg ? naImg('vui', 'nafin') : ''}</div>
     <div class="big-stars">${Array.from({ length: 3 }, (_, k) => `<span class="${k < stars ? 'on' : 'off'}" style="animation-delay:${k * 250}ms">⭐</span>`).join('')}</div>
     ${total ? `<div class="score">✅ ${score} / ${total}</div>` : ''}${extra}
     <div class="row">

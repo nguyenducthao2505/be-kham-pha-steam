@@ -39,7 +39,7 @@ function home() {
   setTitle('Bé Khám Phá STEAM'); document.body.dataset.zone = '';
   const L = progress.left, R = progress.right, T = Math.max(1, L + R);
   $('#app').innerHTML = `<div class="home">
-    <div class="hero">${Mascot.html('big', 'wave')}<div class="bubble">👋 ${settings.childName ? escapeHtml(settings.childName) + ' ơi, ' : ''}${settings.childName ? '' : 'Bé ơi, '}cùng Mít <b>khám phá</b> nào!</div></div>
+    <div class="hero">${window.naImg ? naImg('chao', 'nahero') : ''}${Mascot.html('big', 'wave')}<div class="bubble">👋 ${settings.childName ? escapeHtml(settings.childName) + ' ơi, ' : ''}${settings.childName ? '' : 'Bé ơi, '}cùng Mít <b>khám phá</b> nào!</div></div>
     <div class="agesel">${[1, 2, 3].map(n => `<button class="agebtn ${AGE() === n ? 'sel' : ''}" onclick="setAge(${n})">${AGES[n][0]} ${AGES[n][1]}</button>`).join('')}</div>
     <div class="brainbar" onclick="go('#/brain')">
       <span class="side l">🧩 <b>${L}</b></span>
@@ -158,7 +158,7 @@ const Timer = {
     const m = document.createElement('div'); m.className = 'sleep';
     Voice.say(NARR_MISC.sleep);
     m.innerHTML = `<div class="moon">🌙</div>${Array.from({ length: 12 }, (_, k) => `<i class="tw" style="left:${rnd(2, 96)}%;top:${rnd(2, 60)}%;animation-delay:${k * .3}s">✦</i>`).join('')}
-      <div class="sleeper">${Mascot.html('big mslp')}<span class="zz">💤</span></div><div class="slmsg">😴 👀 🏃‍♀️ 🌳</div><button class="btn grey" id="unl">👨‍👩‍👧</button>`;
+      <div class="sleeper">${window.naImg ? naImg('ngu', 'nasleep') : ''}${Mascot.html('big mslp')}<span class="zz">💤</span></div><div class="slmsg">😴 👀 🏃‍♀️ 🌳</div><button class="btn grey" id="unl">👨‍👩‍👧</button>`;
     document.body.appendChild(m);
     $('#unl').onclick = () => parentGate(() => { this.unlocked = true; m.remove(); route(); });
   }

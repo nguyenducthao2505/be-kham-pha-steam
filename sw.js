@@ -1,5 +1,5 @@
 /* Bộ nhớ đệm để chạy offline (bản web). Khi sửa mã, tăng số phiên bản bên dưới. */
-const CACHE = 'bkps-v9';
+const CACHE = 'bkps-v10';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './style.css',
   './core.js', './art.js', './gfx-list.js', './gfx.js', './engine.js', './acts-st.js', './acts-ea.js', './acts-mb.js', './acts-lw.js', './acts-mx.js', './acts-cr.js', './acts-rd.js', './acts-pl.js', './acts-pl2.js', './app.js',
   './icon-192.png', './icon-512.png', './maskable-512.png'];

@@ -5,14 +5,20 @@
 const GFX_LIST = window.GFX_LIST || [];
 const GFX_ART = window.GFX_ART || [];
 /* tranh xếp chung trong vài tấm "atlas" để app nhẹ và tải nhanh */
+/* Nhân vật bé Na (Gemini, cách điệu) thay cho emoji bé gái */
+const NA_ON = true;
+const naImg = (pose, cls = '') => `<img class="naimg ${cls}" src="gfx/na-${pose}.webp" alt="Na" draggable="false">`;
+window.naImg = naImg;
 const GA = window.GFX_ATLAS || { S: 192, dims: [], m: {} };
 const ATLAS_IMG = GA.dims.map((_, i) => { const im = new Image(); im.src = `gfx/atlas${i}.webp`; return im; });
 function atlasStyle(el, h) {
+  if (h === '1f467' && NA_ON) { el.style.backgroundImage = 'url(gfx/na-dung.webp)'; el.style.backgroundSize = 'contain'; el.style.backgroundPosition = 'center bottom'; return; }
   const p = GA.m[h]; if (!p) return; const [a, c, r] = p, [C, R] = GA.dims[a];
   el.style.backgroundImage = `url(gfx/atlas${a}.webp)`; el.style.backgroundSize = `${C * 100}% ${R * 100}%`;
   el.style.backgroundPosition = `${C > 1 ? c / (C - 1) * 100 : 0}% ${R > 1 ? r / (R - 1) * 100 : 0}%`;
 }
 function atlasImage(h) {
+  if (h === '1f467' && NA_ON) { const im = new Image(); im.src = 'gfx/na-dung.webp'; return im; }
   const p = GA.m[h]; if (!p) return null; const [a, c, r] = p, S = GA.S, src = ATLAS_IMG[a], out = new Image();
   const make = () => { const cv = document.createElement('canvas'); cv.width = cv.height = S; cv.getContext('2d').drawImage(src, c * S, r * S, S, S, 0, 0, S, S); out.src = cv.toDataURL(); };
   if (src.complete && src.naturalWidth) make(); else src.addEventListener('load', make, { once: true });

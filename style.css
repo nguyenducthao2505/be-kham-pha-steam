@@ -1053,3 +1053,9 @@ body.ghome #scene .hills,body.ghome #scene .field,body.ghome #scene .sun{display
 .pr.hasbg.tet .tethouse{display:none}
 .pr.hasbg.pond .pbank{display:none}.pr.hasbg.pond .pwater{background:transparent;box-shadow:none}
 .pr.hasbg.band{background-color:#240046}.pr.hasbg.band .musician{background:#00000030}
+/* nhân vật Na */
+.naimg{pointer-events:none;object-fit:contain;filter:drop-shadow(0 6px 6px rgba(0,0,0,.18))}
+.hero{position:relative}.nahero{height:clamp(120px,22vmin,200px);margin-right:-10px;animation:bob 2.6s ease-in-out infinite}
+.finpair{display:flex;align-items:flex-end;justify-content:center;gap:8px}.nafin{height:clamp(110px,20vmin,180px);animation:hop .6s 3}
+.nasleep{height:clamp(90px,16vmin,150px);margin-right:10px}
+.sleeper{display:flex;align-items:flex-end;justify-content:center}
