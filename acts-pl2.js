@@ -38,7 +38,6 @@ Object.assign(NARR, {
   garden: 'Vườn rau của Na đây! Na kéo hạt giống xuống luống đất, tưới nước cho cây lớn, rau chín thì chạm vào để thu hoạch nhé.',
   vet: 'Phòng khám thú cưng của bác sĩ Na! Na dùng ống nghe, nhiệt kế, băng dán và thuốc để chữa cho các bạn nhỏ nhé.',
   bakery: 'Tiệm bánh của Na! Na trang trí bánh kem với dâu tây, kẹo, hoa, rồi cắm nến và thổi nến nhé.',
-  salon: 'Tiệm tóc của Na! Na dùng kéo cắt tóc, lược chải tóc, uốn tóc, nhuộm màu và cài nơ cho bạn búp bê nhé.',
   pond: 'Ao cá nhà Na! Na thả thêm cá, rắc thức ăn cho cá, và thử câu cá nhé.',
   tet: 'Tết đến rồi! Na trang trí nhà với hoa đào, hoa mai, câu đối, đèn lồng và bánh chưng nhé. Bấm giao thừa để xem pháo hoa!',
   naroom: 'Phòng riêng của Na! Na tự chọn màu tường, kéo giường, bàn, gấu bông và đồ chơi đặt ở đâu tùy thích nhé.',
@@ -141,48 +140,6 @@ act({ id: 'bakery', zone: 'P', brain: 'R', ic: '🎂', name: 'Tiệm bánh của
   } });
 
 /* =====================================================================
-   4. TIỆM TÓC CỦA NA
-   ===================================================================== */
-act({ id: 'salon', zone: 'P', brain: 'R', ic: '💇‍♀️', name: 'Tiệm tóc của Na', sub: 'Cắt, chải, uốn, nhuộm, cài nơ',
-  run() {
-    const me = this; const N = 26; let len = Array(N).fill(1), curly = false, color = '#5a3825';
-    const COLORS = ['#5a3825', '#1d1d1d', '#d4a24c', '#e8618c', '#7b5cff', '#2bb3a3', '#ff7b2e'];
-    const { tok, root } = pStage(me, '💇‍♀️', 'Kéo cây kéo qua tóc để cắt, lược để chải, máy uốn cho tóc xoăn, xịt mọc tóc cho tóc dài ra. Chạm màu để nhuộm.', 'salon',
-      `<svg class="doll" viewBox="0 0 400 460" data-z="hair"><g id="hairBack"></g><circle cx="200" cy="170" r="92" fill="#ffd9b8"/><circle cx="165" cy="175" r="10" fill="#333"/><circle cx="235" cy="175" r="10" fill="#333"/>
-        <circle cx="160" cy="205" r="14" fill="#ffb3b3" opacity=".6"/><circle cx="240" cy="205" r="14" fill="#ffb3b3" opacity=".6"/><path d="M180 222 q20 18 40 0" stroke="#c0392b" stroke-width="5" fill="none" stroke-linecap="round"/>
-        <path d="M120 300 q80 -40 160 0 l20 160 h-200Z" fill="#ff8fb1"/><g id="hairTop"></g></svg>
-      <div class="stools"><div class="psp stl" data-t="cut">✂️</div><div class="psp stl" data-t="comb">🪮</div><div class="psp stl" data-t="curl">🌀</div><div class="psp stl" data-t="grow">🧴</div></div>
-      <div class="sacc"><div class="psp sa">🎀</div><div class="psp sa">🌸</div><div class="psp sa">👑</div><div class="psp sa">⭐</div><div class="psp sa">🦋</div></div>
-      <div class="scolors">${COLORS.map(c => `<button class="scol" data-c="${c}" style="background:${c}"></button>`).join('')}</div>`);
-    const svg = $('.doll', root);
-    const draw = () => {
-      let back = '', top = '';
-      for (let i = 0; i < N; i++) { const a = Math.PI * (0.95 + 1.1 * i / (N - 1)); const x0 = 200 + Math.cos(a) * 88, y0 = 165 + Math.sin(a) * 88;
-        const L = 40 + len[i] * 150, side = x0 < 200 ? -1 : 1; const x1 = x0 + side * 18, y1 = Math.max(y0, 150) + L;
-        const w = curly ? Array.from({ length: Math.max(2, Math.round(L / 30)) }, (_, k) => `q${side * 16 * (k % 2 ? -1 : 1)} 15 0 30`).join(' ') : `q${side * 10} ${L / 2} 0 ${L}`;
-        back += `<path d="M${x0.toFixed(0)} ${y0.toFixed(0)} ${curly ? 'l' + (x1 - x0).toFixed(0) + ' 0 ' + w : w}" stroke="${color}" stroke-width="16" fill="none" stroke-linecap="round"/>`; }
-      top = `<path d="M108 170 q0 -110 92 -110 q92 0 92 110 q-30 -60 -92 -62 q-62 2 -92 62Z" fill="${color}"/>`;
-      $('#hairBack', svg).innerHTML = back; $('#hairTop', svg).innerHTML = top;
-    };
-    draw();
-    const svgP = (e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
-    let lastSay = 0;
-    const act2 = (t, ev) => { const p = svgP(ev);
-      for (let i = 0; i < N; i++) { const a = Math.PI * (0.95 + 1.1 * i / (N - 1)); const x0 = 200 + Math.cos(a) * 88; if (Math.abs(x0 - p.x) > 26) continue;
-        if (t === 'cut') { const nl = Math.max(0, Math.min(len[i], (p.y - 200) / 150)); if (nl < len[i]) { len[i] = nl; if (Date.now() - lastSay > 300) { tone([1800, 1400], .03, 'square', .05); lastSay = Date.now(); } } }
-        if (t === 'grow') len[i] = Math.min(1.6, len[i] + .04);
-      }
-      if (t === 'comb') curly = false; if (t === 'curl') curly = true; draw(); };
-    const tOpt = { move: (el, ev) => act2(el.dataset.t, ev), drop: (el) => { const t = el.dataset.t; el.remove(); PSay.say({ cut: 'cut', grow: 'grow', curl: 'curl', comb: 'cut' }[t]); pTick(me); } };
-    $$('.stl', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.textContent, 0, 0, '', { t: s.dataset.t }), tOpt));
-    const aOpt = { drop: (el, z) => { if (z && z.dataset.z === 'hair') { sfx.pop(); PSay.say('bow'); pTick(me); } else el.remove(); } };
-    $$('.sa', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.textContent, 0, 0, 'small', {}), aOpt));
-    $$('.scol', root).forEach(b => pTap(b, () => { color = b.dataset.c; draw(); sfx.splash(); PSay.say('dye'); pTick(me); }));
-    if (firstTime(me.id)) setTimeout(() => alive(tok) && Hand.drag($('.stl', root), svg), 1200);
-    $('#hintBtn').onclick = () => Hand.drag($('.stl', root), svg);
-  } });
-
-/* =====================================================================
    5. AO CÁ
    ===================================================================== */
 act({ id: 'pond', zone: 'P', brain: 'R', ic: '🎣', name: 'Ao cá', sub: 'Thả cá, cho cá ăn, câu cá',
@@ -255,10 +212,11 @@ act({ id: 'naroom', zone: 'P', brain: 'R', ic: '🛏️', name: 'Phòng của Na
     const saved = store.get('naroom', null);
     const onDrop = (el, z) => { if (z && z.dataset.z === 'trash') { el.classList.add('pgone'); setTimeout(() => { el.remove(); persist(); }, 350); return; } sfx.pop(); PSay.say('room'); pTick(me); persist(); };
     const opt = { drop: onDrop };
-    const mk = (f, x, y, flip) => { const el = pItem(root, f, x, y, 'rit', {}); if (flip) el.classList.add('flip'); pDrag(el, root, opt);
+    const mk = (f, x, y, flip, sc) => { const el = pItem(root, f, x, y, 'rit', {}); if (flip) el.classList.add('flip'); if (sc) pScale(el, sc); pDrag(el, root, opt);
       el.addEventListener('click', () => { el.classList.toggle('flip'); sfx.boing(); persist(); }); return el; };
     const persist = () => store.set('naroom', { wall: root.style.getPropertyValue('--wall'), floor: root.style.getPropertyValue('--floor'),
-      items: $$('.pi.rit', root).map(e => [e.textContent, parseFloat(e.style.left), parseFloat(e.style.top), e.classList.contains('flip')]) });
+      items: $$('.pi.rit', root).map(e => [e.textContent, parseFloat(e.style.left), parseFloat(e.style.top), e.classList.contains('flip'), pScaleOf(e)]) });
+    root.addEventListener('presize', () => persist());
     $$('.rfu', root).forEach(sp => pSpawner(sp, root, s => { const el = pItem(root, s.textContent, 0, 0, 'rit', {}); el.addEventListener('click', () => { el.classList.toggle('flip'); sfx.boing(); persist(); }); return el; }, opt));
     $$('.rw', root).forEach(b => pTap(b, () => { root.style.setProperty('--wall', b.dataset.c); sfx.tick(); PSay.say('wall'); persist(); }));
     $$('.rf', root).forEach(b => pTap(b, () => { root.style.setProperty('--floor', b.dataset.c); sfx.tick(); persist(); }));

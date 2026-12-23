@@ -100,7 +100,9 @@ function pStage(me, icon, tip, cls, inner) {
   const fitH = () => { if (!root.isConnected) return removeEventListener('resize', fitH); const pb = parseFloat(getComputedStyle(app).paddingBottom) || 0;
     root.style.height = Math.max(400, innerHeight - root.getBoundingClientRect().top - Math.min(pb, 14)) + 'px'; };
   fitH(); addEventListener('resize', fitH);
+  root.addEventListener('pointerdown', e => { if (!e.target.closest('.pi')) pUnsel(root); });
   if (window.gfxDress) setTimeout(() => gfxDress(root), 0);
+  if (window.pPeople && !/naroom|band|tet|pond|salon|mermaid/.test(cls)) setTimeout(() => root.isConnected && pPeople(root), 0);
   return { tok, root };
 }
 /* vị trí theo % của khung chơi */
@@ -123,28 +125,59 @@ function pZoneAt(root, x, y, skip) {
   const z = u && u.closest('[data-z]'); return z && root.contains(z) && z !== skip ? z : null;
 }
 /* Kéo tự do: thả ở đâu nằm ở đó; o.drop(el, zone, x, y) xử lý khi thả lên một vùng */
+/* Phóng to / thu nhỏ: món đang chọn có nút kéo ở góc; hai ngón tay chụm/xòe cũng được */
+function pScale(el, s) { s = Math.max(.45, Math.min(2.8, s)); el.style.setProperty('--ps', s.toFixed(3)); el.dataset.ps = s.toFixed(2); return s; }
+const pScaleOf = el => +(el.dataset.ps || 1);
+function pUnsel(root) { $$('.pi.psel', root).forEach(x => x.classList.remove('psel')); }
+function pSel(el, root) {
+  if (el.classList.contains('fixed') || el.classList.contains('nosz')) return;
+  if (!el.classList.contains('psel')) { pUnsel(root); el.classList.add('psel'); }
+  if (el.querySelector(':scope > .prz')) return;
+  const h = document.createElement('i'); h.className = 'prz'; h.setAttribute('aria-label', 'Phóng to thu nhỏ'); el.appendChild(h); h.addEventListener('click', e => e.stopPropagation());
+  h.addEventListener('pointerdown', e => {
+    e.stopPropagation(); e.preventDefault(); Hand.stop(); try { h.setPointerCapture(e.pointerId); } catch (_) {}
+    const b = el.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+    const d0 = Math.hypot(e.clientX - cx, e.clientY - cy) || 1, s0 = pScaleOf(el); let lastT = 0; el.classList.add('psizing');
+    const mv = ev => { const s = pScale(el, s0 * Math.hypot(ev.clientX - cx, ev.clientY - cy) / d0); const n = performance.now(); if (n - lastT > 90) { lastT = n; tone([300 + s * 160], .03, 'sine', .05); } };
+    const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); el.classList.remove('psizing'); el.dispatchEvent(new CustomEvent('presize', { bubbles: true })); };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+  });
+}
 function pGrab(el, e, root, o) {
   e.preventDefault(); Hand.stop();
-  const b = el.getBoundingClientRect(); const ox = e.clientX - b.left, oy = e.clientY - b.top;
-  if (el.nextSibling) root.appendChild(el); /* đưa lên trên cùng TRƯỚC khi bắt con trỏ */
+  const b = el.getBoundingClientRect(); let ox = e.clientX - b.left, oy = e.clientY - b.top;
+  if (el.nextSibling && !el.nextSibling.matches?.('.prz')) root.appendChild(el); /* đưa lên trên cùng TRƯỚC khi bắt con trỏ */
   try { el.setPointerCapture(e.pointerId); } catch (_) {}
-  el.classList.add('pgrab'); el.classList.remove('settle'); sfx.pop(); o.start && o.start(el);
-  let over = null;
+  el._pts = new Map([[e.pointerId, { x: e.clientX, y: e.clientY }]]); el._pin = null;
+  el.classList.add('pgrab'); el.classList.remove('settle'); sfx.pop(); o.start && o.start(el); pSel(el, root);
+  let over = null, lx = e.clientX;
   const mv = ev => {
+    if (!el._pts.has(ev.pointerId)) return; el._pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (el._pts.size >= 2) { /* hai ngón: chụm/xòe để đổi cỡ */
+      const [a, c] = [...el._pts.values()], d = Math.hypot(a.x - c.x, a.y - c.y) || 1;
+      if (!el._pin) el._pin = { d0: d, s0: pScaleOf(el) }; pScale(el, el._pin.s0 * d / el._pin.d0); return;
+    }
+    if (el._pin) { const bb = el.getBoundingClientRect(); ox = ev.clientX - bb.left; oy = ev.clientY - bb.top; el._pin = null; }
     const r = root.getBoundingClientRect();
     pPut(el, root, ev.clientX - r.left - ox + el.offsetWidth / 2, ev.clientY - r.top - oy + el.offsetHeight / 2);
+    const dx = ev.clientX - lx; lx = ev.clientX; if (Math.abs(dx) > 1) el.style.setProperty('--tilt', Math.max(-12, Math.min(12, dx * 1.5)) + 'deg');
     const z = pZoneAt(root, ev.clientX, ev.clientY, el); if (z !== over) { over && over.classList.remove('pover'); over = z; z && z.classList.add('pover'); }
     o.move && o.move(el, ev);
   };
   const up = ev => {
+    el._pts.delete(ev.pointerId); if (el._pts.size) { el._pin = null; return; }
     el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+    el.style.setProperty('--tilt', '0deg');
     over && over.classList.remove('pover'); el.classList.remove('pgrab'); void el.offsetWidth; el.classList.add('settle');
     const r = root.getBoundingClientRect(); const z = pZoneAt(root, ev.clientX, ev.clientY, el);
     o.drop && o.drop(el, z, ev.clientX - r.left, ev.clientY - r.top); o.after && o.after(el);
   };
   el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
 }
-function pDrag(el, root, o) { el.style.touchAction = 'none'; el.addEventListener('pointerdown', e => { if (o.can && !o.can(el)) return; e.stopPropagation(); pGrab(el, e, root, o); }); }
+function pDrag(el, root, o) { el.style.touchAction = 'none'; el.addEventListener('pointerdown', e => {
+  if (e.target.closest('.prz')) return;
+  if (el._pts && el._pts.size) { e.stopPropagation(); e.preventDefault(); el._pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { el.setPointerCapture(e.pointerId); } catch (_) {} return; }
+  if (o.can && !o.can(el)) return; e.stopPropagation(); pGrab(el, e, root, o); }); }
 /* Kho đồ: chạm/kéo ra một món mới */
 function pSpawner(sp, root, make, o) {
   sp.style.touchAction = 'none';
@@ -196,7 +229,7 @@ act({ id: 'house', zone: 'P', brain: 'R', ic: '🏡', name: 'Nhà của Mít', s
         pTick(me);
       }
     };
-    const dOpt = { drop: onDrop };
+    const dOpt = { drop: onDrop }; root.pplOpt = dOpt;
     CH.forEach(([h, id], i) => { const el = pItem(root, h, 4 + (i % 4) * 9, 18 + Math.floor(i / 4) * 12, 'char', { k: 'char', z: 'who' }); pDrag(el, root, dOpt); });
     const can = pItem(root, pcan(), 84, 84, 'tool', { k: 'can' }); pDrag(can, root, dOpt);
     $$('.psp', root).forEach(sp => pSpawner(sp, root, s => s.dataset.sp === 'food' ? pItem(root, pick(FOOD), 0, 0, 'small', { k: 'food' }) : pItem(root, pick(CLOTH), 0, 0, 'small', { k: 'cloth' }), dOpt));
