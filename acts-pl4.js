@@ -137,11 +137,11 @@ act({ id: 'mermaid', zone: 'P', brain: 'R', ic: '🧜‍♀️', name: 'Thế gi
       else return; sfx.boing(); pTick(me);
     };
     const palOpt = { drop: onPal };
-    const mkPal = (i, x, y) => { const p = MR_PALS[i]; const el = pItem(root, palHtml(p), x, y, 'char mrpal', { k: 'pal' }); pDrag(el, root, palOpt);
+    const mkPal = (i, x, y) => { const p = MR_PALS[i]; const el = pItem(root, palHtml(p), x, y, 'char mrpal', { k: 'pal', role: 'mer_' + p[0] }); pDrag(el, root, palOpt);
       el.addEventListener('click', () => { el.classList.remove('pwave'); void el.offsetWidth; el.classList.add('pwave'); PSay.say('mr_' + p[0], true); const r = pRel(root, el);
         for (let k = 0; k < 4; k++) setTimeout(() => pFloat(root, '🫧', r.x + r.w / 2 + rnd(-20, 20), r.y, 'up'), k * 100); sfx.pop(); }); return el; };
     $$('.mrp', root).forEach(sp => pSpawner(sp, root, s => { const i = +s.dataset.i; PSay.say('mr_' + MR_PALS[i][0], true);
-      const el = pItem(root, palHtml(MR_PALS[i]), 0, 0, 'char mrpal', { k: 'pal' });
+      const el = pItem(root, palHtml(MR_PALS[i]), 0, 0, 'char mrpal', { k: 'pal', role: 'mer_' + MR_PALS[i][0] });
       el.addEventListener('click', () => { el.classList.remove('pwave'); void el.offsetWidth; el.classList.add('pwave'); PSay.say('mr_' + MR_PALS[i][0], true); sfx.pop(); }); return el; }, palOpt));
     const decOpt = { drop: (el, z, x, y) => {
       if (el.dataset.it === 'pearl' && z && z.dataset.z === 'chest') { el.classList.add('pgone'); setTimeout(() => el.remove(), 300); pFloat(root, '✨', x, y, 'up'); sfx.ok(); PSay.say('mrChest', true); pTick(me); return; }
@@ -200,9 +200,9 @@ act({ id: 'school', zone: 'P', brain: 'LR', ic: '🏫', name: 'Lớp mẫu giáo
     root.pplOpt = kOpt;
     pTap($('.kgkb', root), () => { $('.kgkids', root).classList.toggle('on'); sfx.flip(); });
     $('.kgkids', root).addEventListener('pointerdown', e => e.stopPropagation());
-    $$('.kgk', root).forEach(sp => pSpawner(sp, root, s => { $('.kgkids', root).classList.remove('on'); const el = pItem(root, s.innerHTML, 0, 0, 'char kgplay', { k: 'char', z: 'who' });
+    $$('.kgk', root).forEach(sp => pSpawner(sp, root, s => { $('.kgkids', root).classList.remove('on'); const el = pItem(root, s.innerHTML, 0, 0, 'char kgplay', { k: 'char', z: 'who', role: 'kid' });
       el.addEventListener('click', () => { el.classList.remove('pwave'); void el.offsetWidth; el.classList.add('pwave'); tone([523 + rnd(0, 5) * 60, 784], .08, 'triangle', .1); PSay.say('kgPlay'); }); PSay.say('kgPlay', true); return el; }, kOpt));
-    KID.forEach((k, i) => { const el = pItem(root, kidHtml(k), i === 0 ? 62 : 12 + i * 13, i === 0 ? 30 : 58 + (i % 2) * 6, 'char ppl kgkid' + (i === 0 ? ' kgteach' : ''), { k: 'char', z: 'who' });
+    KID.forEach((k, i) => { const el = pItem(root, kidHtml(k), i === 0 ? 62 : 12 + i * 13, i === 0 ? 30 : 58 + (i % 2) * 6, 'char ppl kgkid' + (i === 0 ? ' kgteach' : ''), { k: 'char', z: 'who', role: k[0] });
       pDrag(el, root, kOpt); el.addEventListener('click', () => { el.classList.remove('pwave'); void el.offsetWidth; el.classList.add('pwave'); sfx.boing(); if (k[0] !== 'na' && k[0] !== 'mit') PSay.say('ppl_' + k[0], true); }); });
     $$('.kgi', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.innerHTML, 0, 0, s.dataset.k === 'bat' ? 'small' : '', s.dataset.k === 'bat' ? { k: 'food' } : {}), kOpt));
     /* bảng: chữ cái hoặc vẽ phấn */

@@ -102,6 +102,7 @@ function pStage(me, icon, tip, cls, inner) {
   fitH(); addEventListener('resize', fitH);
   root.addEventListener('pointerdown', e => { if (!e.target.closest('.pi')) pUnsel(root); });
   if (window.gfxDress) setTimeout(() => gfxDress(root), 0);
+  if (window.pChatLoop) setTimeout(() => root.isConnected && pChatLoop(root), 0);
   if (window.pPeople && !/naroom|band|tet|pond|salon|mermaid/.test(cls)) setTimeout(() => root.isConnected && pPeople(root), 0);
   return { tok, root };
 }
@@ -150,6 +151,7 @@ function pGrab(el, e, root, o) {
   try { el.setPointerCapture(e.pointerId); } catch (_) {}
   el._pts = new Map([[e.pointerId, { x: e.clientX, y: e.clientY }]]); el._pin = null;
   el.classList.add('pgrab'); el.classList.remove('settle'); sfx.pop(); o.start && o.start(el); pSel(el, root);
+  { const bb = el.getBoundingClientRect(); el._from = [bb.left + bb.width / 2, bb.top + bb.height / 2]; el._owner = null; }
   let over = null, lx = e.clientX;
   const mv = ev => {
     if (!el._pts.has(ev.pointerId)) return; el._pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
@@ -162,7 +164,7 @@ function pGrab(el, e, root, o) {
     pPut(el, root, ev.clientX - r.left - ox + el.offsetWidth / 2, ev.clientY - r.top - oy + el.offsetHeight / 2);
     const dx = ev.clientX - lx; lx = ev.clientX; if (Math.abs(dx) > 1) el.style.setProperty('--tilt', Math.max(-12, Math.min(12, dx * 1.5)) + 'deg');
     const z = pZoneAt(root, ev.clientX, ev.clientY, el); if (z !== over) { over && over.classList.remove('pover'); over = z; z && z.classList.add('pover'); }
-    o.move && o.move(el, ev);
+    o.move && o.move(el, ev); window.pFollowMove && pFollowMove(el, root);
   };
   const up = ev => {
     el._pts.delete(ev.pointerId); if (el._pts.size) { el._pin = null; return; }
@@ -171,6 +173,7 @@ function pGrab(el, e, root, o) {
     over && over.classList.remove('pover'); el.classList.remove('pgrab'); void el.offsetWidth; el.classList.add('settle');
     const r = root.getBoundingClientRect(); const z = pZoneAt(root, ev.clientX, ev.clientY, el);
     o.drop && o.drop(el, z, ev.clientX - r.left, ev.clientY - r.top); o.after && o.after(el);
+    window.pInteract && pInteract(el, root, ev);
   };
   el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
 }
@@ -230,7 +233,7 @@ act({ id: 'house', zone: 'P', brain: 'R', ic: '🏡', name: 'Nhà của Mít', s
       }
     };
     const dOpt = { drop: onDrop }; root.pplOpt = dOpt;
-    CH.forEach(([h, id], i) => { const el = pItem(root, h, 4 + (i % 4) * 9, 18 + Math.floor(i / 4) * 12, 'char', { k: 'char', z: 'who' }); pDrag(el, root, dOpt); });
+    CH.forEach(([h, id], i) => { const el = pItem(root, h, 4 + (i % 4) * 9, 18 + Math.floor(i / 4) * 12, 'char', { k: 'char', z: 'who', role: id }); pDrag(el, root, dOpt); });
     const can = pItem(root, pcan(), 84, 84, 'tool', { k: 'can' }); pDrag(can, root, dOpt);
     $$('.psp', root).forEach(sp => pSpawner(sp, root, s => s.dataset.sp === 'food' ? pItem(root, pick(FOOD), 0, 0, 'small', { k: 'food' }) : pItem(root, pick(CLOTH), 0, 0, 'small', { k: 'cloth' }), dOpt));
     $$('[data-sw]', root).forEach(b => pTap(b, () => { b.closest('.room').classList.toggle('dark'); sfx.tick(); pTick(me); }));

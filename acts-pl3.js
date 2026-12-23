@@ -243,7 +243,7 @@ act({ id: 'picnic', zone: 'P', brain: 'R', ic: '🧺', name: 'Picnic cuối tu�
     $$('.pkf', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.innerHTML, 0, 0, 'small', { k: 'food' }), fOpt));
     $$('.pkr', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.innerHTML, 0, 0, 'small pkrawi', { k: 'raw', f: s.dataset.f }), grillOpt));
     $$('.pkfu', root).forEach(sp => pSpawner(sp, root, s => { const f = PFUN.find(q => q[0] === s.dataset.f); $('.pkfun', root).classList.remove('on');
-      const el = pItem(root, s.innerHTML, 0, 0, f[2] ? 'char pkpet' : 'pkfi', f[2] ? { k: 'char', z: 'who' } : { f: f[0] });
+      const el = pItem(root, s.innerHTML, 0, 0, f[2] ? 'char pkpet' : 'pkfi', f[2] ? { k: 'char', z: 'who', role: f[0] } : { f: f[0] });
       if (f[0] === 'bongbong') el.addEventListener('click', () => { const r = pRel(root, el); for (let i = 0; i < 8; i++) setTimeout(() => pFloat(root, '🫧', r.x + r.w + rnd(-20, 40), r.y + rnd(-10, 20), 'up'), i * 120); sfx.pop(); });
       if (f[0] === 'loa' || f[0] === 'ghita') el.addEventListener('click', () => { [523, 659, 784, 659, 523].forEach((n, i) => setTimeout(() => note(n, .25, .1), i * 200)); const r = pRel(root, el); pFloat(root, '🎶', r.x + r.w / 2, r.y, 'up'); });
       if (f[2]) el.addEventListener('click', () => { el.classList.remove('pwave'); void el.offsetWidth; el.classList.add('pwave'); tone(f[0] === 'cho' ? [500, 420] : f[0] === 'meo' ? [700, 900, 650] : [900, 1000], .09, 'triangle', .12); });
@@ -253,7 +253,7 @@ act({ id: 'picnic', zone: 'P', brain: 'R', ic: '🧺', name: 'Picnic cuối tu�
       pDrag(el, root, fOpt); tone([784, 988, 1175, 988, 784], .09, 'triangle', .1); PSay.say('pkKem', true); });
     /* cả nhà + Mít có mặt sẵn */
     const START = [[pmit(), 'mit'], ['👧', 'na'], ['👩', 'me'], ['👨', 'ba'], ['👵', 'ba2']];
-    START.forEach(([h], i) => { const el = pItem(root, h, 30 + i * 9, 50 + (i % 2) * 4, 'char', { k: 'char', z: 'who' }); pDrag(el, root, cOpt); });
+    START.forEach(([h, id], i) => { const el = pItem(root, h, 30 + i * 9, 50 + (i % 2) * 4, 'char', { k: 'char', z: 'who', role: id }); pDrag(el, root, cOpt); });
     /* diều */
     const kite = pItem(root, '🪁', 72, 8, 'pkkite', { k: 'kite' }); pDrag(kite, root, { drop: () => { PSay.say('pkKite'); pTick(me); } });
     $$('.pkbtns button', root).forEach(b => pTap(b, () => {
