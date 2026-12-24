@@ -31,10 +31,11 @@ act({ id: 'salon', zone: 'P', brain: 'R', ic: '💇‍♀️', name: 'Tiệm tó
     const { tok, root } = pStage(me, '💇‍♀️', 'Chạm kiểu tóc bên trái để đổi tóc, chạm màu để nhuộm. Kéo lược, máy sấy, kéo, máy uốn vào tóc bạn nhỏ. Kéo phụ kiện cài lên tóc nhé.', 'salon',
       `<div class="slstyles">${Array.from({ length: 16 }, (_, i) => `<button class="slw" data-w="${i + 1}"><img src="${S}w${i + 1}.webp" alt="" draggable="false"></button>`).join('')}</div>
       <div class="sdoll" data-z="doll"><img class="wb" alt="" draggable="false"><img class="dbody" src="${S}b0.webp" alt="" draggable="false"><img class="cap" src="${S}cap.webp" alt="" draggable="false">
-        <img class="wf" alt="" draggable="false"><i class="sblush"></i><i class="sglit"></i></div>
+        <div class="sface"><img alt="" draggable="false"></div><img class="wf" alt="" draggable="false"><i class="sblush"></i><i class="sglit"></i></div>
+      <div class="sfacebar"><input type="range" min="50" max="300" value="100" class="sfzoom"><button class="sfdone">✅ Xong</button><button class="sfdel">🗑️</button></div>
       <div class="slright"><div class="slcols">${SL_COL.map(c => `<button class="slc" data-c="${c[0]}" style="background:${c[1]}"></button>`).join('')}</div>
         <div class="sltools">${SL_TOOL.map(t => `<div class="psp sltool" data-t="${t[0]}">${pG('sl-' + t[0], '✂️')}<small>${t[1]}</small></div>`).join('')}</div>
-        <button class="slphoto">📸</button></div>
+        <button class="slface">🙂<small>Mặt của Na</small></button><input type="file" accept="image/*" class="sffile" hidden><button class="slphoto">📸</button></div>
       <div class="slacc">${SL_ACC.map(a => `<div class="psp slac" data-a="${a}">${pG('sl-' + a, '🎀')}</div>`).join('')}</div><div class="pkflash"></div>`);
     const doll = $('.sdoll', root), body = $('.dbody', root);
     let exprT = 0;
@@ -80,6 +81,21 @@ act({ id: 'salon', zone: 'P', brain: 'R', ic: '💇‍♀️', name: 'Tiệm tó
     const accOpt = { drop: (el, z) => { if (z === doll || el._over) { sfx.ok(); PSay.say('slAcc'); expr(1); pTick(me); } } };
     accOpt.move = (el, ev) => { el._over = inDoll(ev); };
     $$('.slac', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.innerHTML, 0, 0, 'slaccp', {}), accOpt));
+    /* khuôn mặt thật của bé: ảnh chỉ lưu trong máy (bộ nhớ của app), không gửi đi đâu */
+    const face = $('.sface', root), fimg = $('img', face), fb = $('.sfacebar', root); let F = store.get('salonFaceT', { x: 0, y: 0, s: 100 });
+    const showFace = () => { const d = store.get('salonFace', ''); doll.classList.toggle('hasface', !!d); if (d) fimg.src = d; fimg.style.transform = `translate(${F.x}%,${F.y}%) scale(${F.s / 100})`; $('.sfzoom', root).value = F.s; };
+    const editFace = on => { doll.classList.toggle('fedit', on); fb.classList.toggle('on', on); };
+    pTap($('.slface', root), () => { if (store.get('salonFace', '')) editFace(!doll.classList.contains('fedit')); else $('.sffile', root).click(); });
+    $('.sffile', root).onchange = e => { const f = e.target.files[0]; if (!f) return; const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), k = Math.min(1, 640 / Math.max(im.width, im.height)); c.width = im.width * k; c.height = im.height * k;
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { store.set('salonFace', c.toDataURL('image/jpeg', .85)); } catch (_) { toast('Ảnh lớn quá, thử ảnh khác nhé'); } F = { x: 0, y: 0, s: 200 }; store.set('salonFaceT', F); showFace(); editFace(true);
+      Voice.say('Kéo ảnh cho khuôn mặt nằm gọn trong khung, rồi bấm xong nhé!'); URL.revokeObjectURL(im.src); }; im.src = URL.createObjectURL(f); e.target.value = ''; };
+    let fd = null; face.addEventListener('pointerdown', e => { if (!doll.classList.contains('fedit')) return; e.stopPropagation(); fd = [e.clientX, e.clientY, F.x, F.y]; face.setPointerCapture(e.pointerId); });
+    face.addEventListener('pointermove', e => { if (!fd) return; const r = face.getBoundingClientRect(); F.x = fd[2] + (e.clientX - fd[0]) / r.width * 100 / (F.s / 100); F.y = fd[3] + (e.clientY - fd[1]) / r.height * 100 / (F.s / 100); showFace(); });
+    face.addEventListener('pointerup', () => { if (fd) { fd = null; store.set('salonFaceT', F); } });
+    $('.sfzoom', root).oninput = e => { F.s = +e.target.value; showFace(); store.set('salonFaceT', F); };
+    pTap($('.sfdone', root), () => { editFace(false); store.set('salonFaceT', F); expr(1); PSay.say('slStyle', true); });
+    pTap($('.sfdel', root), () => { store.set('salonFace', ''); editFace(false); showFace(); });
+    showFace();
     paint(); PSay.say('slOpen', true);
     if (firstTime(me.id)) setTimeout(() => alive(tok) && Hand.drag($('.sltool', root), doll), 1500);
     $('#hintBtn').onclick = () => Hand.tap($$('.slw', root)[rnd(0, 15)]);

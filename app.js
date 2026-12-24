@@ -53,6 +53,7 @@ function home() {
     <div class="dock">
       <button class="dk" onclick="go('#/b/L')">🧩<small>Não trái</small></button>
       <button class="dk" onclick="go('#/b/R')">🌈<small>Não phải</small></button>
+      <button class="dk djour" onclick="go('#/journey')">🗺️<small>Hành trình</small></button>
       <button class="dk" onclick="go('#/random')">🎲<small>Ngẫu nhiên</small></button>
       <button class="dk" onclick="go('#/stickers')">🏅<small>Hình dán</small></button>
       <button class="dk" onclick="go('#/gallery')">🖼️<small>Phòng tranh</small></button>
@@ -176,6 +177,8 @@ function route() {
   if (p[0] === 'a') { const a = ACTS.find(x => x.id === p[1]); if (a) { setTitle(a.name); document.body.dataset.zone = a.zone; Voice.stop(); Voice.lastTip = ''; Voice.introPending = NARR[a.id] || null; a.run(); setTimeout(() => { if (Voice.introPending) { const t = Voice.introPending; Voice.introPending = null; Voice.say(t); } }, 60); return; } }
   if (p[0] === 'random') { const a = pick(ACTS.filter(a => a.id !== 'breathe' && forAge(a))); return go('#/a/' + a.id); }
   if (p[0] === 'brain') return brainPage();
+  if (p[0] === 'journey') return journeyPage();
+  if (p[0] === 'report') return reportPage();
   if (NARR_MISC[p[0]]) setTimeout(() => Voice.say(NARR_MISC[p[0]]), 30);
   if (p[0] === 'stickers') return stickers();
   if (p[0] === 'gallery') return gallery();

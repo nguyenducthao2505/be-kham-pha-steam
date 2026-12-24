@@ -1,0 +1,294 @@
+/* ==== Trò học mới (12/2026): lập trình rùa vẽ, robot tưới cây, thí nghiệm hòa tan, cây cần gì, cốc nước biết hát,
+   kỹ sư xây cầu, rót nước đong, qua sông, xếp tranh kể chuyện ==== */
+'use strict';
+const nwStage = (me, q, tip, cls, inner) => { const tok = ++screenTok; played(me.id); $('#app').innerHTML = `<div class="quiz nw ${cls}">${topBar(q, tip)}<div class="nwbox">${inner}</div></div>`; return tok; };
+const nwWin = async (me, tok, n = 2) => { sfx.win(); Mascot.mood('happy'); Voice.praise(); addStar(n, me.brain); stat(me.id, true); Confetti.burst(null, null, 60); await sleep(1500); return alive(tok); };
+
+/* ---------------- 1. RÙA VẼ HÌNH (lập trình có vòng lặp) ---------------- */
+const TURTLE_LV = [ /* hình mục tiêu = chuỗi lệnh mẫu; F tiến, R rẽ phải, L rẽ trái */
+  ['Đường thẳng', 'FFF'], ['Chữ L', 'FFRF'], ['Hình vuông', 'FRFRFRF'], ['Bậc thang', 'FRFLFRFLFRF'], ['Hình vuông to', 'FFRFFRFFRFF'],
+  ['Chữ U', 'FFRFRFF'], ['Hình chữ nhật', 'FFFRFRFFFRF'], ['Răng cưa', 'FRFLFRFLFRFLF'], ['Chữ T', 'FFLFRRFF'], ['Hình chữ thập', 'FRFLFRFRFLFRFRFLFRFRFLF']];
+act({ id: 'turtle', zone: 'T', brain: 'L', ic: '🐢', name: 'Rùa vẽ hình', sub: 'Lập trình: tiến, rẽ, lặp lại',
+  run() {
+    const me = this; let lv = Math.min(store.get('turtleLv', byAge(0, 2, 4)), TURTLE_LV.length - 1);
+    const G = 9, sim = (cmds, start = [1, 7, 0]) => { let [x, y, d] = start; const seg = new Set(); const DX = [[0, -1], [1, 0], [0, 1], [-1, 0]]; const pts = [[x, y]];
+      for (const c of cmds) { if (c === 'R') d = (d + 1) % 4; else if (c === 'L') d = (d + 3) % 4; else { const nx = x + DX[d][0], ny = y + DX[d][1]; seg.add([Math.min(x, nx), Math.min(y, ny), Math.max(x, nx), Math.max(y, ny)].join()); x = nx; y = ny; pts.push([x, y]); } } return { seg, pts, x, y, d }; };
+    const expand = prog => { const out = []; prog.forEach(p => { const body = p.rep ? p.body : [p.c]; for (let i = 0; i < (p.rep || 1); i++) out.push(...body); }); return out; };
+    const level = () => {
+      const [nm, sol] = TURTLE_LV[lv]; const target = sim(sol.split('')); let prog = [], open = null;
+      const tok = nwStage(me, `🐢 ${nm}`, `Màn ${lv + 1}/${TURTLE_LV.length}: lập trình cho rùa vẽ đúng hình mẫu nét đứt. Dùng 🔁 để lặp lại cho ngắn gọn.`, 'turtle',
+        `<svg class="tgrid" viewBox="-0.5 -0.5 ${G} ${G}">${Array.from({ length: G }, (_, i) => `<line x1="${i}" y1="0" x2="${i}" y2="${G - 1}"/><line x1="0" y1="${i}" x2="${G - 1}" y2="${i}"/>`).join('')}
+          ${[...target.seg].map(s => { const [a, b, c, d] = s.split(',').map(Number); return `<line class="tgt" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`; }).join('')}<g id="tdraw"></g><text id="turt" font-size=".9" text-anchor="middle" dominant-baseline="central">🐢</text></svg>
+        <div class="tpanel"><div class="tprog" id="tprog"></div>
+          <div class="tpad"><button data-c="F">⬆️<small>Tiến</small></button><button data-c="L">↩️<small>Rẽ trái</small></button><button data-c="R">↪️<small>Rẽ phải</small></button>
+            <button data-rep="2">🔁×2</button><button data-rep="3">🔁×3</button><button data-rep="4">🔁×4</button><button data-end>⏹<small>Đóng lặp</small></button></div>
+          <div class="row"><button class="btn red" id="tundo">⌫</button><button class="btn green" id="trun">▶️</button></div></div>`);
+      const turt = $('#turt'); const setT = (x, y, d) => { turt.setAttribute('transform', `translate(${x},${y}) rotate(${d * 90})`); };
+      setT(1, 7, 0);
+      const draw = () => { $('#tprog').innerHTML = prog.map(p => p.rep ? `<span class="tloop">🔁×${p.rep} [ ${p.body.map(c => ({ F: '⬆️', L: '↩️', R: '↪️' })[c]).join(' ')}${p === open ? ' …' : ''} ]</span>` : `<span>${({ F: '⬆️', L: '↩️', R: '↪️' })[p.c]}</span>`).join('') || '<i>⬆️ ↩️ ↪️ 🔁 …</i>'; };
+      draw();
+      $$('.tpad button').forEach(b => b.onclick = () => { Hand.stop(); sfx.pop();
+        if (b.dataset.c) { if (open) open.body.push(b.dataset.c); else prog.push({ c: b.dataset.c }); }
+        else if (b.dataset.rep) { open = { rep: +b.dataset.rep, body: [] }; prog.push(open); }
+        else open = null; draw(); });
+      $('#tundo').onclick = () => { if (open && open.body.length) open.body.pop(); else { const p = prog.pop(); if (p === open) open = null; } draw(); };
+      $('#hintBtn').onclick = () => { toast('Mẫu: ' + sol.split('').map(c => ({ F: '⬆️', L: '↩️', R: '↪️' })[c]).join('')); };
+      $('#trun').onclick = async () => {
+        open = null; draw(); const cmds = expand(prog); if (!cmds.length) return; const r = sim(cmds); const gd = $('#tdraw'); gd.innerHTML = '';
+        let x = 1, y = 7, d = 0; const DX = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+        for (const c of cmds) { if (!alive(tok)) return; if (c === 'R') d = (d + 1) % 4; else if (c === 'L') d = (d + 3) % 4; else { const nx = x + DX[d][0], ny = y + DX[d][1]; gd.insertAdjacentHTML('beforeend', `<line class="drw" x1="${x}" y1="${y}" x2="${nx}" y2="${ny}"/>`); x = nx; y = ny; tone([500 + x * 40], .05, 'sine', .08); }
+          setT(x, y, d); await sleep(260); }
+        const same = r.seg.size === target.seg.size && [...r.seg].every(s => target.seg.has(s));
+        if (same) { const loops = prog.some(p => p.rep); if (await nwWin(me, tok, loops ? 3 : 2)) { if (loops) toast('🔁 Giỏi quá! Na đã dùng vòng lặp!'); lv = Math.min(lv + 1, TURTLE_LV.length - 1); store.set('turtleLv', lv); level(); } }
+        else { sfx.bad(); Mascot.mood('sad'); stat(me.id, false); await sleep(900); if (alive(tok)) { gd.innerHTML = ''; setT(1, 7, 0); } }
+      };
+    };
+    level();
+  } });
+
+/* ---------------- 2. ROBOT TƯỚI CÂY (lệnh có số lần lặp) ---------------- */
+act({ id: 'robotwater', zone: 'T', brain: 'L', ic: '🤖', name: 'Robot tưới cây', sub: 'Lập trình với số lần lặp',
+  run() {
+    const me = this; let lv = store.get('robotLv', byAge(0, 2, 4));
+    const N = 6; const DIR = { u: [0, -1, '⬆️'], d: [0, 1, '⬇️'], l: [-1, 0, '⬅️'], r: [1, 0, '➡️'] };
+    const gen = n => { const rnd2 = (a, b) => a + Math.floor(Math.random() * (b - a + 1)); const k = Math.min(2 + Math.floor(n / 2), 6); const plants = []; let x = 0, y = N - 1;
+      while (plants.length < k) { const dir = Math.random() < .5 ? 'r' : 'u'; const steps = rnd2(1, 3); for (let i = 0; i < steps; i++) { const nx = x + DIR[dir][0], ny = y + DIR[dir][1]; if (nx >= N || ny < 0) break; x = nx; y = ny; } if (!plants.some(p => p[0] === x && p[1] === y) && !(x === 0 && y === N - 1)) plants.push([x, y]); }
+      return { plants, max: Math.max(4, 3 + k) }; };
+    const level = () => {
+      const L = gen(lv); let prog = [], mult = 1; const wet = new Set();
+      const tok = nwStage(me, `🤖💧🌱 × ${L.plants.length}`, `Màn ${lv + 1}: lập trình cho robot tưới hết cây. Chỉ được dùng ${L.max} lệnh, hãy dùng ×2, ×3 để đi nhiều bước một lúc!`, 'robotw',
+        `<div class="rgrid" style="--n:${N}">${Array.from({ length: N * N }, (_, k) => { const x = k % N, y = (k / N) | 0; return `<div class="rcell" data-x="${x}" data-y="${y}">${L.plants.some(p => p[0] === x && p[1] === y) ? '<span class="rpl">🌱</span>' : ''}</div>`; }).join('')}<div class="rbot" id="rbot">🤖</div></div>
+        <div class="tpanel"><div class="tprog" id="rprog"></div><div class="rlim" id="rlim"></div>
+          <div class="tpad"><button data-m="2">×2</button><button data-m="3">×3</button>${['u', 'l', 'r', 'd'].map(k => `<button data-d="${k}">${DIR[k][2]}</button>`).join('')}<button data-w>💧<small>Tưới</small></button></div>
+          <div class="row"><button class="btn red" id="rundo">⌫</button><button class="btn green" id="rrun">▶️</button></div></div>`);
+      const bot = $('#rbot'); const put = (x, y) => { bot.style.left = (x * 100 / N) + '%'; bot.style.top = (y * 100 / N) + '%'; }; bot.style.width = bot.style.height = (100 / N) + '%'; put(0, N - 1);
+      const draw = () => { $('#rprog').innerHTML = prog.map(p => `<span>${p.w ? '💧' : DIR[p.d][2]}${p.n > 1 ? '×' + p.n : ''}</span>`).join('') || '<i>×2 ➡️ 💧 …</i>'; $('#rlim').textContent = `${prog.length}/${L.max} lệnh` + (mult > 1 ? `  (lệnh tiếp ×${mult})` : ''); $('#rlim').classList.toggle('over', prog.length > L.max); };
+      draw();
+      $$('.tpad button').forEach(b => b.onclick = () => { Hand.stop(); sfx.pop(); if (b.dataset.m) { mult = +b.dataset.m; draw(); return; }
+        if (prog.length >= L.max + 2) return; prog.push(b.dataset.w !== undefined ? { w: 1, n: 1 } : { d: b.dataset.d, n: mult }); mult = 1; draw(); });
+      $('#rundo').onclick = () => { prog.pop(); draw(); };
+      $('#hintBtn').onclick = () => toast('Gợi ý: đi tới ô có 🌱 rồi bấm 💧. Ví dụ ➡️×3 nghĩa là sang phải 3 ô.');
+      $('#rrun').onclick = async () => {
+        if (!prog.length) return; let x = 0, y = N - 1, ok = true; wet.clear(); $$('.rpl').forEach(p => { p.textContent = '🌱'; p.classList.remove('wet'); });
+        for (const p of prog) { if (!alive(tok)) return;
+          if (p.w) { const c = $(`.rcell[data-x="${x}"][data-y="${y}"] .rpl`); bot.classList.add('spray'); tone([900, 1200], .05, 'sine', .08); if (c) { c.textContent = '🌷'; c.classList.add('wet'); wet.add(x + ',' + y); } await sleep(420); bot.classList.remove('spray'); continue; }
+          for (let i = 0; i < p.n; i++) { const nx = x + DIR[p.d][0], ny = y + DIR[p.d][1]; if (nx < 0 || ny < 0 || nx >= N || ny >= N) { ok = false; bot.classList.add('bump'); sfx.bad(); await sleep(500); bot.classList.remove('bump'); break; } x = nx; y = ny; put(x, y); sfx.tick(); await sleep(300); }
+          if (!ok) break; }
+        if (ok && wet.size === L.plants.length && prog.length <= L.max) { if (await nwWin(me, tok, 2)) { lv++; store.set('robotLv', lv); level(); } }
+        else { Mascot.mood('sad'); stat(me.id, false); if (ok && wet.size === L.plants.length) toast('Tưới hết rồi nhưng dùng nhiều lệnh quá! Thử dùng ×2, ×3 nhé.'); await sleep(900); if (alive(tok)) put(0, N - 1); }
+      };
+    };
+    level();
+  } });
+
+/* ---------------- 3. THÍ NGHIỆM HÒA TAN ---------------- */
+act({ id: 'dissolve', zone: 'S', brain: 'L', ic: '🧪', name: 'Thí nghiệm hòa tan', sub: 'Chất nào tan trong nước?',
+  run() {
+    const me = this; const SUB = [['Muối', '🧂', 1], ['Đường', '🍬', 1], ['Cát', '🏖️', 0], ['Sỏi', '🪨', 0], ['Dầu ăn', '🫗', 0], ['Bột màu', '🎨', 1], ['Cà phê', '☕', 1], ['Gạo', '🍚', 0]];
+    const tok = nwStage(me, '🧪💧', 'Kéo từng chất vào cốc nước rồi chạm thìa để khuấy. Quan sát: tan hết hay vẫn còn? Sau đó xếp vào hai rổ.', 'dissolve',
+      `<div class="dslab"><div class="dsbeaker" id="dsb"><div class="dswater"><div class="dsmix"></div><div class="dsbits"></div></div></div><button class="dsspoon" id="dss">🥄</button></div>
+      <div class="dsitems">${SUB.map((s, i) => `<button class="dsit" data-i="${i}">${s[1]}<small>${s[0]}</small></button>`).join('')}</div>
+      <div class="dsbins"><div class="dsbin" data-v="1">✅ Tan</div><div class="dsbin" data-v="0">❌ Không tan</div></div>`);
+    let cur = null; const tested = new Set(); let sorted = 0;
+    $$('.dsit').forEach(b => b.onclick = () => { if (b.classList.contains('done')) return; const s = SUB[+b.dataset.i]; cur = +b.dataset.i;
+      const w = $('#dsb .dswater'); w.className = 'dswater'; $('.dsbits', w).innerHTML = Array.from({ length: 14 }, () => `<i style="left:${rnd(5, 90)}%;top:${rnd(10, 90)}%">${s[1]}</i>`).join(''); sfx.splash(); Voice.say('Cho ' + s[0].toLowerCase() + ' vào nước. Khuấy lên nào!'); });
+    $('#dss').onclick = async () => { if (cur === null) return; const s = SUB[cur], w = $('#dsb .dswater'); $('#dss').classList.add('stir'); tone([300, 340, 300, 340], .1, 'triangle', .06); await sleep(1300); $('#dss').classList.remove('stir');
+      w.classList.add(s[2] ? 'gone' : (s[0] === 'Dầu ăn' ? 'oil' : 'sink')); if (s[0] === 'Bột màu') w.classList.add('color'); if (s[0] === 'Cà phê') w.classList.add('coffee');
+      Voice.say(s[2] ? s[0] + ' tan hết trong nước rồi!' : s[0] === 'Dầu ăn' ? 'Dầu ăn nổi lên trên, không tan trong nước!' : s[0] + ' không tan, vẫn nằm dưới đáy cốc.'); tested.add(cur);
+      const b = $(`.dsit[data-i="${cur}"]`); b.classList.add('tested'); b.draggable = false; };
+    let pickI = null; $$('.dsit').forEach(b => b.addEventListener('pointerdown', () => { pickI = +b.dataset.i; $$('.dsit').forEach(x => x.classList.toggle('sel', x === b)); }));
+    $$('.dsbin').forEach(bin => bin.onclick = async () => { if (pickI === null || !tested.has(pickI)) { toast('Thử khuấy trong cốc trước rồi mới xếp nhé!'); return; } const s = SUB[pickI], b = $(`.dsit[data-i="${pickI}"]`);
+      if (+bin.dataset.v === s[2]) { b.classList.add('done'); bin.insertAdjacentHTML('beforeend', `<span>${s[1]}</span>`); sfx.ok(); stat(me.id, true); addStar(1, me.brain); sorted++; pickI = null;
+        if (sorted === SUB.length) { await sleep(800); alive(tok) && finish(me, SUB.length, SUB.length, '<div class="explain show">Muối, đường, bột màu, cà phê tan trong nước. Cát, sỏi, gạo không tan; dầu ăn nổi lên trên.</div>'); } }
+      else { sfx.bad(); Mascot.mood('sad'); stat(me.id, false); } });
+    $('#hintBtn').onclick = () => Hand.tap($('.dsit:not(.tested)') || $('#dss'), 2);
+  } });
+
+/* ---------------- 4. CÂY CẦN GÌ ĐỂ LỚN? (thí nghiệm so sánh) ---------------- */
+act({ id: 'plantexp', zone: 'S', brain: 'LR', ic: '🌱', name: 'Cây cần gì để lớn?', sub: 'Thí nghiệm nước và ánh nắng',
+  run() {
+    const me = this; const POTS = [[1, 1], [1, 0], [0, 1], [0, 0]];
+    const tok = nwStage(me, '🌱 💧 ☀️', 'Bốn chậu cây giống nhau. Chậu có ☀️ được để ngoài nắng, chậu có 💧 được tưới nước. Bấm ⏩ cho thời gian trôi 7 ngày rồi trả lời câu hỏi.', 'plantexp',
+      `<div class="pxrow">${POTS.map((p, i) => `<div class="pxpot" data-i="${i}"><div class="pxtags">${p[1] ? '☀️' : '🌑'}${p[0] ? '💧' : '🚫💧'}</div><div class="pxplant">🌱</div><div class="pxsoil"></div></div>`).join('')}</div>
+      <div class="pxday">Ngày <b id="pxd">0</b></div><button class="btn green" id="pxgo">⏩ 7 ngày</button><div class="pxq" id="pxq"></div>`);
+    const ST = { 11: ['🌱', '🌿', '🪴', '🌻'], 10: ['🌱', '🥀', '🥀', '🥀'], 1: ['🌱', '🌱', '🌿', '🌿'], 0: ['🌱', '🥀', '🥀', '🥀'] };
+    $('#pxgo').onclick = async () => { $('#pxgo').disabled = true;
+      for (let d = 1; d <= 7; d++) { if (!alive(tok)) return; $('#pxd').textContent = d; const st = Math.min(3, Math.floor(d / 2));
+        $$('.pxpot').forEach((el, i) => { const p = POTS[i], k = p[0] && p[1] ? 11 : p[0] ? 1 : p[1] ? 10 : 0; const pl = $('.pxplant', el); pl.textContent = ST[k][st]; pl.style.fontSize = (1 + (k === 11 ? st * .35 : k === 1 ? st * .12 : 0)) + 'em'; pl.classList.toggle('pale', k === 1 && st > 1); });
+        tone([400 + d * 40], .06, 'sine', .08); await sleep(550); }
+      Voice.say('Sau bảy ngày, chậu nào lớn tốt nhất?'); $('#pxq').innerHTML = '<b>Chậu nào lớn tốt nhất?</b> Chạm vào chậu đó.';
+      $$('.pxpot').forEach((el, i) => el.onclick = async () => { if (i === 0) { el.classList.add('right'); if (await nwWin(me, tok, 3)) finish(me, 1, 1, '<div class="explain show">Cây cần cả <b>nước</b> và <b>ánh nắng</b> để lớn khỏe. Thiếu nước cây héo; thiếu nắng cây yếu và nhợt nhạt.</div>'); } else { el.classList.add('wrong'); sfx.bad(); stat(me.id, false); } }); };
+    $('#hintBtn').onclick = () => Hand.tap($('#pxgo'), 2);
+  } });
+
+/* ---------------- 5. CỐC NƯỚC BIẾT HÁT ---------------- */
+act({ id: 'glasses', zone: 'S', brain: 'R', ic: '🥛', name: 'Cốc nước biết hát', sub: 'Âm thanh cao thấp theo mực nước',
+  run() {
+    const me = this; const tok = nwStage(me, '🥛🎵', 'Kéo mực nước lên xuống rồi gõ vào cốc. Cốc ít nước kêu cao, cốc nhiều nước kêu trầm. Hãy xếp 5 cốc từ trầm đến cao rồi bấm ✅.', 'glasses',
+      `<div class="glrow">${[0, 1, 2, 3, 4].map(i => `<div class="glass" data-i="${i}"><div class="glw"></div><button class="glhit">🥢</button></div>`).join('')}</div><div class="row"><button class="btn green" id="glok">✅</button><button class="btn blue" id="glplay">🎶</button></div>`);
+    const lv = [rnd(20, 90), rnd(20, 90), rnd(20, 90), rnd(20, 90), rnd(20, 90)];
+    const freq = l => 900 - l * 6; const ring = (i) => { const g = $$('.glass')[i]; g.classList.remove('ding'); void g.offsetWidth; g.classList.add('ding'); note(freq(lv[i]), .6, .18); };
+    const draw = () => $$('.glass').forEach((g, i) => $('.glw', g).style.height = lv[i] + '%');
+    draw();
+    $$('.glass').forEach((g, i) => { g.style.touchAction = 'none'; let drag = false;
+      g.addEventListener('pointerdown', e => { if (e.target.closest('.glhit')) return; drag = true; g.setPointerCapture(e.pointerId); });
+      g.addEventListener('pointermove', e => { if (!drag) return; const r = g.getBoundingClientRect(); lv[i] = Math.max(8, Math.min(95, (r.bottom - e.clientY) / r.height * 100)); draw(); });
+      g.addEventListener('pointerup', () => { if (drag) { drag = false; ring(i); } }); $('.glhit', g).onclick = () => ring(i); });
+    $('#glplay').onclick = async () => { for (let i = 0; i < 5; i++) { if (!alive(tok)) return; ring(i); await sleep(380); } };
+    $('#glok').onclick = async () => { const asc = lv.every((v, i) => i === 0 || v < lv[i - 1] - 4);
+      if (asc) { for (let i = 0; i < 5; i++) { ring(i); await sleep(300); } if (await nwWin(me, tok, 3)) finish(me, 1, 1, '<div class="explain show">Nước càng ít, cốc rung càng nhanh nên tiếng càng <b>cao</b>. Nước càng nhiều, tiếng càng <b>trầm</b>.</div>'); }
+      else { sfx.bad(); stat(me.id, false); Voice.say('Chưa đúng rồi. Cốc bên trái phải nhiều nước nhất, càng sang phải càng ít nước nhé.'); } };
+    $('#hintBtn').onclick = () => Hand.tap($$('.glhit')[0], 2);
+  } });
+
+/* ---------------- 6. KỸ SƯ XÂY CẦU ---------------- */
+act({ id: 'bridge', zone: 'E', brain: 'LR', ic: '🌉', name: 'Kỹ sư xây cầu', sub: 'Đặt ván và trụ cho xe qua sông',
+  run() {
+    const me = this; let lv = store.get('bridgeLv', byAge(0, 1, 2));
+    const level = () => {
+      const gap = 30 + Math.min(lv, 5) * 8, x0 = 50 - gap / 2, x1 = 50 + gap / 2, MAXSPAN = 18;
+      const tok = nwStage(me, `🚚 ➜ 🌉 ➜ 🏁`, `Màn ${lv + 1}: kéo ván gỗ bắc qua sông. Một tấm ván chỉ dài được một đoạn, chỗ nào xa quá phải dựng trụ đỡ ở giữa. Xong bấm 🚚.`, 'bridge',
+        `<div class="brscene" id="brs"><div class="brbank l" style="width:${x0}%"></div><div class="brbank r" style="left:${x1}%"></div><div class="brriver" style="left:${x0}%;width:${gap}%"></div>
+          <div class="brtruck" id="brt">🚚</div><div class="brflag">🏁</div></div>
+        <div class="brtray"><div class="brsp" data-t="plank">🪵<small>Ván gỗ</small></div><div class="brsp" data-t="pier">🏛️<small>Trụ cầu</small></div><button class="btn green" id="brgo">🚚</button><button class="btn red" id="brclr">↺</button></div>`);
+      const sc = $('#brs'); const parts = [];
+      const add = (t, xp) => { const el = document.createElement('div'); el.className = 'brpart ' + t; el._t = t; el._x = xp; sc.appendChild(el); parts.push(el); place(el); drag(el); sfx.pop(); return el; };
+      const place = el => { el.style.left = el._x + '%'; };
+      const drag = el => { el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); const r = sc.getBoundingClientRect();
+        const mv = ev => { el._x = Math.max(0, Math.min(100 - (el._t === 'plank' ? MAXSPAN : 3), (ev.clientX - r.left) / r.width * 100 - (el._t === 'plank' ? MAXSPAN / 2 : 1.5))); place(el); };
+        const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); sfx.tick(); }; el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); }); };
+      $$('.brsp').forEach(sp => sp.onclick = () => { const t = sp.dataset.t; add(t, t === 'plank' ? x0 - 4 + parts.filter(p => p._t === 'plank').length * 6 : 50); Hand.stop(); });
+      $('#brclr').onclick = () => { parts.splice(0).forEach(p => p.remove()); };
+      $('#hintBtn').onclick = () => toast(`Sông rộng ${gap} bước, mỗi tấm ván dài ${MAXSPAN} bước. Cần khoảng ${Math.ceil(gap / MAXSPAN)} tấm ván và ${Math.ceil(gap / MAXSPAN) - 1} trụ.`);
+      $('#brgo').onclick = async () => {
+        const planks = parts.filter(p => p._t === 'plank').map(p => [p._x, p._x + MAXSPAN]), piers = parts.filter(p => p._t === 'pier').map(p => p._x + 1.5);
+        const supported = x => x <= x0 + 1 || x >= x1 - 1 || piers.some(q => Math.abs(q - x) < 3);
+        let fail = null; for (let x = x0; x <= x1; x += .5) if (!planks.some(([a, b]) => a <= x + .01 && b >= x - .01)) { fail = x; break; }
+        if (fail === null) for (const [a, b] of planks) { if (b < x0 || a > x1) continue; const ea = Math.max(a, x0), eb = Math.min(b, x1); const okA = supported(ea) || planks.some(([c, d]) => c < ea - 1 && d > ea + 1), okB = supported(eb) || planks.some(([c, d]) => c < eb - 1 && d > eb + 1); if (!okA || !okB) { fail = (ea + eb) / 2; break; } }
+        const tr = $('#brt'); tr.style.transition = 'left 2.4s linear'; tone([120, 140], .2, 'sawtooth', .05);
+        if (fail === null) { tr.style.left = '92%'; await sleep(2500); if (await nwWin(me, tok, 3)) { lv++; store.set('bridgeLv', lv); level(); } }
+        else { tr.style.left = Math.max(2, fail - 4) + '%'; await sleep(1800); tr.classList.add('fall'); sfx.splash(); Voice.say('Ôi, cầu chưa chắc! Chỗ này thiếu ván hoặc thiếu trụ đỡ.'); stat(me.id, false); await sleep(1600); if (alive(tok)) { tr.style.transition = 'none'; tr.classList.remove('fall'); tr.style.left = '2%'; } }
+      };
+    };
+    level();
+  } });
+
+/* ---------------- 7. RÓT NƯỚC ĐONG ---------------- */
+const JUG_LV = [[[3, 5], 4], [[2, 5], 1], [[3, 7], 5], [[4, 9], 6], [[5, 8], 2], [[3, 8], 7], [[6, 11], 4], [[4, 7], 3]];
+act({ id: 'jugs', zone: 'E', brain: 'L', ic: '🫙', name: 'Rót nước đong', sub: 'Dùng hai bình để đong đúng lượng',
+  run() {
+    const me = this; let lv = Math.min(store.get('jugLv', byAge(0, 1, 3)), JUG_LV.length - 1);
+    const level = () => {
+      const [cap, goal] = JUG_LV[lv]; const v = [0, 0]; let moves = 0, sel = null;
+      const tok = nwStage(me, `🎯 ${goal} lít`, `Màn ${lv + 1}: có bình ${cap[0]} lít và bình ${cap[1]} lít. Hãy đong được đúng ${goal} lít trong một bình. Chạm 🚰 để đổ đầy, 🗑️ để đổ đi, chạm bình này rồi bình kia để rót.`, 'jugs',
+        `<div class="jgrow">${cap.map((c, i) => `<div class="jg" data-i="${i}"><div class="jgbody" style="--h:${(c / cap[1] * 100).toFixed(1)}"><div class="jgw"></div>${Array.from({ length: c }, (_, k) => `<i style="bottom:${(k + 1) / c * 100}%"></i>`).join('')}</div><b class="jgn">0/${c}</b>
+          <div class="row"><button class="jfill">🚰</button><button class="jemp">🗑️</button></div></div>`).join('')}</div><div class="jgmoves">Số lần: <b id="jgm">0</b></div>`);
+      const draw = () => $$('.jg').forEach((j, i) => { $('.jgw', j).style.height = v[i] / cap[i] * 100 + '%'; $('.jgn', j).textContent = `${v[i]}/${cap[i]}`; j.classList.toggle('sel', sel === i); });
+      const check = async () => { moves++; $('#jgm').textContent = moves; draw(); if (v.includes(goal)) { if (await nwWin(me, tok, moves <= 8 ? 3 : 2)) { lv = Math.min(lv + 1, JUG_LV.length - 1); store.set('jugLv', lv); level(); } } };
+      $$('.jg').forEach((j, i) => { $('.jfill', j).onclick = e => { e.stopPropagation(); v[i] = cap[i]; sfx.splash(); check(); }; $('.jemp', j).onclick = e => { e.stopPropagation(); v[i] = 0; sfx.flip(); check(); };
+        $('.jgbody', j).onclick = () => { if (sel === null) { sel = i; draw(); return; } if (sel === i) { sel = null; draw(); return; } const a = sel, b = i, n = Math.min(v[a], cap[b] - v[b]); v[a] -= n; v[b] += n; sel = null; tone([600, 500, 400], .08, 'sine', .08); check(); }; });
+      draw();
+      $('#hintBtn').onclick = () => toast('Mẹo: đổ đầy một bình, rót sang bình kia, bình kia đầy thì đổ đi rồi rót tiếp…');
+    };
+    level();
+  } });
+
+/* ---------------- 8. QUA SÔNG (bài toán logic) ---------------- */
+act({ id: 'river', zone: 'B', brain: 'L', ic: '⛵', name: 'Đưa đò qua sông', sub: 'Sói, dê, bắp cải – suy luận logic',
+  run() {
+    const me = this; const IT = [['wolf', '🐺', 'sói'], ['goat', '🐐', 'dê'], ['cab', '🥬', 'bắp cải']];
+    const tok = nwStage(me, '👨‍🌾⛵ 🐺🐐🥬', 'Bác nông dân cần chở sói, dê và bắp cải qua sông. Thuyền chỉ chở được bác và một thứ. Nếu vắng bác, sói sẽ ăn dê, dê sẽ ăn bắp cải! Chạm vào một thứ để đưa lên thuyền, chạm ⛵ để chèo.', 'river',
+      `<div class="rvscene"><div class="rvbank l" data-s="0"></div><div class="rvwater"><div class="rvboat" id="rvb">⛵<span class="rvin"></span><b>👨‍🌾</b></div></div><div class="rvbank r" data-s="1"></div></div><div class="rvmoves">Số chuyến: <b id="rvm">0</b> <button class="btn red" id="rvreset">↺</button></div>`);
+    const st = { wolf: 0, goat: 0, cab: 0, far: 0 }; let inBoat = null, trips = 0, busy = false;
+    const draw = () => { [0, 1].forEach(s => { $(`.rvbank[data-s="${s}"]`).innerHTML = IT.filter(t => st[t[0]] === s && inBoat !== t[0]).map(t => `<button class="rvit" data-k="${t[0]}">${t[1]}</button>`).join(''); });
+      $('#rvb').classList.toggle('far', st.far === 1); $('.rvin').textContent = inBoat ? IT.find(t => t[0] === inBoat)[1] : '';
+      $$('.rvit').forEach(b => b.onclick = () => { if (busy) return; const k = b.dataset.k; if (st[k] !== st.far) { toast('Bác phải ở cùng bờ mới chở được!'); return; } inBoat = inBoat === k ? null : k; sfx.pop(); draw(); }); $('#rvm').textContent = trips; };
+    const bad = s => { const here = k => st[k] === s; if (st.far !== s) { if (here('wolf') && here('goat')) return '🐺 Sói ăn mất dê rồi!'; if (here('goat') && here('cab')) return '🐐 Dê ăn mất bắp cải rồi!'; } return null; };
+    const reset = () => { Object.assign(st, { wolf: 0, goat: 0, cab: 0, far: 0 }); inBoat = null; trips = 0; draw(); };
+    $('.rvin').addEventListener('click', e => { e.stopPropagation(); inBoat = null; draw(); });
+    $('#rvb').onclick = async () => { if (busy) return; busy = true; const to = 1 - st.far; st.far = to; if (inBoat) st[inBoat] = to; trips++; tone([300, 260], .15, 'sine', .08); draw(); await sleep(900); inBoat = null; draw();
+      const msg = bad(0) || bad(1); if (msg) { sfx.bad(); Mascot.mood('sad'); Voice.say(msg + ' Thử lại nhé.'); toast(msg); stat(me.id, false); await sleep(1600); if (alive(tok)) reset(); }
+      else if (st.wolf && st.goat && st.cab) { stat(me.id, true); addStar(trips <= 7 ? 3 : 2, me.brain); finish(me, 1, 1, `<div class="explain show">Bí quyết: chở dê sang trước, rồi chở dê quay về khi cần. Na đã qua sông trong <b>${trips}</b> chuyến!</div>`); }
+      busy = false; };
+    $('#rvreset').onclick = reset; reset();
+    $('#hintBtn').onclick = () => toast('Gợi ý: sói không ăn bắp cải. Hãy chở 🐐 dê sang trước!');
+  } });
+
+/* ---------------- 9. XẾP TRANH KỂ CHUYỆN ---------------- */
+const STORIES = [
+  ['Hạt mầm lớn lên', [['🌰', 'Na gieo hạt xuống đất.'], ['🌱', 'Hạt nảy mầm xanh.'], ['🌿', 'Cây lớn dần lên.'], ['🌻', 'Cây nở hoa thật đẹp.']]],
+  ['Gà con ra đời', [['🥚', 'Gà mẹ ấp trứng.'], ['🐣', 'Trứng nứt ra.'], ['🐥', 'Gà con chui ra ngoài.'], ['🐔', 'Gà con lớn thành gà.']]],
+  ['Buổi sáng của Na', [['⏰', 'Đồng hồ reo, Na thức dậy.'], ['🪥', 'Na đánh răng rửa mặt.'], ['🍜', 'Na ăn sáng cùng cả nhà.'], ['🎒', 'Na đeo cặp đến lớp.']]],
+  ['Cơn mưa', [['☀️', 'Trời nắng đẹp.'], ['☁️', 'Mây đen kéo đến.'], ['🌧️', 'Trời đổ mưa.'], ['🌈', 'Tạnh mưa, cầu vồng hiện ra.']]],
+  ['Làm bánh sinh nhật', [['🥚', 'Chuẩn bị trứng và bột.'], ['🥣', 'Trộn bột thật đều.'], ['🔥', 'Nướng bánh trong lò.'], ['🎂', 'Bánh xong, thổi nến thôi!']]],
+  ['Con bướm', [['🥚', 'Bướm mẹ đẻ trứng trên lá.'], ['🐛', 'Sâu non nở ra ăn lá.'], ['🫘', 'Sâu cuộn mình thành kén.'], ['🦋', 'Kén nở ra con bướm xinh.']]],
+  ['Trồng lúa', [['🌾', 'Bác nông dân gieo mạ.'], ['💧', 'Ruộng được tưới đủ nước.'], ['🌾', 'Lúa chín vàng.'], ['🍚', 'Gặt lúa, có cơm thơm.']]],
+  ['Đi siêu thị', [['🛒', 'Na và mẹ lấy xe đẩy.'], ['🍎', 'Chọn trái cây tươi.'], ['💵', 'Ra quầy trả tiền.'], ['🛍️', 'Xách túi đồ về nhà.']]]];
+act({ id: 'storyseq', zone: 'L', brain: 'LR', ic: '📚', name: 'Xếp tranh kể chuyện', sub: 'Sắp đúng thứ tự rồi nghe kể',
+  run() {
+    const me = this; const order = [...STORIES.keys()].sort(() => Math.random() - .5).slice(0, byAge(4, 5, 6)); let k = 0, score = 0;
+    const round = () => {
+      const [title, cards] = STORIES[order[k]]; const shuf = cards.map((c, i) => [c, i]).sort(() => Math.random() - .5); const slots = [null, null, null, null];
+      const tok = nwStage(me, `📖 ${title}`, `Chạm từng tranh theo đúng thứ tự xảy ra, rồi nghe Mít kể chuyện. (${k + 1}/${order.length})`, 'storyseq',
+        `<div class="ssslots">${[0, 1, 2, 3].map(i => `<div class="ssslot" data-i="${i}"><b>${i + 1}</b></div>`).join('')}</div><div class="sscards">${shuf.map(([c, i]) => `<button class="sscard" data-i="${i}">${c[0]}</button>`).join('')}</div>`);
+      $$('.sscard').forEach(b => b.onclick = async () => { const n = slots.indexOf(null); if (n < 0 || b.disabled) return; slots[n] = +b.dataset.i; b.disabled = true; $$('.ssslot')[n].innerHTML = `<b>${n + 1}</b>${cards[+b.dataset.i][0]}`; sfx.pop();
+        if (n === 3) { const ok = slots.every((v, i) => v === i); await sleep(400);
+          if (ok) { sfx.ok(); score++; stat(me.id, true); addStar(1, me.brain); for (let i = 0; i < 4; i++) { if (!alive(tok)) return; $$('.ssslot').forEach((s, j) => s.classList.toggle('now', j === i)); await Voice.say(cards[i][1]); await sleep(1400); } }
+          else { sfx.bad(); stat(me.id, false); Voice.say('Chưa đúng thứ tự rồi, thử lại nhé!'); await sleep(1200); if (alive(tok)) return round(); }
+          if (!alive(tok)) return; k++; if (k < order.length) round(); else finish(me, score, order.length); } });
+      $('#hintBtn').onclick = () => { const n = slots.indexOf(null); const b = $(`.sscard[data-i="${n}"]`); b && Hand.tap(b, 2); };
+    };
+    round();
+  } });
+
+Object.assign(NARR, {
+  turtle: 'Rùa vẽ hình! Na lập trình cho rùa đi tiến, rẽ trái, rẽ phải để vẽ đúng hình mẫu. Dùng vòng lặp để chương trình ngắn gọn hơn nhé!',
+  robotwater: 'Robot tưới cây! Na xếp lệnh cho robot đi đến từng cây và tưới nước. Nhớ dùng nhân hai, nhân ba để tiết kiệm lệnh.',
+  dissolve: 'Thí nghiệm hòa tan! Na cho từng chất vào cốc nước, khuấy lên và quan sát xem chất nào tan, chất nào không tan.',
+  plantexp: 'Cây cần gì để lớn? Bốn chậu cây được chăm khác nhau. Na cho thời gian trôi qua và xem chậu nào lớn tốt nhất nhé.',
+  glasses: 'Cốc nước biết hát! Na thay đổi mực nước rồi gõ vào cốc để nghe tiếng cao, tiếng trầm.',
+  bridge: 'Kỹ sư xây cầu! Na đặt ván gỗ và trụ cầu thật chắc để xe tải chạy qua sông an toàn.',
+  jugs: 'Rót nước đong! Chỉ với hai cái bình, Na hãy nghĩ cách đong được đúng số lít nước cần thiết.',
+  river: 'Đưa đò qua sông! Bác nông dân cần chở sói, dê và bắp cải sang bờ bên kia mà không để con nào bị ăn mất. Na suy nghĩ thật kỹ nhé!',
+  storyseq: 'Xếp tranh kể chuyện! Na xếp các bức tranh theo đúng thứ tự, rồi nghe Mít kể lại câu chuyện.'
+});
+STORIES.forEach(s => s[1].forEach(c => { PLAY_SAY['ss_' + c[1].length + c[0]] = [c[1]]; }));
+Object.assign(PLAY_SAY, { nwVoice: ['Cho muối vào nước. Khuấy lên nào!', 'Sau bảy ngày, chậu nào lớn tốt nhất?', 'Chưa đúng thứ tự rồi, thử lại nhé!', 'Ôi, cầu chưa chắc! Chỗ này thiếu ván hoặc thiếu trụ đỡ.',
+  'Chưa đúng rồi. Cốc bên trái phải nhiều nước nhất, càng sang phải càng ít nước nhé.'] });
+['Muối', 'Đường', 'Cát', 'Sỏi', 'Dầu ăn', 'Bột màu', 'Cà phê', 'Gạo'].forEach(n => { PLAY_SAY['ds_' + n] = ['Cho ' + n.toLowerCase() + ' vào nước. Khuấy lên nào!', n + ' tan hết trong nước rồi!', n + ' không tan, vẫn nằm dưới đáy cốc.']; });
+PLAY_SAY.sfFace = ['Kéo ảnh cho khuôn mặt nằm gọn trong khung, rồi bấm xong nhé!'];
+PLAY_SAY.ds_oil = ['Dầu ăn nổi lên trên, không tan trong nước!'];
+PLAY_SAY.rv = ['🐺 Sói ăn mất dê rồi! Thử lại nhé.', '🐐 Dê ăn mất bắp cải rồi! Thử lại nhé.'];
+
+/* ================= HÀNH TRÌNH HỌC ================= */
+const JOURNEY = [
+  ['Làng Khởi Đầu', '🏡', ['count', 'shapes', 'memory']], ['Đồi Chữ Cái', '🔤', ['alpha', 'syllable', 'letter']], ['Suối Khoa Học', '🔬', ['float', 'magnet', 'dissolve']],
+  ['Rừng Lập Trình', '🤖', ['code', 'turtle', 'robotwater']], ['Xưởng Kỹ Sư', '🏗️', ['tower', 'bridge', 'balance']], ['Thung Lũng Số', '🔢', ['addsub', 'pattern', 'compare']],
+  ['Hồ Âm Nhạc', '🎵', ['music', 'glasses', 'composer']], ['Vườn Sự Sống', '🌱', ['plantexp', 'life', 'body']], ['Núi Tư Duy', '🧠', ['maze', 'river', 'hanoi']],
+  ['Phố Kỹ Năng', '🌏', ['clock', 'money', 'safety']], ['Thư Viện Truyện', '📚', ['storyseq', 'story', 'readword']], ['Cầu Đong Đo', '🫙', ['jugs', 'ruler', 'fraction']],
+  ['Đảo Không Gian', '🪐', ['space', 'daynight', 'rotate']], ['Lâu Đài Logic', '🏰', ['sudoku', 'mastermind', 'detective']], ['Đỉnh Siêu Sao', '🌟', ['cipher', 'algebra', 'magic']]];
+const jDone = id => (progress.stats[id] || {}).plays > 0;
+function journeyPage() {
+  setTitle('Hành trình học'); document.body.dataset.zone = '';
+  const st = JOURNEY.map(s => ({ s, ids: s[2].filter(id => ACTS.some(a => a.id === id)) }));
+  let open = true; const rows = st.map(({ s, ids }, i) => { const n = ids.filter(jDone).length, full = n === ids.length, unlocked = open; if (!(n >= Math.min(2, ids.length))) open = false;
+    return `<div class="jst ${unlocked ? '' : 'lock'} ${full ? 'full' : ''}" style="--i:${i}"><div class="jnode">${unlocked ? s[1] : '🔒'}<b>${i + 1}</b></div>
+      <div class="jinfo"><b>${s[0]}</b><div class="jacts">${ids.map(id => { const a = ACTS.find(x => x.id === id); return `<button class="jact ${jDone(id) ? 'done' : ''}" ${unlocked ? `onclick="go('#/a/${id}')"` : 'disabled'}>${a.ic}<small>${a.name}</small>${jDone(id) ? '<i>✔</i>' : ''}</button>`; }).join('')}</div></div>${full ? '<span class="jmedal">🏅</span>' : ''}</div>`; });
+  const medals = st.filter(({ ids }) => ids.every(jDone)).length;
+  $('#app').innerHTML = `<div class="journey"><div class="jhead">${Mascot.html('small')}<div><b>🗺️ Hành trình học của ${escapeHtml(settings.childName || 'bé')}</b><small>Hoàn thành 2 trò để mở chặng tiếp theo · Huy hiệu: ${medals}/${JOURNEY.length} 🏅</small></div>
+    <button class="btn blue" onclick="parentGate(()=>go('#/report'))">📊 Ba mẹ</button></div><div class="jpath">${rows.join('')}</div></div>`;
+  Voice.say(medals ? `Na đã có ${medals} huy hiệu rồi! Cùng đi tiếp hành trình nào!` : 'Cùng Mít bắt đầu hành trình học tập nào! Chạm vào trò chơi ở chặng đầu tiên nhé.');
+  setTimeout(() => { const cur = $$('.jst:not(.lock)').pop(); cur && cur.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 300);
+}
+function reportPage() {
+  setTitle('Báo cáo cho ba mẹ');
+  const zr = Object.entries(ZONES).map(([k, z]) => { const L = ACTS.filter(a => a.zone === k); const pl = L.filter(a => jDone(a.id)); const tot = L.reduce((s, a) => s + ((progress.stats[a.id] || {}).total || 0), 0), ok = L.reduce((s, a) => s + ((progress.stats[a.id] || {}).ok || 0), 0);
+    const plays = L.reduce((s, a) => s + ((progress.stats[a.id] || {}).plays || 0), 0); return { k, z, n: L.length, pl: pl.length, acc: tot ? Math.round(ok / tot * 100) : null, plays, L }; });
+  const weak = zr.filter(r => r.k !== 'P').sort((a, b) => a.pl / a.n - b.pl / b.n)[0];
+  const sug = weak ? weak.L.filter(a => !jDone(a.id)).slice(0, 3) : [];
+  $('#app').innerHTML = `<div class="report"><h2>📊 Tiến bộ của ${escapeHtml(settings.childName || 'bé')}</h2>
+    <div class="rpsum"><span>⭐ ${progress.stars} sao</span><span>🧩 Não trái ${progress.left}</span><span>🌈 Não phải ${progress.right}</span><span>🏅 ${JOURNEY.filter(s => s[2].filter(id => ACTS.some(a => a.id === id)).every(jDone)).length} huy hiệu</span></div>
+    <table class="rptab"><tr><th>Khu</th><th>Đã chơi</th><th>Lượt</th><th>Đúng</th></tr>${zr.map(r => `<tr><td>${r.z.ic} ${r.z.n}</td><td><div class="rpbar"><i style="width:${r.pl / r.n * 100}%"></i></div>${r.pl}/${r.n}</td><td>${r.plays}</td><td>${r.acc === null ? '–' : r.acc + '%'}</td></tr>`).join('')}</table>
+    ${weak ? `<div class="rpsug"><b>Gợi ý tuần này:</b> khu <b>${weak.z.n}</b> bé chơi ít nhất. Thử: ${sug.map(a => `<button class="btn blue" onclick="go('#/a/${a.id}')">${a.ic} ${a.name}</button>`).join(' ')}</div>` : ''}
+    <div class="row"><button class="btn blue" onclick="go('#/journey')">🗺️ Hành trình</button><button class="btn green" onclick="go('#/')">🏠</button></div></div>`;
+}
