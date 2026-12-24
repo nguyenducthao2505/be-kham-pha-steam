@@ -71,11 +71,14 @@ act({ id: 'salon', zone: 'P', brain: 'R', ic: '💇‍♀️', name: 'Tiệm tó
       if (t === 'phan') { st.blush = !st.blush; paint(); save(); PSay.say('slBlush', true); expr(3); }
       if (t === 'luoc' || t === 'maysay') { expr(1); pTick(me); }
     };
+    const inDoll = ev => { const r = doll.getBoundingClientRect(); return ev.clientX > r.left - r.width * .12 && ev.clientX < r.right + r.width * .12 && ev.clientY > r.top - r.height * .25 && ev.clientY < r.bottom; };
     $$('.sltool', root).forEach(sp => pSpawner(sp, root, s => pItem(root, pG('sl-' + s.dataset.t, '✂️'), 0, 0, 'sltoolp nosz', { t: s.dataset.t }),
-      { move: (el, ev) => { const z = pZoneAt(root, ev.clientX, ev.clientY, el); if (z === doll) toolFx(el.dataset.t, ev); else doll.classList.remove('blow'); },
-        drop: (el, z) => { toolDone(el.dataset.t, z); el.classList.add('pgone'); setTimeout(() => el.remove(), 300); } }));
+      { move: (el, ev) => { el._over = inDoll(ev); if (el._over) { doll.classList.add('pover'); toolFx(el.dataset.t, ev); const n = performance.now(); el._rub = (el._rub || 0) + Math.min(80, n - (el._lt || n)); el._lt = n;
+          if (!el._done && el._rub > 650) { el._done = 1; toolDone(el.dataset.t, doll); } } else { el._lt = 0; doll.classList.remove('blow', 'pover'); } },
+        drop: (el, z, x, y, ev) => { doll.classList.remove('pover'); if (!el._done) toolDone(el.dataset.t, el._over ? doll : null); else doll.classList.remove('comb', 'blow'); el.classList.add('pgone'); setTimeout(() => el.remove(), 300); } }));
     /* phụ kiện: kéo cài lên tóc, phóng to thu nhỏ được */
-    const accOpt = { drop: (el, z) => { if (z === doll) { sfx.ok(); PSay.say('slAcc'); expr(1); pTick(me); } } };
+    const accOpt = { drop: (el, z) => { if (z === doll || el._over) { sfx.ok(); PSay.say('slAcc'); expr(1); pTick(me); } } };
+    accOpt.move = (el, ev) => { el._over = inDoll(ev); };
     $$('.slac', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.innerHTML, 0, 0, 'slaccp', {}), accOpt));
     paint(); PSay.say('slOpen', true);
     if (firstTime(me.id)) setTimeout(() => alive(tok) && Hand.drag($('.sltool', root), doll), 1500);

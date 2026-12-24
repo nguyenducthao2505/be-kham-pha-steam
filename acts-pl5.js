@@ -98,7 +98,7 @@ function iaGroupOf(root, el) {
 }
 /* ---- khi thả một thứ ---- */
 function pInteract(el, root, ev) {
-  if (!el.isConnected || el.classList.contains('pgone') || el.classList.contains('eaten') || el.classList.contains('sltoolp')) return;
+  if (!el.isConnected || el.classList.contains('pfree') || el.classList.contains('pgone') || el.classList.contains('eaten') || el.classList.contains('sltoolp')) return;
   const isChar = el.classList.contains('char');
   if (!isChar) { /* tặng quà: kéo đồ vật lên một bạn */
     if (/^(food|buy|raw|hot|good|kite)$/.test(el.dataset.k || '') || el.dataset.it === 'pearl') return;

@@ -75,15 +75,18 @@ Object.assign(PLAY_SAY, {
   sQueue: ['Na ơi, tính tiền giúp nhé!', 'Na kéo từng món qua máy quét nhé!'],
   sBeep: ['Tít!'],
   sPaid: ['Cảm ơn Na! Hẹn gặp lại nhé!', 'Siêu thị của Na tuyệt quá! Cảm ơn nhé!', 'Cảm ơn cháu, lần sau bà lại đến!'],
-  sClean: ['Lau sàn cho sạch nào!']
+  sClean: ['Lau sàn cho sạch nào!'],
+  sDeliver: ['Hàng mới về rồi! Chú xếp giúp Na vài món nhé!', 'Giao hàng đây! Siêu thị của Na đông khách quá!'],
+  sDeliverDone: ['Còn một thùng nữa, Na mở ra xếp lên kệ nhé!']
 });
 
 act({ id: 'super', zone: 'P', brain: 'LR', ic: '🛒', name: 'Siêu thị của Na', sub: 'Bày hàng, đón khách, tính tiền',
   run() {
     const me = this;
-    const shelf = (n, cls) => `<div class="sshelf ${cls}">${pG('shelf', '')}<div class="sslots">${Array.from({ length: n }, () => '<div class="sslot" data-z="slot"></div>').join('')}</div></div>`;
+    const shelf = (n, cls) => `<div class="sshelf ${cls}">${pG(cls === 's3' ? 'sm-ke3' : 'shelf', '')}<div class="sslots">${Array.from({ length: n }, () => '<div class="sslot" data-z="slot"></div>').join('')}</div></div>`;
     const { tok, root } = pStage(me, '🛒', 'Chạm thùng hàng để mở, kéo hàng lên kệ. Khách tự chọn đồ rồi ra quầy: Na kéo từng món qua máy quét để tính tiền.', 'super',
-      `<div class="sdoor"></div>${shelf(6, 's1')}${shelf(6, 's2')}<div class="sfridge" data-fr>${pG('fridge', '')}<div class="sslots">${Array.from({ length: 4 }, () => '<div class="sslot" data-z="slot"></div>').join('')}</div></div>
+      `<div class="sdoor"></div>${shelf(6, 's1')}${shelf(6, 's2')}<div class="sfridge" data-fr>${pG('sm-tumat', '')}<div class="sslots">${Array.from({ length: 4 }, () => '<div class="sslot" data-z="slot"></div>').join('')}</div></div>
+      <button class="sfixb">🛠️</button><div class="sfix">${[['sm-ke3', 6], ['sm-kebanh', 6], ['sm-quaytraicay', 3], ['sm-tumat', 4], ['sm-pallet', 0]].map(f => `<div class="psp sfx" data-f="${f[0]}" data-n="${f[1]}">${pG(f[0], '🗄️')}</div>`).join('')}</div>
       <div class="scarton psp" data-box>${pG('carton', '📦')}</div><div class="scart">${pG('cart', '🛒')}</div><div class="sfridge2"></div>
       <div class="scounter">${pG('cashier', '')}<div class="sscr"><b>0</b><small>nghìn</small></div><div class="sscan" data-z="scan">🔦</div><div class="sbelt" data-belt></div><div class="sbag" data-z="bag">🛍️</div></div>`);
     let counterBusy = false, custN = 0;
@@ -146,7 +149,7 @@ act({ id: 'super', zone: 'P', brain: 'LR', ic: '🛒', name: 'Siêu thị của 
       bubble(c, '').remove();
       if (!got.length) { await walk(c, 104, 46, 1800); c.remove(); return; }
       while (counterBusy) { await pSL(700); if (!alive(tok)) return; }
-      counterBusy = true; await walk(c, 66, 46, 1500); if (!alive(tok)) return;
+      counterBusy = true; { const cr = pRel(root, $('.scounter', root)); await walk(c, Math.max(0, Math.min(88, cr.x / cr.W * 100 - 9)), Math.max(10, Math.min(60, (cr.y + cr.h * .1) / cr.H * 100 - 12)), 1500); } if (!alive(tok)) return;
       PSay.say('sQueue', true); basket.innerHTML = pG('basket', '🧺');
       const belt = pRel(root, $('[data-belt]', root)); let total = 0, left = got.length; const scr = $('.sscr b', root); scr.textContent = '0';
       await new Promise(done => {
@@ -167,11 +170,34 @@ act({ id: 'super', zone: 'P', brain: 'LR', ic: '🛒', name: 'Siêu thị của 
       Confetti.burst(innerWidth * .7, innerHeight * .5, 12); addStar(1, me.brain);
       await pSL(900); counterBusy = false; await walk(c, 104, 46, 1800); c.remove();
     }
+    /* người giao hàng mang thùng hàng tới, tự xếp vài món lên kệ */
+    async function deliver() {
+      const p = PPL.find(q => q[0] === pick(['duathu', 'thoxay', 'bin', 'nongdan']));
+      const c = pItem(root, pPplHtml(p), -12, 46, 'char scust fixed nosz', {}); const bx = document.createElement('div'); bx.className = 'sbasket scarry'; bx.innerHTML = pG('carton', '📦'); c.appendChild(bx);
+      PSay.say('sDeliver', true); await walk(c, 8, 46, 1800); if (!alive(tok)) return;
+      const empty = slots().filter(s => !s.dataset.has).slice(0, 3);
+      for (const s of empty) { const sr = pRel(root, s); await walk(c, Math.max(0, Math.min(80, (sr.x + sr.w / 2) / sr.W * 100 - 4)), 46, 900); if (!alive(tok)) return;
+        if (s.dataset.has) continue; const g = pick(SGOODS); const el = mkGood(g, 0, 0); pOn(el, root, s, .5, .62); s.dataset.has = g[0]; el._slot = s; el.classList.add('spop'); sfx.pop(); await pSL(300); }
+      bx.remove(); const box = pItem(root, pG('carton', '📦'), 2 + rnd(0, 10), 70, 'sbox', {}); pDrag(box, root, {});
+      pClick(box, () => { box.classList.add('pgone'); setTimeout(() => box.remove(), 300); const b = pRel(root, box); SGOODS.slice().sort(() => Math.random() - .5).slice(0, 5).forEach((g, i) => setTimeout(() => { const el = mkGood(g, (b.x / b.W * 100) + i * 5, b.y / b.H * 100 - 12); el.classList.add('spop'); sfx.pop(); }, i * 120)); PSay.say('sBox'); });
+      PSay.say('sDeliverDone'); await walk(c, -14, 46, 2000); c.remove();
+    }
+    let lastD = Date.now();
     let lastC = Date.now() + 4000;
     const loop = setInterval(() => {
       if (!alive(tok) || !root.isConnected) return clearInterval(loop);
-      if ($$('.scust', root).length < 2 && shelfKeys().length && Date.now() - lastC > 9000) { lastC = Date.now(); customer(); }
+      if ($$('.scust', root).length < 3 && shelfKeys().length && Date.now() - lastC > 9000) { lastC = Date.now(); customer(); }
+      if (Date.now() - lastD > (shelfKeys().length < 6 ? 15000 : 32000)) { lastD = Date.now(); deliver(); }
     }, 1000);
+    /* kệ, tủ, quầy kéo được, đổi cỡ được; hàng trên kệ đi theo kệ */
+    const follow = sh => $$('.sgood', root).forEach(g => { if (g._slot && sh.contains(g._slot)) { pOn(g, root, g._slot, .5, .62); g.style.setProperty('--ps', getComputedStyle(sh).getPropertyValue('--ps') || 1); } });
+    setTimeout(() => alive(tok) && pFreeAll(['.sshelf.s1', '.sshelf.s2', '.sfridge', '.scounter', '.scart'].map(q => $(q, root)), root,
+      { move: el => follow(el), drop: el => follow(el), start: el => follow(el) }), 150);
+    root.addEventListener('presize', e => follow(e.target));
+    const fixOpt = { move: el => follow(el), drop: el => follow(el), start: el => follow(el) };
+    pTap($('.sfixb', root), () => { $('.sfix', root).classList.toggle('on'); sfx.flip(); });
+    $$('.sfx', root).forEach(sp => pSpawner(sp, root, s => { $('.sfix', root).classList.remove('on'); const n = +s.dataset.n;
+      const el = pItem(root, `${s.innerHTML}${n ? `<div class="sslots n${n}">${'<div class="sslot" data-z="slot"></div>'.repeat(n)}</div>` : ''}`, 0, 0, 'sfixi f-' + s.dataset.f, {}); sfx.boing(); return el; }, fixOpt));
     PSay.say('sOpen', true);
     if (firstTime(me.id)) setTimeout(() => alive(tok) && Hand.tap($('[data-box]', root)), 1500);
     $('#hintBtn').onclick = () => { const g = $$('.sgood', root).find(e => !e._slot); const s = slots().find(s => !s.dataset.has); g && s ? Hand.drag(g, s) : Hand.tap($('[data-box]', root)); };
@@ -249,7 +275,7 @@ act({ id: 'picnic', zone: 'P', brain: 'R', ic: '🧺', name: 'Picnic cuối tu�
       if (f[2]) el.addEventListener('click', () => { el.classList.remove('pwave'); void el.offsetWidth; el.classList.add('pwave'); tone(f[0] === 'cho' ? [500, 420] : f[0] === 'meo' ? [700, 900, 650] : [900, 1000], .09, 'triangle', .12); });
       PSay.say('pkFun'); return el; }, cOpt));
     $$('.pkh', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.innerHTML, 0, 0, 'small', { k: 'hot' }), potOpt));
-    pTap($('[data-kem]', root), e => { const r = root.getBoundingClientRect(); const el = pItem(root, pG('pf-kem', '🍦'), 0, 0, 'small', { k: 'food' }); pPut(el, root, e.clientX - r.left, e.clientY - r.top - 60);
+    pClick($('[data-kem]', root), e => { const r = root.getBoundingClientRect(); const el = pItem(root, pG('pf-kem', '🍦'), 0, 0, 'small', { k: 'food' }); pPut(el, root, e.clientX - r.left, e.clientY - r.top - 60);
       pDrag(el, root, fOpt); tone([784, 988, 1175, 988, 784], .09, 'triangle', .1); PSay.say('pkKem', true); });
     /* cả nhà + Mít có mặt sẵn */
     const START = [[pmit(), 'mit'], ['👧', 'na'], ['👩', 'me'], ['👨', 'ba'], ['👵', 'ba2']];
@@ -267,6 +293,7 @@ act({ id: 'picnic', zone: 'P', brain: 'R', ic: '🧺', name: 'Picnic cuối tu�
       if (a === 'ball') { const x = rnd(10, 85); const bl = document.createElement('div'); bl.className = 'pkballoon'; bl.textContent = '🎈';
         bl.style.left = x + '%'; bl.style.filter = `hue-rotate(${rnd(0, 360)}deg)`; root.appendChild(bl); setTimeout(() => bl.remove(), 6000); sfx.boing(); PSay.say('pkBall'); }
     }));
+    setTimeout(() => alive(tok) && pFreeAll(['.pkmat', '.pkgrill', '.pkchao', '.pkpot', '.pkkem'].map(q => $(q, root)), root, {}), 150);
     PSay.say('pkOpen', true);
     if (firstTime(me.id)) setTimeout(() => alive(tok) && Hand.drag($('.pi.char', root), $('.pkmat', root)), 1500);
     $('#hintBtn').onclick = () => Hand.drag($('.pkr', root), $('.pkgrill', root));

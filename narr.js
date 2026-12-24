@@ -135,5 +135,5 @@ Object.assign(NARR, {
   market: 'Hôm nay Na bán hàng ở chợ quê! Khách muốn mua gì thì Na kéo món đó vào giỏ của khách nhé.',
   town: 'Phố phường đông vui quá! Na kéo xe xuống đường, chạm vào đèn giao thông để đổi màu, chạm vào xe để bấm còi nhé.',
   blocks: 'Mình cùng xếp khối gỗ! Na kéo khối gỗ lên để xây nhà, xây tháp. Muốn đổ thì bấm nút núi lửa nhé!',
-  workshop: 'Chào mừng Na đến xưởng máy! Na quay bánh răng, mở nước cho guồng quay, kéo ròng rọc và bật đèn màu nhé.'
+  gears: 'Máy cơ đơn giản! Na quay bánh răng, mở nước cho guồng quay, kéo ròng rọc và bật đèn màu nhé.'
 });

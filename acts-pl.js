@@ -182,6 +182,19 @@ function pDrag(el, root, o) { el.style.touchAction = 'none'; el.addEventListener
   if (el._pts && el._pts.size) { e.stopPropagation(); e.preventDefault(); el._pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { el.setPointerCapture(e.pointerId); } catch (_) {} return; }
   if (o.can && !o.can(el)) return; e.stopPropagation(); pGrab(el, e, root, o); }); }
 /* Kho đồ: chạm/kéo ra một món mới */
+/* Biến một vật dựng sẵn trong cảnh thành vật kéo được, phóng to thu nhỏ được (giữ nguyên vai trò vùng thả) */
+function pFree(el, root, o = {}, b0) {
+  if (!el || el.classList.contains('pfree')) return el;
+  const r = root.getBoundingClientRect(), b = b0 || el.getBoundingClientRect(), cs = getComputedStyle(el);
+  const fs = cs.fontSize, zi = cs.zIndex;
+  root.appendChild(el); el.classList.add('pi', 'pfree'); el.style.fontSize = fs; el.style.zIndex = zi === 'auto' ? 2 : zi;
+  el.style.position = 'absolute'; el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.margin = '0';
+  el.style.width = b.width / r.width * 100 + '%'; el.style.height = b.height / r.height * 100 + '%';
+  el.style.left = (b.left - r.left) / r.width * 100 + '%'; el.style.top = (b.top - r.top) / r.height * 100 + '%';
+  const b2 = el.getBoundingClientRect(); el.style.left = (2 * b.left - b2.left - r.left) / r.width * 100 + '%'; el.style.top = (2 * b.top - b2.top - r.top) / r.height * 100 + '%';
+  pDrag(el, root, o); return el;
+}
+function pFreeAll(els, root, o) { const L = els.filter(Boolean).map(e => [e, e.getBoundingClientRect()]); L.forEach(([e, b]) => pFree(e, root, o, b)); }
 function pSpawner(sp, root, make, o) {
   sp.style.touchAction = 'none';
   sp.addEventListener('pointerdown', e => {
@@ -190,6 +203,7 @@ function pSpawner(sp, root, make, o) {
   });
 }
 function pFloat(root, html, cx, cy, cls = '') { const f = document.createElement('div'); f.className = 'pfx ' + cls; f.innerHTML = html; f.style.left = cx + 'px'; f.style.top = cy + 'px'; root.appendChild(f); setTimeout(() => f.remove(), 1800); }
+function pClick(el, fn) { let d = null; el.addEventListener('pointerdown', e => { d = [e.clientX, e.clientY, Date.now()]; }); el.addEventListener('pointerup', e => { if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 10 && Date.now() - d[2] < 600) fn(e); d = null; }); }
 function pTap(el, fn) { el.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); fn(e); }); }
 const wood = (v = .25) => tone([150 + Math.random() * 60, 110], .05, 'triangle', v);
 
@@ -235,15 +249,16 @@ act({ id: 'house', zone: 'P', brain: 'R', ic: '🏡', name: 'Nhà của Mít', s
     const dOpt = { drop: onDrop }; root.pplOpt = dOpt;
     CH.forEach(([h, id], i) => { const el = pItem(root, h, 4 + (i % 4) * 9, 18 + Math.floor(i / 4) * 12, 'char', { k: 'char', z: 'who', role: id }); pDrag(el, root, dOpt); });
     const can = pItem(root, pcan(), 84, 84, 'tool', { k: 'can' }); pDrag(can, root, dOpt);
+    setTimeout(() => alive(tok) && pFreeAll(['.sofa', '.table', '.tub', '.bed', '.line', '.mirror', '.towel', '.toys', '.ppot', '.tv', '.fan', '.plamp', '.tap'].flatMap(q => $$(q, root)), root, dOpt), 120);
     $$('.psp', root).forEach(sp => pSpawner(sp, root, s => s.dataset.sp === 'food' ? pItem(root, pick(FOOD), 0, 0, 'small', { k: 'food' }) : pItem(root, pick(CLOTH), 0, 0, 'small', { k: 'cloth' }), dOpt));
     $$('[data-sw]', root).forEach(b => pTap(b, () => { b.closest('.room').classList.toggle('dark'); sfx.tick(); pTick(me); }));
     $$('[data-win]', root).forEach(w => pTap(w, () => { const n = root.classList.toggle('pnight'); $$('.room', root).forEach(r => r.classList.toggle('dark', n)); n ? note(330, 1, .2) : note(660, 1, .2); PSay.say(n ? 'night' : 'day', true); pTick(me); }));
     const sun = $('[data-sun]', root); pTap(sun, () => { root.classList.toggle('pnight'); const n = root.classList.contains('pnight'); sun.textContent = n ? '🌙' : '☀️'; PSay.say(n ? 'night' : 'day', true); pTick(me); });
     const tv = $('[data-tv]', root); const CHN = ['🐟🐠🐡', '🌈☁️🌦️', '🎵🎶🎤', '⚽🏃‍♀️🏆', '🐘🦒🦓', '🚀🌍🌙', '']; let ch = 6;
-    pTap(tv, () => { ch = (ch + 1) % CHN.length; tv.querySelector('b').textContent = CHN[ch]; tv.classList.toggle('on', !!CHN[ch]); sfx.tick(); if (ch === 0) PSay.say('tv'); pTick(me); });
-    const fan = $('[data-fan]', root); pTap(fan, () => { fan.classList.toggle('spin'); tone([200, 220], .1, 'sawtooth', .04); pTick(me); });
-    const tub = $('.tub', root); pTap($('[data-tap]', root), () => { tub.classList.toggle('full'); sfx.splash(); pTick(me); });
-    $$('[data-lamp]', root).forEach(l => pTap(l, () => { l.closest('.room').classList.toggle('dark'); sfx.tick(); }));
+    pClick(tv, () => { ch = (ch + 1) % CHN.length; tv.querySelector('b').textContent = CHN[ch]; tv.classList.toggle('on', !!CHN[ch]); sfx.tick(); if (ch === 0) PSay.say('tv'); pTick(me); });
+    const fan = $('[data-fan]', root); pClick(fan, () => { fan.classList.toggle('spin'); tone([200, 220], .1, 'sawtooth', .04); pTick(me); });
+    const tub = $('.tub', root); pClick($('[data-tap]', root), () => { tub.classList.toggle('full'); sfx.splash(); pTick(me); });
+    $$('[data-lamp]', root).forEach(l => { const rm = l.closest('.room'); pClick(l, () => { rm.classList.toggle('dark'); sfx.tick(); }); });
     if (firstTime(me.id)) setTimeout(() => alive(tok) && Hand.drag && Hand.drag($('.pi.char', root), $('.tub', root)), 1200);
     $('#hintBtn').onclick = () => Hand.drag ? Hand.drag($('.pi.char', root), $('.bed', root)) : Hand.tap($('.pi.char', root), 2);
   } });
@@ -323,7 +338,10 @@ act({ id: 'market', zone: 'P', brain: 'LR', ic: '🧺', name: 'Chợ quê', sub:
       <div class="stall">${goods.map(g => `<div class="psp gd" data-g="${g[0]}"><span>${g[1]}</span>${AGE() > 1 ? `<small>${vnd(g[3])}</small>` : ''}</div>`).join('')}</div>
       <div class="scale" data-z="scale"><div class="dial"><i class="needle"></i></div><div class="ptray"></div><b class="kg">0 g</b></div>
       <div class="cash"><span>💰</span><b id="cashT">0đ</b></div>
-      <div class="na">👧<small>Na</small></div><div class="cust" data-z="cust"></div>`);
+      <div class="cust" data-z="cust"></div>`);
+    $('.mbg', root).remove();
+    { const na = pItem(root, typeof naImg === 'function' ? naImg('chao', 'mkna') : '👧', 46, 38, 'char', { k: 'char', z: 'who', role: 'na' }); pDrag(na, root, {}); }
+    setTimeout(() => alive(tok) && pFreeAll(['.stall', '.scale', '.cash', '.cust'].map(q => $(q, root)), root, {}), 150);
     let total = 0, cur = null; const cust = $('.cust', root);
     const PEOPLE = ['👵', '👴', '👩', '👨', '🧑‍🌾', '👩‍🦳', '🧕', '👨‍🍳', 'mit'];
     const next = async () => {
@@ -368,40 +386,54 @@ act({ id: 'market', zone: 'P', brain: 'LR', ic: '🧺', name: 'Chợ quê', sub:
 /* =====================================================================
    4. PHỐ PHƯỜNG
    ===================================================================== */
-act({ id: 'town', zone: 'P', brain: 'R', ic: '🚦', name: 'Phố phường', sub: 'Xe cộ chạy, đèn giao thông, người qua đường',
+act({ id: 'town', zone: 'P', brain: 'R', ic: '🏙️', name: 'Phố phường của Na', sub: 'Xây nhà, xếp khu phố, xe chạy, đèn giao thông',
   run() {
     const me = this;
+    const TB = [['nhaong', 'Nhà ống', 1.0], ['nhangoi', 'Nhà mái ngói', 1.0], ['bietthu', 'Biệt thự', 1.2], ['chungcu', 'Chung cư', 1.3], ['truong', 'Trường học', 1.4], ['benhvien', 'Bệnh viện', 1.3],
+      ['congan', 'Đồn công an', 1.2], ['cuuhoa', 'Trạm cứu hỏa', 1.3], ['cho', 'Chợ', 1.3], ['sieuthi', 'Siêu thị', 1.2], ['buudien', 'Bưu điện', 1.2], ['chua', 'Ngôi chùa', 1.3],
+      ['congvien', 'Công viên', 1.2], ['cay', 'Cây xanh', .7], ['xebuyt', 'Trạm xe buýt', .7], ['den', 'Đèn giao thông', .45]];
+    TB.forEach(t => { PLAY_SAY['tb_' + t[0]] = [{ nhaong: 'Nhà ống cao ba tầng, có ban công trồng hoa.', nhangoi: 'Nhà mái ngói đỏ ấm áp.', bietthu: 'Biệt thự có vườn cây xinh xắn.', chungcu: 'Chung cư cao tầng, nhiều gia đình cùng ở.',
+      truong: 'Trường học, nơi các bạn nhỏ đến học.', benhvien: 'Bệnh viện, nơi bác sĩ chữa bệnh.', congan: 'Đồn công an giữ bình yên cho khu phố.', cuuhoa: 'Trạm cứu hỏa, các chú lính cứu hỏa luôn sẵn sàng.',
+      cho: 'Chợ đông vui, bán rau, cá, trái cây.', sieuthi: 'Siêu thị có rất nhiều hàng hóa.', buudien: 'Bưu điện gửi thư và quà đi xa.', chua: 'Ngôi chùa cổ yên bình.', congvien: 'Công viên có đài phun nước mát rượi.',
+      cay: 'Cây xanh cho bóng mát.', xebuyt: 'Trạm xe buýt, mọi người chờ xe ở đây.', den: 'Đèn giao thông: đỏ dừng lại, xanh được đi.' }[t[0]]]; });
     const VEH = [['moto', '🛵', 2.2], ['bike', '🚲', 1.4], ['xichlo', ART.xichlo, 1.1], ['bus', '🚌', 1.6], ['taxi', '🚕', 2.4], ['fire', '🚒', 2.6], ['amb', '🚑', 2.8], ['police', '🚓', 2.6], ['truck', '🚛', 1.5], ['car', '🚗', 2.3]];
     const PED = ['👧', '👦', '👵', '👨‍🦯', '🐕', '👩‍🍼'];
-    const { tok, root } = pStage(me, '🚦', 'Kéo xe xuống đường cho xe chạy. Chạm đèn giao thông để đổi màu. Kéo người lên vạch kẻ để qua đường.', 'town',
-      `<div class="sky2"><span class="sun2" data-sun>☀️</span><span class="cl">☁️</span><span class="cl c2">☁️</span></div>
-      <div class="blds">${Object.entries(PLAY_BLD).map(([k, b]) => `<div class="bld b-${k}" data-b="${k}"><div class="wins">${'<i></i>'.repeat(6)}</div><span class="psign">${b[0]} ${b[1]}</span></div>`).join('')}</div>
-      <div class="walk1" data-z="walk"></div><div class="proad" data-z="road"><div class="lane l1"></div><div class="lane l2"></div><div class="pzebra" data-z="zebra"></div></div><div class="walk2" data-z="walk"></div>
-      <div class="light" data-light><i class="r"></i><i class="y"></i><i class="g on"></i></div>
+    const { tok, root } = pStage(me, '🏙️', 'Chạm nút 🏗️ để chọn công trình, kéo ra đặt cạnh đường để xây khu phố. Kéo xe xuống đường cho xe chạy, chạm đèn giao thông để đổi màu. Nhà cửa đều kéo đi và phóng to thu nhỏ được.', 'town2',
+      `<div class="tbtop"><button class="tbb" data-a="build">🏗️<small>Xây</small></button><button class="tbb" data-a="sun">☀️</button></div>
+      <div class="tbtray">${TB.map(t => `<div class="psp tbs" data-b="${t[0]}">${pG('t-' + t[0], '🏠')}<small>${t[1]}</small></div>`).join('')}</div>
+      <div class="light tlight" data-light><i class="r"></i><i class="y"></i><i class="g on"></i></div>
       <div class="garage" data-z="garage">${VEH.map(v => `<div class="psp vh" data-v="${v[0]}">${v[1]}</div>`).join('')}<span class="sep"></span>${PED.map(p => `<div class="psp pd" data-p="${p}">${p}</div>`).join('')}</div>`);
-    /* emoji xe (Android) quay đầu sang phải; xích lô vẽ quay đầu sang trái */
-    const flipFor = (v, lane) => GFX_ON ? (lane === 1) : ((lane === 0) !== (v === 'xichlo'));
+    /* hai con đường chéo của ảnh nền (tọa độ % theo khung), giao nhau ở giữa */
+    const ROADS = [[[0, 92.5], [77.6, 27.6]], [[19.4, 29.7], [100, 89]]], CX = [50.1, 50.7];
+    const flipFor = (v, dx) => GFX_ON ? dx > 0 : ((dx > 0) !== (v === 'xichlo'));
     let light = 'g'; const cars = [], peds = []; const lightEl = $('[data-light]', root);
     const setLight = l => { light = l; $$('i', lightEl).forEach(i => i.classList.toggle('on', i.classList.contains(l))); };
-    const geo = () => { const R = pRel(root, $('.proad', root)), Z = pRel(root, $('.pzebra', root)); return { R, Z, W: R.W }; };
+    const R = () => root.getBoundingClientRect();
+    const roadPt = (ri, t, lane) => { const [a, b] = ROADS[ri], r = R(); const x = (a[0] + (b[0] - a[0]) * t) / 100 * r.width, y = (a[1] + (b[1] - a[1]) * t) / 100 * r.height;
+      const dx = (b[0] - a[0]) / 100 * r.width, dy = (b[1] - a[1]) / 100 * r.height, L = Math.hypot(dx, dy); const off = (lane ? 1 : -1) * r.width * .018; return [x - dy / L * off, y + dx / L * off, dx, dy]; };
+    const nearRoad = (x, y) => { const r = R(); let best = null; ROADS.forEach(([a, b], ri) => { const ax = a[0] / 100 * r.width, ay = a[1] / 100 * r.height, bx = b[0] / 100 * r.width, by = b[1] / 100 * r.height;
+      const vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy; let t = ((x - ax) * vx + (y - ay) * vy) / L2; t = Math.max(0, Math.min(1, t)); const px = ax + vx * t, py = ay + vy * t, d = Math.hypot(x - px, y - py);
+      const side = ((x - ax) * vy - (y - ay) * vx) < 0 ? 1 : 0; if (d < r.width * .06 && (!best || d < best.d)) best = { ri, t, d, lane: side }; }); return best; };
+    const tCenter = ri => { const [a, b] = ROADS[ri]; return Math.abs(b[0] - a[0]) > 1 ? (CX[0] - a[0]) / (b[0] - a[0]) : 0.5; };
     const onDrop = (el, z, x, y) => {
       const zt = z && z.dataset.z;
-      if (zt === 'garage') { el.classList.add('pgone'); setTimeout(() => el.remove(), 300); const i = cars.findIndex(c => c.el === el); if (i >= 0) cars.splice(i, 1); const j = peds.findIndex(c => c.el === el); if (j >= 0) peds.splice(j, 1); return; }
-      if (el.dataset.k === 'veh') {
-        const { R } = geo(); const c = cars.find(c => c.el === el) || { el, v: VEH.find(v => v[0] === el.dataset.v), x: 0 }; if (!cars.includes(c)) cars.push(c);
-        if (zt === 'road' || zt === 'zebra') { c.lane = y < R.y + R.h / 2 ? 0 : 1; c.x = x; c.on = true; el.classList.toggle('flip', flipFor(c.v[0], c.lane)); sfx.pop(); pTick(me); } else c.on = false;
-      } else if (el.dataset.k === 'ped') {
-        const p = peds.find(p => p.el === el) || { el }; if (!peds.includes(p)) peds.push(p);
-        if (zt === 'zebra') { p.cross = true; p.dir = y < geo().R.y + geo().R.h / 2 ? 1 : -1; p.y = y; PSay.say('walk'); pTick(me); } else { p.cross = false; p.walk = zt === 'walk'; p.x = x; p.d = Math.random() < .5 ? 1 : -1; }
-      }
+      if (zt === 'garage') { el.classList.add('pgone'); setTimeout(() => el.remove(), 300); [cars, peds].forEach(L => { const i = L.findIndex(c => c.el === el); if (i >= 0) L.splice(i, 1); }); return; }
+      if (el.dataset.k === 'veh') { let c = cars.find(c => c.el === el); if (!c) { c = { el, v: VEH.find(v => v[0] === el.dataset.v) }; cars.push(c); }
+        const n = nearRoad(x, y); if (n) { c.ri = n.ri; c.t = n.t; c.lane = n.lane; c.dir = n.lane ? 1 : -1; c.on = true; sfx.pop(); pTick(me); } else c.on = false; }
+      if (el.dataset.k === 'ped') { let p = peds.find(p => p.el === el); if (!p) { p = { el }; peds.push(p); } p.walk = true; p.d = Math.random() < .5 ? 1 : -1; }
     };
-    const dOpt = { drop: onDrop, start: el => { const c = cars.find(c => c.el === el); if (c) c.on = false; const p = peds.find(p => p.el === el); if (p) { p.cross = false; p.walk = false; } } };
+    const dOpt = { drop: onDrop, start: el => { const c = cars.find(c => c.el === el); if (c) c.on = false; const p = peds.find(p => p.el === el); if (p) p.walk = false; } };
     $$('.psp.vh', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.innerHTML, 0, 0, 'veh v-' + s.dataset.v, { k: 'veh', v: s.dataset.v }), dOpt));
-    $$('.psp.pd', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.dataset.p, 0, 0, 'ped', { k: 'ped' }), dOpt));
+    $$('.psp.pd', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.dataset.p, 0, 0, 'ped char', { k: 'ped' }), dOpt));
+    /* công trình */
+    const tapB = el => pClick(el, () => { el.classList.toggle('lit'); note(523 + rnd(0, 4) * 60, .4, .15); PSay.say('tb_' + el.dataset.b, true); iaPop(el); pTick(me); });
+    const mkB = (k, x, y) => { const t = TB.find(q => q[0] === k); const el = pItem(root, pG('t-' + k, '🏠'), x, y, 'tbld', { b: k }); el.style.setProperty('--tb', t[2]); pDrag(el, root, {}); tapB(el); return el; };
+    $$('.tbs', root).forEach(sp => pSpawner(sp, root, s => { $('.tbtray', root).classList.remove('on'); const t = TB.find(q => q[0] === s.dataset.b); const el = pItem(root, s.querySelector('img') ? s.querySelector('img').outerHTML : '🏠', 0, 0, 'tbld', { b: t[0] });
+      el.style.setProperty('--tb', t[2]); tapB(el); PSay.say('tb_' + t[0]); sfx.boing(); return el; }, { drop: () => pTick(me) }));
+    [['chungcu', 38, 0], ['truong', 52, 6], ['nhaong', 8, 28], ['congvien', 2, 50], ['benhvien', 78, 26], ['cho', 76, 46], ['nhangoi', 44, 58], ['cay', 30, 14]].forEach(([k, x, y]) => mkB(k, x, y));
+    $$('.tbb', root).forEach(b => pTap(b, () => { sfx.flip(); if (b.dataset.a === 'build') $('.tbtray', root).classList.toggle('on');
+      else { const n = root.classList.toggle('pnight'); b.textContent = n ? '🌙' : '☀️'; $$('.tbld', root).forEach(e => e.classList.toggle('lit', n)); PSay.say(n ? 'night' : 'day', true); pTick(me); } }));
     pTap(lightEl, () => { const n = { g: 'y', y: 'r', r: 'g' }[light]; setLight(n); sfx.tick(); if (n === 'r') PSay.say('red', true); if (n === 'g') PSay.say('green', true); pTick(me); });
-    $$('.bld', root).forEach(b => pTap(b, () => { b.classList.toggle('lit'); note(523 + rnd(0, 4) * 60, .4, .15); PSay.say('bld_' + b.dataset.b, true); pTick(me); }));
-    const sun = $('[data-sun]', root); pTap(sun, () => { const n = root.classList.toggle('pnight'); sun.textContent = n ? '🌙' : '☀️'; $$('.bld', root).forEach(b => b.classList.toggle('lit', n)); PSay.say(n ? 'night' : 'day', true); pTick(me); });
-    /* chạm nhanh vào xe để bấm còi */
     const honk = el => { const t = el.dataset.v; el.classList.add('honk'); setTimeout(() => el.classList.remove('honk'), 600);
       if (['amb', 'fire', 'police'].includes(t)) { [0, 1, 2, 3].forEach(i => setTimeout(() => tone([i % 2 ? 660 : 880], .25, 'sine', .12), i * 260)); el.classList.add('siren'); setTimeout(() => el.classList.remove('siren'), 3000); PSay.say('siren', true); }
       else { tone([440, 0.0001, 440], .09, 'square', .07); PSay.say('honk'); } };
@@ -409,30 +441,26 @@ act({ id: 'town', zone: 'P', brain: 'R', ic: '🚦', name: 'Phố phường', su
     root.addEventListener('pointerup', e => { const v = e.target.closest('.pi.veh'); if (v && Date.now() - downT < 250 && downXY && Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) < 8) honk(v); }, true);
     let last = performance.now();
     (function loop(now) {
-      if (!alive(tok)) return; const dt = Math.min(3, (now - last) / 16.7); last = now; const { R, Z, W } = geo();
-      const stopL = Z.x - 8, stopR = Z.x + Z.w + 8;
-      cars.forEach(c => {
-        if (!c.on) return; const w = c.el.offsetWidth, dir = c.lane === 1 ? 1 : -1; let sp = c.v[2] * dt * (W / 900);
-        const front = dir > 0 ? c.x + w / 2 : c.x - w / 2;
-        if (light === 'r' || (light === 'y' && !['amb', 'fire', 'police'].includes(c.v[0]))) { if (dir > 0 && front <= stopL && front + sp * 12 > stopL) sp = Math.max(0, stopL - front) * .2; if (dir < 0 && front >= stopR && front - sp * 12 < stopR) sp = Math.max(0, front - stopR) * .2; }
-        cars.forEach(o => { if (o === c || !o.on || o.lane !== c.lane) return; const gap = (o.x - c.x) * dir; if (gap > 0 && gap < (w + o.el.offsetWidth) / 2 + 14) sp = Math.min(sp, Math.max(0, gap - (w + o.el.offsetWidth) / 2 - 6) * .3); });
-        c.x += sp * dir; if (c.x > W + w) c.x = -w; if (c.x < -w) c.x = W + w;
-        const cy = R.y + R.h * (c.lane ? .74 : .3); c.el.style.left = (c.x - w / 2) / W * 100 + '%'; c.el.style.top = (cy - c.el.offsetHeight * .62) / R.H * 100 + '%';
-      });
-      peds.forEach(p => {
-        if (p.cross) { if (light === 'r' || light === 'y') { p.y += p.dir * .9 * dt; } const top = R.y - 10, bot = R.y + R.h + 10; if (p.y > bot || p.y < top) { p.cross = false; p.walk = true; p.x = Z.x + Z.w / 2; p.d = 1; }
-          const h = p.el.offsetHeight; p.el.style.top = (p.y - h / 2) / R.H * 100 + '%'; p.el.style.left = (Z.x + Z.w / 2 - p.el.offsetWidth / 2) / W * 100 + '%'; }
-        else if (p.walk) { p.x += p.d * .5 * dt; if (p.x < 10 || p.x > W - 10) p.d *= -1; p.el.style.left = (p.x - p.el.offsetWidth / 2) / W * 100 + '%'; p.el.classList.toggle('flip', p.d < 0); }
-      });
+      if (!alive(tok)) return; const dt = Math.min(3, (now - last) / 16.7); last = now; const r = R();
+      cars.forEach(c => { if (!c.on) return; const [a, b] = ROADS[c.ri]; const len = Math.hypot((b[0] - a[0]) / 100 * r.width, (b[1] - a[1]) / 100 * r.height);
+        let sp = c.v[2] * dt * .55 / len; const tc = tCenter(c.ri), stopT = tc - c.dir * .07;
+        if (light === 'r' || (light === 'y' && !['amb', 'fire', 'police'].includes(c.v[0]))) { const ahead = (stopT - c.t) * c.dir; if (ahead > 0 && ahead < sp * 30) sp = Math.max(0, ahead * .15); }
+        cars.forEach(o => { if (o === c || !o.on || o.ri !== c.ri || o.lane !== c.lane) return; const g = (o.t - c.t) * c.dir; if (g > 0 && g < .07) sp = Math.min(sp, Math.max(0, (g - .05) * .3)); });
+        c.t += sp * c.dir; if (c.t > 1.05) c.t = -.05; if (c.t < -.05) c.t = 1.05;
+        const [x, y, dx, dy] = roadPt(c.ri, c.t, c.lane); const w = c.el.offsetWidth, h = c.el.offsetHeight; c.el.style.left = (x - w / 2) / r.width * 100 + '%'; c.el.style.top = (y - h * .75) / r.height * 100 + '%';
+        const ddx = dx * c.dir, ddy = dy * c.dir; c.el.classList.toggle('flip', flipFor(c.v[0], ddx)); c.el.style.rotate = (Math.atan2(ddy, Math.abs(ddx)) * 57 * (ddx > 0 ? 1 : -1) * .6).toFixed(1) + 'deg'; c.el.style.zIndex = 5 + Math.round(y / r.height * 10); });
+      peds.forEach(p => { if (!p.walk) return; const q = pRel(root, p.el); let nx = q.x + q.w / 2 + p.d * .4 * dt; if (nx < 10 || nx > r.width - 10) p.d *= -1; p.el.style.left = (q.x + p.d * .4 * dt) / r.width * 100 + '%'; p.el.classList.toggle('flip', p.d > 0); });
       requestAnimationFrame(loop);
     })(last);
-    /* sẵn vài xe trên đường cho sinh động */
-    setTimeout(() => { if (!alive(tok)) return; const { R, W } = geo(); [['moto', 0, .2], ['bus', 1, .6], ['xichlo', 1, .15]].forEach(([v, lane, fx]) => {
+    setTimeout(() => { if (!alive(tok)) return; [['moto', 0, .2, 1], ['bus', 1, .7, 0], ['taxi', 0, .8, 0], ['xichlo', 1, .3, 1]].forEach(([v, ri, t, lane]) => {
       const s = $(`.psp[data-v="${v}"]`, root); const el = pItem(root, s.innerHTML, 0, 0, 'veh v-' + v, { k: 'veh', v }); pDrag(el, root, dOpt);
-      cars.push({ el, v: VEH.find(q => q[0] === v), x: W * fx, lane, on: true }); el.classList.toggle('flip', flipFor(v, lane)); }); }, 300);
-    if (firstTime(me.id)) setTimeout(() => alive(tok) && Hand.drag && Hand.drag($('.psp.vh', root), $('.proad', root)), 1500);
+      cars.push({ el, v: VEH.find(q => q[0] === v), ri, t, lane, dir: lane ? 1 : -1, on: true }); }); pFreeAll([lightEl], root, {}); }, 300);
+    PSay.say('tOpen', true);
+    if (firstTime(me.id)) setTimeout(() => alive(tok) && Hand.tap($('.tbb', root)), 1500);
     $('#hintBtn').onclick = () => Hand.tap(lightEl, 2);
   } });
+PLAY_SAY.tOpen = ['Chào mừng Na đến phố phường! Na chạm nút xây để chọn nhà cửa, rồi kéo ra xây khu phố thật đẹp nhé!'];
+NARR.town = 'Phố phường của Na! Na chọn công trình như nhà ống, trường học, bệnh viện, chợ, rồi kéo ra xây khu phố. Thả xe xuống đường cho xe chạy và nhớ bật đèn giao thông nhé!';
 
 /* =====================================================================
    5. KHỐI GỖ (vật lý đơn giản: rơi, chồng, trượt khỏi mép, rung đổ)
@@ -520,7 +548,7 @@ act({ id: 'blocks', zone: 'P', brain: 'LR', ic: '🪵', name: 'Khối gỗ', sub
 /* =====================================================================
    6. XƯỞNG MÁY: bánh răng, guồng nước – cối giã gạo, ròng rọc, đèn ba màu
    ===================================================================== */
-act({ id: 'workshop', zone: 'P', brain: 'LR', ic: '⚙️', name: 'Xưởng máy', sub: 'Bánh răng, guồng nước, ròng rọc, đèn màu',
+act({ id: 'gears', zone: 'P', brain: 'LR', ic: '⚙️', name: 'Máy cơ đơn giản', sub: 'Bánh răng, guồng nước, ròng rọc, đèn màu',
   run() {
     const me = this;
     const gear = (n, r, col) => { const pts = []; const ro = r, ri = r * .8; for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * Math.PI * 2, rr = i % 2 ? ri : ro;

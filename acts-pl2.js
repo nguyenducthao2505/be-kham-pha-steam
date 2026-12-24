@@ -2,6 +2,8 @@
    Vườn rau, Phòng khám thú cưng, Tiệm bánh, Tiệm tóc, Ao cá, Trang trí Tết, Phòng của Na, Ban nhạc. */
 'use strict';
 Object.assign(PLAY_SAY, {
+  cakeTier: ['Thêm một tầng bánh nữa! Bánh cao quá!', 'Bánh nhiều tầng đẹp ghê!'],
+  pdDuck: ['Cạp cạp! Vịt con bơi nhanh quá!'], pdFrog: ['Ộp ộp! Ếch nhảy lên lá sen rồi!'], pdRain: ['Mưa rồi! Mặt ao lăn tăn gợn sóng!'],
   sow: ['Gieo hạt xuống đất nào!', 'Hạt giống nằm trong đất rồi, Na tưới nước nhé!'],
   sprout: ['Cây lớn lên rồi kìa!', 'Tưới thêm nước cho cây mau lớn nhé Na!'],
   ripe: ['Rau quả chín rồi! Na chạm vào để thu hoạch nhé!'],
@@ -35,7 +37,6 @@ Object.assign(PLAY_SAY, {
   stopall: ['Nghỉ một chút nhé!']
 });
 Object.assign(NARR, {
-  garden: 'Vườn rau của Na đây! Na kéo hạt giống xuống luống đất, tưới nước cho cây lớn, rau chín thì chạm vào để thu hoạch nhé.',
   vet: 'Phòng khám thú cưng của bác sĩ Na! Na dùng ống nghe, nhiệt kế, băng dán và thuốc để chữa cho các bạn nhỏ nhé.',
   bakery: 'Tiệm bánh của Na! Na trang trí bánh kem với dâu tây, kẹo, hoa, rồi cắm nến và thổi nến nhé.',
   pond: 'Ao cá nhà Na! Na thả thêm cá, rắc thức ăn cho cá, và thử câu cá nhé.',
@@ -47,95 +48,85 @@ Object.assign(NARR, {
 /* =====================================================================
    1. VƯỜN RAU CỦA NA
    ===================================================================== */
-act({ id: 'garden', zone: 'P', brain: 'LR', ic: '🥕', name: 'Vườn rau của Na', sub: 'Gieo hạt, tưới cây, thu hoạch',
-  run() {
-    const me = this; const VEG = [['carot', '🥕'], ['cachua', '🍅'], ['cai', '🥬'], ['ngo', '🌽'], ['catim', '🍆'], ['dau', '🍓']];
-    const { tok, root } = pStage(me, '🥕', 'Kéo hạt giống xuống luống đất, tưới nước, rau chín thì chạm để hái và bỏ vào giỏ.', 'garden',
-      `<div class="gsky"><span class="gsun">☀️</span><span class="gcloud" data-rain>🌧️</span></div>
-      <div class="gbeds">${Array.from({ length: 8 }, (_, i) => `<div class="gbed" data-z="bed" data-st="0" data-i="${i}"><span class="gp"></span></div>`).join('')}</div>
-      <div class="gseeds">${VEG.map(v => `<div class="psp gseed" data-v="${v[0]}"><span>🌰</span><b>${v[1]}</b></div>`).join('')}</div>
-      <div class="gbasket" data-z="basket">🧺<b id="gcnt">0</b></div>`);
-    let got = 0; const STAGE = ['', '🌱', '🌿', '🌾'];
-    const show = b => { const st = +b.dataset.st; b.querySelector('.gp').textContent = st >= 4 ? b.dataset.veg : STAGE[st] || ''; b.classList.toggle('ripe', st >= 4); b.classList.add('grow'); setTimeout(() => b.classList.remove('grow'), 500); };
-    const water = (b, x, y) => { if (+b.dataset.st < 1 || +b.dataset.st >= 4) return; b.dataset.st = +b.dataset.st + 1; show(b); for (let i = 0; i < 4; i++) setTimeout(() => pFloat(root, '💧', x + rnd(-20, 20), y, 'down'), i * 100);
-      sfx.splash(); PSay.say(+b.dataset.st >= 4 ? 'ripe' : 'sprout', +b.dataset.st >= 4); pTick(me); };
-    const onDrop = (el, z, x, y) => {
-      const zt = z && z.dataset.z;
-      if (el.dataset.k === 'seed') { if (zt === 'bed' && z.dataset.st === '0') { z.dataset.st = 1; z.dataset.veg = el.dataset.veg; show(z); sfx.pop(); PSay.say('sow'); pTick(me); } el.remove(); return; }
-      if (el.dataset.k === 'can' && zt === 'bed') return water(z, x, y);
-      if (el.dataset.k === 'veg') { if (zt === 'basket') { el.classList.add('pgone'); setTimeout(() => el.remove(), 300); got++; $('#gcnt').textContent = got; sfx.ok(); PSay.say('harvest'); pTick(me); if (got % 10 === 0) { Confetti.burst(innerWidth / 2, innerHeight / 2, 30); addStar(1, me.brain); } } }
-    };
-    const dOpt = { drop: onDrop };
-    $$('.gseed', root).forEach(sp => pSpawner(sp, root, s => pItem(root, '🌰', 0, 0, 'small', { k: 'seed', veg: VEG.find(v => v[0] === s.dataset.v)[1] }), dOpt));
-    const can = pItem(root, pcan(), 86, 30, 'tool', { k: 'can' }); pDrag(can, root, dOpt);
-    $$('.gbed', root).forEach(b => pTap(b, e => { if (+b.dataset.st < 4) return; const r = pRel(root, b); const v = pItem(root, b.dataset.veg, 0, 0, '', { k: 'veg' }); pPut(v, root, r.x + r.w / 2, r.y); pDrag(v, root, dOpt);
-      b.dataset.st = 0; b.dataset.veg = ''; show(b); tone([500, 700], .06, 'triangle', .12); }));
-    pTap($('[data-rain]', root), () => { root.classList.add('raining'); setTimeout(() => root.classList.remove('raining'), 2500); PSay.say('rain', true);
-      $$('.gbed', root).forEach((b, i) => setTimeout(() => { const r = pRel(root, b); water(b, r.x + r.w / 2, r.y); }, 300 + i * 120)); });
-    if (firstTime(me.id)) setTimeout(() => alive(tok) && Hand.drag($('.gseed', root), $('.gbed', root)), 1200);
-    $('#hintBtn').onclick = () => Hand.drag($('.gseed', root), $('.gbed', root));
-  } });
-
 /* =====================================================================
    2. PHÒNG KHÁM THÚ CƯNG
    ===================================================================== */
 act({ id: 'vet', zone: 'P', brain: 'R', ic: '🩺', name: 'Phòng khám thú cưng', sub: 'Bác sĩ Na chữa cho các bạn nhỏ',
   run() {
-    const me = this; const PETS = ['🐶', '🐱', '🐰', '🐥', '🐢', '🐹', '🦊', '🐼'];
-    const TOOLS = [['steth', ART.ongnghe || '🩺', 'heart'], ['thermo', '🌡️', 'fever'], ['band', '🩹', 'wound'], ['sponge', PA.sponge, 'dirt'], ['pill', '💊', 'sick'], ['milk', '🍼', 'hungry']];
-    const { tok, root } = pStage(me, '🩺', 'Kéo dụng cụ vào bạn nhỏ: ống nghe, nhiệt kế, băng dán, bọt biển lau bẩn, thuốc, bình sữa.', 'vet',
-      `<div class="vtable"></div><div class="vpet" data-z="pet"><span class="vface"></span><div class="vmarks"></div></div>
-      <div class="vtools">${TOOLS.map(t => `<div class="psp vtool" data-t="${t[0]}">${t[1]}</div>`).join('')}</div><div class="vchart" id="vchart"></div>`);
-    let issues = [];
-    const draw = () => { $('.vmarks', root).innerHTML = issues.map(k => `<i class="vm vm-${k}">${{ wound: '✖️', dirt: '🟤', fever: '🔥', sick: '🤒', hungry: '💭' }[k] || ''}</i>`).join('');
-      $('#vchart').innerHTML = issues.map(k => `<span>${{ wound: '🩹', dirt: '🧽', fever: '🌡️', sick: '💊', hungry: '🍼' }[k]}</span>`).join(''); };
-    const next = () => { if (!alive(tok)) return; const pet = $('.vface', root); pet.textContent = pick(PETS); issues = sample(['wound', 'dirt', 'fever', 'sick', 'hungry'], byAge(2, 3, 4));
-      $('.vpet', root).classList.remove('happy'); $('.vpet', root).classList.add('come'); setTimeout(() => $('.vpet', root).classList.remove('come'), 800); draw(); PSay.say('patient', true); };
+    const me = this;
+    const PETS = [['cho', 'pk-cho', '🐶'], ['meo', 'pk-meo', '🐱'], ['vit', 'pk-vit', '🐥'], ['tho', '', '🐰'], ['rua', '', '🐢'], ['hamster', '', '🐹'], ['cao', '', '🦊'], ['gautruc', '', '🐼'],
+      ['heo', '', '🐷'], ['bo', '', '🐮'], ['ngua', '', '🐴'], ['cuu', '', '🐑'], ['vet', '', '🦜'], ['ech', '', '🐸'], ['koala', '', '🐨'], ['canhcut', '', '🐧'], ['ga', '', '🐔'], ['khi', '', '🐵']];
+    const TOOLS = [['steth', ART.ongnghe || '🩺', 'heart'], ['thermo', '🌡️', 'fever'], ['band', '🩹', 'wound'], ['sponge', PA.sponge, 'dirt'], ['pill', '💊', 'sick'], ['milk', '🍼', 'hungry'], ['comb', '🪮', 'messy'], ['treat', '🦴', 'sad']];
+    const ICON = { wound: '🩹', dirt: '🧽', fever: '🌡️', sick: '💊', hungry: '🍼', messy: '🪮', sad: '🦴' }, MARK = { wound: '✖️', dirt: '🟤', fever: '🔥', sick: '🤒', hungry: '💭', messy: '〰️', sad: '💧' };
+    const { tok, root } = pStage(me, '🩺', 'Bấm chuông để mời bạn nhỏ vào khám. Kéo dụng cụ vào từng bạn: ống nghe, nhiệt kế, băng dán, bọt biển, thuốc, sữa, lược, bánh thưởng. Kéo các bạn và bàn khám đi đâu cũng được.', 'vet',
+      `<div class="vtable" data-z="table">${pG('vet-ban', '')}</div><div class="vdeco vcan">${pG('vet-can', '⚖️')}</div><div class="vdeco vlong">${pG('vet-long', '🧳')}}</div><button class="vbell">🔔</button>
+      <div class="vtools">${TOOLS.map(t => `<div class="psp vtool" data-t="${t[0]}">${t[1]}</div>`).join('')}</div>`);
+    const petHtml = p => p[1] && (window.GFX_P || []).includes(p[1]) ? pG(p[1], p[2]) : p[2];
+    const draw = el => { el.querySelector('.vneed').innerHTML = el._iss.map(k => `<span>${ICON[k]}</span>`).join(''); el.querySelector('.vmarks').innerHTML = el._iss.map(k => `<i class="vm vm-${k}">${MARK[k]}</i>`).join(''); };
+    const pets = () => $$('.pi.vpet2', root);
+    const newPet = (x = 104, y = 44) => {
+      if (pets().length >= 5) return; const p = pick(PETS);
+      const el = pItem(root, `<div class="vbody">${petHtml(p)}</div><div class="vmarks"></div><div class="vneed"></div>`, x, y, 'char vpet2', { z: 'pet', role: 'pet', k: 'char' });
+      el._iss = sample(['wound', 'dirt', 'fever', 'sick', 'hungry', 'messy', 'sad'], byAge(2, 3, 4)); draw(el); pDrag(el, root, { drop: (e, z) => { if (z && z.dataset.z === 'table') { e.classList.add('ontable'); sfx.boing(); } else e.classList.remove('ontable'); } });
+      el.addEventListener('click', () => { el.classList.remove('pwave'); void el.offsetWidth; el.classList.add('pwave'); tone([600, 800], .07, 'triangle', .1); });
+      const t = pRel(root, $('.vtable', root)); el.style.transition = 'left 1.6s ease-in-out, top 1.6s ease-in-out'; el.classList.add('walk');
+      requestAnimationFrame(() => requestAnimationFrame(() => { pPut(el, root, t.x + t.w * (.2 + Math.random() * .6), t.y + t.h * .15); }));
+      setTimeout(() => { el.style.transition = ''; el.classList.remove('walk'); el.classList.add('ontable'); }, 1650); PSay.say('patient', true); return el;
+    };
     const onDrop = (el, z, x, y) => {
-      const t = el.dataset.t; el.remove(); if (!z || z.dataset.z !== 'pet') return;
+      const t = el.dataset.t; el.remove(); if (!z || z.dataset.z !== 'pet') return; const pet = z;
       if (t === 'steth') { [0, 1, 2, 3].forEach(i => setTimeout(() => tone([90], .12, 'sine', .3), i * 420)); pFloat(root, '💓', x, y - 30, 'up'); PSay.say('heart', true); return pTick(me); }
-      const map = { thermo: 'fever', band: 'wound', sponge: 'dirt', pill: 'sick', milk: 'hungry' };
-      const k = map[t];
-      if (t === 'thermo' && issues.includes('fever')) { pFloat(root, '🌡️ 39°', x, y - 30, 'up'); PSay.say('fever', true); issues = issues.filter(q => q !== 'fever'); issues.push('sick'); issues = [...new Set(issues)]; draw(); return pTick(me); }
-      if (issues.includes(k)) { issues = issues.filter(q => q !== k); draw(); sfx.ok(); pFloat(root, '✨', x, y - 20, 'up'); PSay.say({ band: 'bandage', sponge: 'clean2', pill: 'cured', milk: 'feed' }[t] || 'clean2'); pTick(me);
-        if (!issues.length) { $('.vpet', root).classList.add('happy'); sfx.win(); Confetti.burst(innerWidth / 2, innerHeight / 2, 30); PSay.say('cured', true); addStar(1, me.brain); setTimeout(next, 3200); } }
+      const k = { thermo: 'fever', band: 'wound', sponge: 'dirt', pill: 'sick', milk: 'hungry', comb: 'messy', treat: 'sad' }[t];
+      if (t === 'thermo' && pet._iss.includes('fever')) { pFloat(root, '🌡️ 39°', x, y - 30, 'up'); PSay.say('fever', true); pet._iss = [...new Set(pet._iss.filter(q => q !== 'fever').concat('sick'))]; draw(pet); return pTick(me); }
+      if (pet._iss.includes(k)) { pet._iss = pet._iss.filter(q => q !== k); draw(pet); sfx.ok(); pFloat(root, '✨', x, y - 20, 'up'); PSay.say({ band: 'bandage', sponge: 'clean2', pill: 'cured', milk: 'feed' }[t] || 'clean2'); pTick(me);
+        if (t === 'sponge') for (let i = 0; i < 5; i++) setTimeout(() => pFloat(root, '🫧', x + rnd(-30, 30), y - rnd(0, 30), 'up'), i * 90);
+        if (!pet._iss.length) { pet.classList.add('happy'); sfx.win(); Confetti.burst(innerWidth / 2, innerHeight / 2, 24); PSay.say('cured', true); addStar(1, me.brain);
+          for (let i = 0; i < 5; i++) setTimeout(() => pFloat(root, '💖', x + rnd(-30, 30), y - 30, 'up'), i * 150);
+          setTimeout(() => { if (!pet.isConnected) return; pet.style.transition = 'left 1.8s ease-in, opacity 1.8s'; pet.classList.add('walk'); pet.style.left = '106%'; setTimeout(() => pet.remove(), 1900); setTimeout(() => alive(tok) && newPet(), 2300); }, 3500); } }
       else { pFloat(root, '😊', x, y - 20, 'up'); sfx.boing(); }
     };
-    const dOpt = { drop: onDrop };
-    $$('.vtool', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.innerHTML, 0, 0, '', { t: s.dataset.t }), dOpt));
-    setTimeout(next, 600);
-    if (firstTime(me.id)) setTimeout(() => alive(tok) && Hand.drag($('.vtool', root), $('.vpet', root)), 1800);
-    $('#hintBtn').onclick = () => { const need = { wound: 'band', dirt: 'sponge', fever: 'thermo', sick: 'pill', hungry: 'milk' }[issues[0]]; const sp = need && $(`.vtool[data-t="${need}"]`, root); sp && Hand.drag(sp, $('.vpet', root)); };
+    $$('.vtool', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.innerHTML, 0, 0, 'nosz', { t: s.dataset.t }), { drop: onDrop }));
+    pTap($('.vbell', root), () => { tone([1320, 990], .12, 'sine', .14); newPet(); });
+    setTimeout(() => { pFreeAll([$('.vtable', root), $('.vcan', root), $('.vlong', root)], root, {}); newPet(); setTimeout(() => alive(tok) && newPet(), 900); }, 400);
+    if (firstTime(me.id)) setTimeout(() => alive(tok) && $('.vpet2', root) && Hand.drag($('.vtool', root), $('.vpet2', root)), 2600);
+    $('#hintBtn').onclick = () => { const p = $('.vpet2', root); if (!p) return Hand.tap($('.vbell', root)); const need = { wound: 'band', dirt: 'sponge', fever: 'thermo', sick: 'pill', hungry: 'milk', messy: 'comb', sad: 'treat' }[p._iss[0]]; const sp = need && $(`.vtool[data-t="${need}"]`, root); sp && Hand.drag(sp, p); };
   } });
 
 /* =====================================================================
    3. TIỆM BÁNH CỦA NA
    ===================================================================== */
-act({ id: 'bakery', zone: 'P', brain: 'R', ic: '🎂', name: 'Tiệm bánh của Na', sub: 'Trang trí bánh kem, thổi nến',
+act({ id: 'bakery', zone: 'P', brain: 'R', ic: '🎂', name: 'Tiệm bánh của Na', sub: 'Xếp tầng bánh kem, trang trí, thổi nến',
   run() {
-    const me = this; const DECO = ['🍓', '🍒', '🫐', '🍫', '🍬', '🍭', '🌸', '⭐', '🍪', '🍌', '🥝', '🕯️'];
-    const CREAM = ['#ffd6e7', '#fff3c4', '#d7f2ff', '#e9d7ff', '#d8f5d0', '#ffffff', '#7b4b2a'];
-    const { tok, root } = pStage(me, '🎂', 'Kéo dâu, kẹo, hoa, nến lên bánh. Chạm màu kem để đổi màu. Cắm nến rồi bấm thổi nến!', 'bakery',
-      `<div class="bkshelf">${DECO.map(d => `<div class="psp bkd">${d}</div>`).join('')}</div>
-      <div class="cake" data-z="cake"><div class="tier t1"></div><div class="tier t2"></div><div class="cplate"></div></div>
-      <div class="creams">${CREAM.map(c => `<button class="cream" data-c="${c}" style="background:${c}"></button>`).join('')}<button class="cream shape" data-shape>🔄</button></div>
+    const me = this; const DECO = [['bk-kemhoa', '🌹'], ['', '🍓'], ['', '🍒'], ['', '🫐'], ['', '🍫'], ['', '🍬'], ['', '🍭'], ['', '🌸'], ['', '⭐'], ['', '🍪'], ['', '🍌'], ['', '🥝'], ['bk-nen', '🕯️'], ['', '🕯️']];
+    const LAY = [['hong', 'hồng'], ['socola', 'sô cô la'], ['vani', 'va ni'], ['bacha', 'bạc hà'], ['tim', 'trái tim']];
+    const { tok, root } = pStage(me, '🎂', 'Kéo tầng bánh lên đĩa để xếp bánh nhiều tầng. Kéo dâu, kẹo, hoa kem, nến lên bánh. Cắm nến rồi bấm thổi nến! Bánh và đồ trang trí đều kéo đi, phóng to thu nhỏ được.', 'bakery',
+      `<div class="bkshelf">${DECO.map((d, i) => `<div class="psp bkd" data-i="${i}">${d[0] ? pG(d[0], d[1]) : d[1]}</div>`).join('')}</div>
+      <div class="bklay">${LAY.map(l => `<div class="psp bkl" data-l="${l[0]}">${pG('bk-' + l[0], '🎂')}</div>`).join('')}<button class="bkundo">↩️</button></div>
+      <div class="bkcake" data-z="cake"><div class="bkstand">${pG('bk-de', '')}</div><div class="bktiers"></div></div>
       <button class="blowbtn" data-blow>🌬️ Thổi nến</button>`);
-    const cake = $('.cake', root); let shape = 0;
-    const onDrop = (el, z, x, y) => { if (z && z.dataset.z === 'cake') { el.classList.add('oncake'); sfx.pop(); PSay.say(el.textContent.includes('🕯') ? 'candle' : 'cake'); pTick(me); } else { el.classList.add('pgone'); setTimeout(() => el.remove(), 300); } };
-    const dOpt = { drop: onDrop };
-    $$('.bkd', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.textContent, 0, 0, 'small', { k: 'deco' }), dOpt));
-    $$('.cream[data-c]', root).forEach(b => pTap(b, () => { cake.style.setProperty('--cream', b.dataset.c); sfx.splash(); PSay.say('frost'); pTick(me); }));
-    pTap($('[data-shape]', root), () => { shape = (shape + 1) % 3; cake.dataset.shape = shape; sfx.boing(); });
+    const cake = $('.bkcake', root), tiers = $('.bktiers', cake);
+    const rel = el => { const c = pRel(root, cake), e = pRel(root, el); el._rc = [(e.x + e.w / 2 - c.x) / c.w, (e.y + e.h / 2 - c.y) / c.h]; };
+    const follow = () => { const c = pRel(root, cake); $$('.pi.oncake', root).forEach(e => e._rc && pPut(e, root, c.x + c.w * e._rc[0], c.y + c.h * e._rc[1])); };
+    const restack = () => { $$('.bktier', tiers).forEach((t, i) => { t.style.setProperty('--i', i); }); };
+    const addTier = k => { const n = $$('.bktier', tiers).length; if (n >= 4) { sfx.boing(); return; } const t = document.createElement('div'); t.className = 'bktier'; t.innerHTML = pG('bk-' + k, '🎂'); tiers.appendChild(t); restack();
+      t.classList.add('bkdrop'); tone([392 + n * 80, 523 + n * 80], .08, 'triangle', .12); PSay.say(n ? 'cakeTier' : 'cake'); pTick(me); };
+    setTimeout(() => alive(tok) && pFree(cake, root, { move: follow, drop: follow }), 150);
+    root.addEventListener('presize', e => { if (e.target === cake) follow(); else if (e.target.classList.contains('oncake')) rel(e.target); });
+    $$('.bkl', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.innerHTML, 0, 0, 'bklayp nosz', { l: s.dataset.l }), { drop: (el, z) => { el.remove(); if (z && z.closest('.bkcake')) addTier(el.dataset.l); } }));
+    pTap($('.bkundo', root), () => { const t = $$('.bktier', tiers).pop(); if (t) { t.remove(); sfx.flip(); } });
+    const onDrop = (el, z) => { if (z && z.closest('.bkcake')) { el.classList.add('oncake'); rel(el); sfx.pop(); PSay.say(el.dataset.nen ? 'candle' : 'cake'); pTick(me); } else { el.classList.remove('oncake'); el._rc = null; } };
+    $$('.bkd', root).forEach(sp => pSpawner(sp, root, s => { const d = DECO[+s.dataset.i]; return pItem(root, s.innerHTML, 0, 0, 'small bkdeco', d[1] === '🕯️' ? { k: 'deco', nen: 1 } : { k: 'deco' }); }, { drop: onDrop }));
+    ['hong', 'vani'].forEach(addTier);
     pTap($('[data-blow]', root), () => {
-      const cs = $$('.pi.oncake', root).filter(e => e.textContent.includes('🕯'));
+      const cs = $$('.pi.oncake', root).filter(e => e.dataset.nen);
       if (!cs.length) { Hand.drag($$('.bkd', root).pop(), cake); return; }
-      cs.forEach(c => { c.classList.add('blown'); }); PSay.say('blow', true);
+      cs.forEach(c => c.classList.add('blown')); PSay.say('blow', true);
       const HB = [[392, .3], [392, .15], [440, .45], [392, .45], [523, .45], [494, .9], [392, .3], [392, .15], [440, .45], [392, .45], [587, .45], [523, .9]];
       let t = 600; HB.forEach(([f, d]) => { setTimeout(() => alive(tok) && note(f, d * 1.4, .3), t); t += d * 1000; });
       setTimeout(() => { Confetti.burst(innerWidth / 2, innerHeight / 3, 50); sfx.win(); }, 600); addStar(1, me.brain);
       setTimeout(() => cs.forEach(c => c.classList.remove('blown')), t + 1500);
     });
-    if (firstTime(me.id)) setTimeout(() => alive(tok) && Hand.drag($('.bkd', root), cake), 1200);
+    if (firstTime(me.id)) setTimeout(() => alive(tok) && Hand.drag($('.bkl', root), cake), 1200);
     $('#hintBtn').onclick = () => Hand.drag($('.bkd', root), cake);
   } });
 
@@ -144,31 +135,47 @@ act({ id: 'bakery', zone: 'P', brain: 'R', ic: '🎂', name: 'Tiệm bánh của
    ===================================================================== */
 act({ id: 'pond', zone: 'P', brain: 'R', ic: '🎣', name: 'Ao cá', sub: 'Thả cá, cho cá ăn, câu cá',
   run() {
-    const me = this; const KINDS = ['🐟', '🐠', '🐡', '🐟', '🦐', '🐢', '🦆', '🐸'];
+    const me = this; const KINDS = ['🐟', '🐠', '🐡', '🐟', '🦐', '🐢', '🐟', '🦀', '🐠'];
     const { tok, root } = pStage(me, '🎣', 'Chạm mặt nước để tạo sóng. Kéo thức ăn xuống ao cho cá ăn. Kéo cần câu xuống nước để câu cá. Kéo cá ở xô vào ao.', 'pond',
       `<div class="pbank"></div><div class="pwater" data-z="water">${['🪷', '🌿', '🪷'].map((e, i) => `<span class="lily" style="left:${15 + i * 32}%;top:${12 + (i % 2) * 50}%">${e}</span>`).join('')}</div>
       <div class="pdtools"><div class="psp pt" data-t="food">🍞</div><div class="psp pt" data-t="rod">🎣</div><div class="psp pt" data-t="fish">🪣</div></div><div class="pcatch">🧺 <b id="pc">0</b></div>`);
     const water = $('.pwater', root); const fish = []; let food = null, caught = 0;
-    const add = (k, x, y) => { const el = document.createElement('div'); el.className = 'pfish'; el.textContent = k || pick(KINDS); water.appendChild(el);
+    const add = (k, x, y) => { const el = document.createElement('div'); el.className = 'pfish'; const kk = k || pick(KINDS); el.innerHTML = `<span class="pfw">${kk}</span>`; el.dataset.k = kk; el.style.setProperty('--fs', (0.75 + Math.random() * .6).toFixed(2)); el.style.setProperty('--wd', (0.5 + Math.random() * .5).toFixed(2) + 's'); water.appendChild(el);
       const W = water.clientWidth, H = water.clientHeight; fish.push({ el, x: x ?? rnd(20, W - 60), y: y ?? rnd(20, H - 60), vx: (Math.random() - .5) * 1.6, vy: (Math.random() - .5) * .6 }); };
-    for (let i = 0; i < 6; i++) add();
+    for (let i = 0; i < 9; i++) add();
     const ripple = (x, y) => { const r = document.createElement('i'); r.className = 'pripple'; r.style.left = x + 'px'; r.style.top = y + 'px'; water.appendChild(r); setTimeout(() => r.remove(), 1200); };
     water.addEventListener('pointerdown', e => { const r = water.getBoundingClientRect(); ripple(e.clientX - r.left, e.clientY - r.top); tone([300, 200], .08, 'sine', .1);
       fish.forEach(f => { const dx = f.x - (e.clientX - r.left), dy = f.y - (e.clientY - r.top), d = Math.hypot(dx, dy); if (d < 140) { f.vx += dx / d * 3; f.vy += dy / d * 2; } }); PSay.say('splash'); pTick(me); });
     const onDrop = (el, z, x, y) => { const t = el.dataset.t; el.remove(); if (!z || z.dataset.z !== 'water') return; const r = pRel(root, water); const wx = x - r.x, wy = y - r.y;
-      if (t === 'food') { food = { x: wx, y: wy, t: 300 }; for (let i = 0; i < 6; i++) setTimeout(() => ripple(wx + rnd(-15, 15), wy + rnd(-15, 15)), i * 80); PSay.say('feed', true); pTick(me); }
+      if (t === 'food') { food = { x: wx, y: wy, t: 300 }; for (let i = 0; i < 10; i++) { const p = document.createElement('i'); p.className = 'ppel'; p.style.left = wx + rnd(-25, 25) + 'px'; p.style.top = wy + rnd(-25, 25) + 'px'; water.appendChild(p); setTimeout(() => p.remove(), 4500); } for (let i = 0; i < 6; i++) setTimeout(() => ripple(wx + rnd(-15, 15), wy + rnd(-15, 15)), i * 80); PSay.say('feed', true); pTick(me); }
       if (t === 'fish') { add(null, wx, wy); ripple(wx, wy); sfx.splash(); pTick(me); }
       if (t === 'rod') { ripple(wx, wy); const hook = document.createElement('div'); hook.className = 'hook'; hook.textContent = '🪝'; hook.style.left = wx + 'px'; hook.style.top = wy + 'px'; water.appendChild(hook);
         let n = 0; const iv = setInterval(() => { n++; const f = fish.find(f => Math.hypot(f.x - wx, f.y - wy) < 70);
-          if (f || n > 12) { clearInterval(iv); hook.remove(); if (f) { caught++; $('#pc').textContent = caught; const k = f.el.textContent; f.el.remove(); fish.splice(fish.indexOf(f), 1);
+          if (f || n > 12) { clearInterval(iv); hook.remove(); if (f) { caught++; $('#pc').textContent = caught; const k = f.el.dataset.k; f.el.remove(); fish.splice(fish.indexOf(f), 1);
             pFloat(root, k, x, y - 40, 'up'); sfx.win(); PSay.say('catch', true); pTick(me); if (caught % 5 === 0) addStar(1, me.brain); setTimeout(() => alive(tok) && add(k), 2500); } } else { fish.forEach(g => { g.vx += (wx - g.x) * .002; g.vy += (wy - g.y) * .002; }); } }, 400); }
     };
     $$('.pt', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.textContent, 0, 0, '', { t: s.dataset.t }), { drop: onDrop }));
+    const bub = (x, y) => { const b = document.createElement('i'); b.className = 'pbub'; b.style.left = x + 'px'; b.style.top = y + 'px'; water.appendChild(b); setTimeout(() => b.remove(), 1600); };
+    /* vịt bơi trên mặt nước */
+    const ducks = [0, 1].map(i => { const el = document.createElement('div'); el.className = 'pduck'; el.innerHTML = pG('pk-vit', '🦆'); water.appendChild(el);
+      return { el, x: rnd(40, 400), y: rnd(30, 200), v: (i ? -1 : 1) * (.4 + Math.random() * .3), p: i * 2 }; });
+    ducks.forEach(d => d.el.addEventListener('pointerdown', e => { e.stopPropagation(); tone([700, 600, 700], .07, 'square', .06); d.v *= -1.6; d.v = Math.max(-1.6, Math.min(1.6, d.v)); pFloat(root, '💬', pRel(root, d.el).x + 30, pRel(root, d.el).y, 'up'); PSay.say('pdDuck'); }));
+    /* ếch nhảy trên lá sen, chuồn chuồn bay */
+    const frog = document.createElement('div'); frog.className = 'pfrog'; frog.textContent = '🐸'; frog.style.left = '18%'; frog.style.top = '30%'; water.appendChild(frog);
+    frog.addEventListener('pointerdown', e => { e.stopPropagation(); const nx = rnd(8, 80), ny = rnd(10, 70); frog.classList.remove('jump'); void frog.offsetWidth; frog.classList.add('jump');
+      setTimeout(() => { frog.style.left = nx + '%'; frog.style.top = ny + '%'; }, 50); setTimeout(() => { const r = frog.getBoundingClientRect(), w = water.getBoundingClientRect(); ripple(r.left - w.left + 20, r.top - w.top + 30); sfx.splash(); }, 650);
+      tone([220, 180], .12, 'sawtooth', .06); PSay.say('pdFrog'); pTick(me); });
+    for (let i = 0; i < 2; i++) { const d = document.createElement('i'); d.className = 'pdfly'; d.textContent = '🪰'; d.style.animationDelay = -i * 4 + 's'; root.appendChild(d); }
+    const rainB = document.createElement('button'); rainB.className = 'prainb'; rainB.textContent = '🌧️'; root.appendChild(rainB);
+    pTap(rainB, () => { root.classList.add('prain'); PSay.say('pdRain', true); const W = water.clientWidth, H = water.clientHeight; let n = 0;
+      const iv = setInterval(() => { if (!alive(tok) || ++n > 70) { clearInterval(iv); root.classList.remove('prain'); return; } ripple(rnd(0, W), rnd(0, H)); if (n % 6 === 0) tone([800 + rnd(0, 400)], .02, 'sine', .03); }, 90); pTick(me); });
     (function loop() { if (!alive(tok)) return; const W = water.clientWidth, H = water.clientHeight;
       fish.forEach(f => { if (food && food.t > 0) { f.vx += (food.x - f.x) * .0015; f.vy += (food.y - f.y) * .0015; }
         f.vx += (Math.random() - .5) * .08; f.vy += (Math.random() - .5) * .05; f.vx *= .985; f.vy *= .97; const sp = Math.hypot(f.vx, f.vy); if (sp > 3) { f.vx *= 3 / sp; f.vy *= 3 / sp; }
         f.x += f.vx; f.y += f.vy; if (f.x < 0 || f.x > W - 40) f.vx *= -1; if (f.y < 0 || f.y > H - 40) f.vy *= -1; f.x = Math.max(0, Math.min(W - 40, f.x)); f.y = Math.max(0, Math.min(H - 40, f.y));
-        f.el.style.transform = `translate(${f.x}px,${f.y}px) scaleX(${f.vx > 0 ? -1 : 1})`; });
+        const ang = Math.max(-25, Math.min(25, Math.atan2(f.vy, Math.abs(f.vx) + .01) * 57)); f.el.style.transform = `translate(${f.x}px,${f.y}px) scaleX(${f.vx > 0 ? -1 : 1}) rotate(${f.vx > 0 ? -ang : ang}deg)`;
+        if (Math.random() < .002) bub(f.x + 10, f.y); });
+      ducks.forEach(d => { d.x += d.v; if (d.x < -60 || d.x > W + 20) d.v *= -1; d.el.style.transform = `translate(${d.x}px,${d.y + Math.sin(performance.now() / 600 + d.p) * 3}px) scaleX(${d.v > 0 ? -1 : 1})`; if (Math.random() < .03) ripple(d.x + 25, d.y + 40); });
       if (food) { food.t--; if (food.t <= 0) food = null; } requestAnimationFrame(loop); })();
     if (firstTime(me.id)) setTimeout(() => alive(tok) && Hand.drag($('.pt', root), water), 1200);
     $('#hintBtn').onclick = () => Hand.drag($$('.pt', root)[1], water);
