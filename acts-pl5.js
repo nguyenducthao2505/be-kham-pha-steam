@@ -141,7 +141,7 @@ function pInteract(el, root, ev) {
 function pChatLoop(root) {
   const iv = setInterval(() => {
     if (!root.isConnected) return clearInterval(iv);
-    if (Date.now() - PSay.t < 5000 || document.hidden || Math.random() < .45) return;
+    if (Date.now() - PSay.t < 8000 || Voice.cur || document.hidden || Math.random() < .5) return;
     const cs = iaChars(root).filter(c => !c.classList.contains('pgrab') && !c.classList.contains('lying') && !c.classList.contains('walk') && Date.now() - (c._chat || 0) > 20000);
     const pairs = [];
     for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) { const a = iaRect(root, cs[i]), b = iaRect(root, cs[j]); if (Math.hypot(a.cx - b.cx, a.cy - b.cy) < Math.max(a.w, b.w) * 1.5) pairs.push([cs[i], cs[j]]); }
@@ -149,7 +149,7 @@ function pChatLoop(root) {
     if (iaCat(iaRole(a)) === 'kid' && iaCat(iaRole(b)) !== 'kid') [a, b] = [b, a];
     if (IA_PETS.includes(iaRole(b)) && !IA_PETS.includes(iaRole(a))) [a, b] = [b, a];
     iaTalk(root, a, b, pick(IA_TALK[iaCat(iaRole(a))]));
-  }, 6000);
+  }, 9000);
 }
 window.pInteract = pInteract; window.pChatLoop = pChatLoop; window.pFollowMove = pFollowMove;
 NARR.PLAY_IA = 'Na thả bạn này lên bạn kia để hai bạn ôm nhau, đập tay hay nắm tay. Ba bạn đứng gần nhau sẽ nắm tay nhảy vòng tròn đó!';

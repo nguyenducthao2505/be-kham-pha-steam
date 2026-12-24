@@ -30,14 +30,17 @@ Object.assign(PLAY_SAY, {
 SL_COL.forEach(c => { PLAY_SAY['slc_' + c[0]] = ['Tóc màu ' + c[3] + '!']; });
 act({ id: 'salon', zone: 'P', brain: 'R', ic: '💇‍♀️', name: 'Tiệm tóc của Na', sub: '16 kiểu tóc, nhuộm màu, cài nơ',
   run() {
-    const me = this; const st = Object.assign({ w: 2, c: 'nau', glit: 0, blush: 0 }, store.get('salon2', {}));
+    const me = this; const ST = store.get('salonAll', null) || [Object.assign({ w: 2, c: 'nau', glit: 0, blush: 0 }, store.get('salon2', {})), { w: 7, c: 'den', glit: 0, blush: 0 }, { w: 11, c: 'vang', glit: 0, blush: 0 }];
+    const MKS = store.get('salonMkAll', null) || [Object.assign({ lip: '', blush: '', eye: '', lash: '', spark: '' }, store.get('salonMk', {})), {}, {}];
+    let nD = Math.min(3, Math.max(1, store.get('salonN', 1))), st = ST[0], mk, doll, body;
     const S = 'gfx/salon/';
-    const { tok, root } = pStage(me, '💇‍♀️', 'Chạm kiểu tóc bên trái để đổi tóc, chạm màu để nhuộm. Kéo lược, máy sấy, kéo, máy uốn vào tóc bạn nhỏ. Kéo phụ kiện cài lên tóc nhé.', 'salon',
-      `<div class="slstyles">${Array.from({ length: 16 }, (_, i) => `<button class="slw" data-w="${i + 1}"><img src="${S}w${i + 1}.webp" alt="" draggable="false"></button>`).join('')}</div>
-      <div class="sdoll" data-z="doll"><img class="wb" alt="" draggable="false"><img class="dbody" src="${S}b0.webp" alt="" draggable="false"><img class="cap" src="${S}cap.webp" alt="" draggable="false">
+    const DOLL = `<div class="sdoll" data-z="doll"><img class="wb" alt="" draggable="false"><img class="dbody" src="${S}b0.webp" alt="" draggable="false"><img class="cap" src="${S}cap.webp" alt="" draggable="false">
         <div class="sface"><img alt="" draggable="false"></div><img class="wf" alt="" draggable="false"><i class="sblush"></i><i class="sglit"></i><i class="mkshadow l"></i><i class="mkshadow r"></i><i class="mklip"></i>
         <svg class="mklash" viewBox="0 0 678 700"><g class="ls1"><path d="M232 266l-12-10M244 260l-8-12M258 256l-4-12M274 255l0-12M288 258l4-11"/><path d="M392 258l-4-11M406 255l0-12M422 256l4-12M436 260l8-12M448 266l12-10"/></g></svg>
-        <i class="mkspark"></i></div>
+        <i class="mkspark"></i></div>`;
+    const { tok, root } = pStage(me, '💇‍♀️', 'Chạm kiểu tóc bên trái để đổi tóc, chạm màu để nhuộm. Kéo lược, máy sấy, kéo, máy uốn vào tóc bạn nhỏ. Kéo phụ kiện cài lên tóc nhé.', 'salon',
+      `<div class="slstyles">${Array.from({ length: 16 }, (_, i) => `<button class="slw" data-w="${i + 1}"><img src="${S}w${i + 1}.webp" alt="" draggable="false"></button>`).join('')}</div>
+      <div class="sdolls"></div><div class="slppl"><button data-p="-1">➖</button><span>👭</span><button data-p="1">➕</button></div>
       <div class="sfacebar"><input type="range" min="50" max="300" value="100" class="sfzoom"><button class="sfdone">✅ Xong</button><button class="sfdel">🗑️</button></div>
       <div class="slright"><div class="slcols">${SL_COL.map(c => `<button class="slc" data-c="${c[0]}" style="background:${c[1]}"></button>`).join('')}</div>
         <div class="sltools">${SL_TOOL.map(t => `<div class="psp sltool" data-t="${t[0]}">${pG('sl-' + t[0], '✂️')}<small>${t[1]}</small></div>`).join('')}</div>
@@ -45,12 +48,16 @@ act({ id: 'salon', zone: 'P', brain: 'R', ic: '💇‍♀️', name: 'Tiệm tó
       <div class="slacc">${SL_ACC.map(a => `<div class="psp slac" data-a="${a}">${pG('sl-' + a, '🎀')}</div>`).join('')}${['⭐', '💖', '🌸', '🦋'].map(e => `<div class="psp slac sticker" data-a="st">${e}</div>`).join('')}</div>
       <div class="slmk">${MK.map(m => `<button class="mkb" data-k="${m[0]}" data-v="${m[1]}" style="--c:${m[2]}" title="${m[3]}">${m[4] || ''}</button>`).join('')}</div>
       <div class="sltabs"><button class="on" data-t="acc">🎀<small>Phụ kiện</small></button><button data-t="mk">💄<small>Trang điểm</small></button></div><div class="pkflash"></div>`);
-    const doll = $('.sdoll', root), body = $('.dbody', root);
+    const box = $('.sdolls', root);
+    const mkDolls = () => { box.innerHTML = ''; for (let i = 0; i < nD; i++) { box.insertAdjacentHTML('beforeend', DOLL); const d = box.lastElementChild; d.dataset.i = i; ST[i] = ST[i] || { w: 1 + rnd(0, 15), c: 'nau', glit: 0, blush: 0 }; MKS[i] = MKS[i] || {}; } };
+    const layout = () => { const r = box.getBoundingClientRect(); if (!r.width) return; const h = Math.min(r.height * (nD === 1 ? .86 : .8), r.width / nD * 700 / 678 * .98); $$('.sdoll', box).forEach(d => d.style.height = h + 'px'); };
+    const sel = i => { doll = $$('.sdoll', box)[i] || $$('.sdoll', box)[0]; body = $('.dbody', doll); st = ST[+doll.dataset.i]; mk = Object.assign({ lip: '', blush: '', eye: '', lash: '', spark: '' }, MKS[+doll.dataset.i]); MKS[+doll.dataset.i] = mk; $$('.sdoll', box).forEach(d => d.classList.toggle('slcur', d === doll && nD > 1)); };
+    const dollAt = ev => $$('.sdoll', box).find(d => { const r = d.getBoundingClientRect(); return ev.clientX > r.left - r.width * .08 && ev.clientX < r.right + r.width * .08 && ev.clientY > r.top - r.height * .25 && ev.clientY < r.bottom; });
     let exprT = 0;
-    const expr = (i, ms = 1400) => { body.src = S + 'b' + i + '.webp'; clearTimeout(exprT); if (i) exprT = setTimeout(() => body.src = S + 'b0.webp', ms); };
-    const save = () => store.set('salon2', st);
+    const expr = (i, ms = 1400) => { const b = body; b.src = S + 'b' + i + '.webp'; clearTimeout(b._t); if (i) b._t = setTimeout(() => b.src = S + 'b0.webp', ms); };
+    const save = () => { store.set('salonAll', ST); store.set('salon2', ST[0]); };
     const paint = () => {
-      $('.wb', root).src = S + 'w' + st.w + '.webp'; $('.wf', root).src = S + 'f' + st.w + '.webp';
+      $('.wb', doll).src = S + 'w' + st.w + '.webp'; $('.wf', doll).src = S + 'f' + st.w + '.webp';
       const c = SL_COL.find(q => q[0] === st.c); doll.classList.toggle('rainbow', c[2] === 'rainbow'); doll.style.setProperty('--hf', c[2] === 'rainbow' ? 'none' : c[2]);
       doll.classList.toggle('glit', !!st.glit); doll.classList.toggle('blush', !!st.blush);
       $$('.slw', root).forEach(b => b.classList.toggle('on', +b.dataset.w === st.w)); $$('.slc', root).forEach(b => b.classList.toggle('on', b.dataset.c === st.c));
@@ -59,7 +66,8 @@ act({ id: 'salon', zone: 'P', brain: 'R', ic: '💇‍♀️', name: 'Tiệm tó
     const setW = (w, say = 'slStyle') => { st.w = w; paint(); save(); pop(); expr(2, 900); setTimeout(() => alive(tok) && expr(1, 1500), 900); tone([660, 880, 1100], .07, 'triangle', .12); PSay.say(say, true); pTick(me); };
     $$('.slw', root).forEach(b => pTap(b, () => setW(+b.dataset.w)));
     $$('.slc', root).forEach(b => pTap(b, () => { st.c = b.dataset.c; paint(); save(); pop(); expr(1); sfx.splash(); PSay.say('slc_' + st.c, true); pTick(me); }));
-    pTap(doll, () => { expr(pick([1, 3]), 1200); doll.classList.remove('sltk'); void doll.offsetWidth; doll.classList.add('sltk'); sfx.boing(); PSay.say('slTick'); });
+    box.addEventListener('pointerdown', e => { const d = e.target.closest('.sdoll'); if (d && d !== doll) { sel(+d.dataset.i); paint(); } }, true);
+    pTap(box, () => { expr(pick([1, 3]), 1200); doll.classList.remove('sltk'); void doll.offsetWidth; doll.classList.add('sltk'); sfx.boing(); PSay.say('slTick'); });
     pTap($('.slphoto', root), () => { PSay.say('slPhoto', true); setTimeout(() => { if (!alive(tok)) return; const f = $('.pkflash', root); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); tone([1600, 900], .05, 'square', .08); expr(3, 2000); Confetti.burst(innerWidth / 2, innerHeight / 3, 26); pTick(me); }, 1800); });
     /* dụng cụ: kéo vào tóc */
     let lastFx = 0;
@@ -80,42 +88,42 @@ act({ id: 'salon', zone: 'P', brain: 'R', ic: '💇‍♀️', name: 'Tiệm tó
       if (t === 'phan') { st.blush = !st.blush; paint(); save(); PSay.say('slBlush', true); expr(3); }
       if (t === 'luoc' || t === 'maysay') { expr(1); pTick(me); }
     };
-    const inDoll = ev => { const r = doll.getBoundingClientRect(); return ev.clientX > r.left - r.width * .12 && ev.clientX < r.right + r.width * .12 && ev.clientY > r.top - r.height * .25 && ev.clientY < r.bottom; };
+    const inDoll = ev => { const d = dollAt(ev); if (d && d !== doll) { $$('.sdoll', box).forEach(q => q.classList.remove('blow', 'pover', 'comb')); sel(+d.dataset.i); paint(); paintMk(1); } return !!d; };
     $$('.sltool', root).forEach(sp => pSpawner(sp, root, s => pItem(root, pG('sl-' + s.dataset.t, '✂️'), 0, 0, 'sltoolp nosz', { t: s.dataset.t }),
       { move: (el, ev) => { el._over = inDoll(ev); if (el._over) { doll.classList.add('pover'); toolFx(el.dataset.t, ev); const n = performance.now(); el._rub = (el._rub || 0) + Math.min(80, n - (el._lt || n)); el._lt = n;
-          if (!el._done && el._rub > 650) { el._done = 1; toolDone(el.dataset.t, doll); } } else { el._lt = 0; doll.classList.remove('blow', 'pover'); } },
-        drop: (el, z, x, y, ev) => { doll.classList.remove('pover'); if (!el._done) toolDone(el.dataset.t, el._over ? doll : null); else doll.classList.remove('comb', 'blow'); el.classList.add('pgone'); setTimeout(() => el.remove(), 300); } }));
+          if (!el._done && el._rub > 650) { el._done = 1; toolDone(el.dataset.t, doll); } } else { el._lt = 0; $$('.sdoll', box).forEach(q => q.classList.remove('blow', 'pover')); } },
+        drop: (el, z, x, y, ev) => { $$('.sdoll', box).forEach(q => q.classList.remove('pover')); if (!el._done) toolDone(el.dataset.t, el._over ? doll : null); else doll.classList.remove('comb', 'blow'); el.classList.add('pgone'); setTimeout(() => el.remove(), 300); } }));
     /* phụ kiện: kéo cài lên tóc, phóng to thu nhỏ được */
-    const accOpt = { drop: (el, z) => { if (z === doll || el._over) { sfx.ok(); PSay.say('slAcc'); expr(1); pTick(me); } } };
+    const accOpt = { drop: (el, z) => { if (el._over) { sfx.ok(); PSay.say('slAcc'); expr(1); pTick(me); } } };
     accOpt.move = (el, ev) => { el._over = inDoll(ev); };
     $$('.slac', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.innerHTML, 0, 0, 'slaccp', {}), accOpt));
     /* trang điểm: son, má hồng, phấn mắt, lông mi, kim tuyến mặt */
-    const mk = Object.assign({ lip: '', blush: '', eye: '', lash: '', spark: '' }, store.get('salonMk', {}));
-    const paintMk = () => { doll.style.setProperty('--lip', mk.lip || 'transparent'); doll.style.setProperty('--blush', mk.blush || '#ff6fa0'); doll.style.setProperty('--eye', mk.eye || 'transparent');
-      doll.classList.toggle('blush', !!mk.blush || !!st.blush); doll.classList.toggle('mklashon', !!mk.lash); doll.classList.toggle('lash2', mk.lash === '2'); doll.classList.toggle('mksparkon', !!mk.spark); store.set('salonMk', mk); };
+        const paintMk = q => { doll.style.setProperty('--lip', mk.lip || 'transparent'); doll.style.setProperty('--blush', mk.blush || '#ff6fa0'); doll.style.setProperty('--eye', mk.eye || 'transparent');
+      doll.classList.toggle('blush', !!mk.blush || !!st.blush); doll.classList.toggle('mklashon', !!mk.lash); doll.classList.toggle('lash2', mk.lash === '2'); doll.classList.toggle('mksparkon', !!mk.spark); if (!q) { store.set('salonMkAll', MKS); store.set('salonMk', MKS[0]); } };
     $$('.sltabs button', root).forEach(b => pTap(b, () => { $$('.sltabs button', root).forEach(x => x.classList.toggle('on', x === b)); root.classList.toggle('mkmode', b.dataset.t === 'mk'); sfx.flip(); }));
     $$('.mkb', root).forEach(b => pTap(b, () => { const k = b.dataset.k, v = b.dataset.v;
       if (k === 'clear') { Object.keys(mk).forEach(q => mk[q] = ''); st.blush = 0; save(); PSay.say('mkClear', true); for (let i = 0; i < 6; i++) setTimeout(() => { const r = pRel(root, doll); pFloat(root, '🫧', r.x + r.w * (.3 + Math.random() * .4), r.y + r.h * .45, 'up'); }, i * 90); }
       else { mk[k] = mk[k] === v ? '' : v; PSay.say({ lip: 'mkLip', blush: 'mkBlush', eye: 'mkEye', lash: 'mkLash', spark: 'mkSpark' }[k], true); }
       paintMk(); expr(pick([1, 3]), 1200); tone([880, 1175], .06, 'triangle', .1); const r = pRel(root, doll); pFloat(root, '✨', r.x + r.w / 2, r.y + r.h * .5, 'up'); pTick(me); }));
-    paintMk();
     /* khuôn mặt thật của bé: ảnh chỉ lưu trong máy (bộ nhớ của app), không gửi đi đâu */
-    const face = $('.sface', root), fimg = $('img', face), fb = $('.sfacebar', root); let F = store.get('salonFaceT', { x: 0, y: 0, s: 100 });
-    const showFace = () => { const d = store.get('salonFace', ''); doll.classList.toggle('hasface', !!d); if (d) fimg.src = d; fimg.style.transform = `translate(${F.x}%,${F.y}%) scale(${F.s / 100})`; $('.sfzoom', root).value = F.s; };
-    const editFace = on => { doll.classList.toggle('fedit', on); fb.classList.toggle('on', on); };
-    pTap($('.slface', root), () => { if (store.get('salonFace', '')) editFace(!doll.classList.contains('fedit')); else $('.sffile', root).click(); });
+    let d0, face, fimg; const fb = $('.sfacebar', root); let F = store.get('salonFaceT', { x: 0, y: 0, s: 100 });
+    const showFace = () => { d0 = $$('.sdoll', box)[0]; face = $('.sface', d0); fimg = $('img', face); const d = store.get('salonFace', ''); d0.classList.toggle('hasface', !!d); if (d) fimg.src = d; fimg.style.transform = `translate(${F.x}%,${F.y}%) scale(${F.s / 100})`; $('.sfzoom', root).value = F.s; };
+    const editFace = on => { d0.classList.toggle('fedit', on); fb.classList.toggle('on', on); };
+    pTap($('.slface', root), () => { if (store.get('salonFace', '')) editFace(!d0.classList.contains('fedit')); else $('.sffile', root).click(); });
     $('.sffile', root).onchange = e => { const f = e.target.files[0]; if (!f) return; const im = new Image(); im.onload = () => { const c = document.createElement('canvas'), k = Math.min(1, 640 / Math.max(im.width, im.height)); c.width = im.width * k; c.height = im.height * k;
       c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); try { store.set('salonFace', c.toDataURL('image/jpeg', .85)); } catch (_) { toast('Ảnh lớn quá, thử ảnh khác nhé'); } F = { x: 0, y: 0, s: 200 }; store.set('salonFaceT', F); showFace(); editFace(true);
       Voice.say('Kéo ảnh cho khuôn mặt nằm gọn trong khung, rồi bấm xong nhé!'); URL.revokeObjectURL(im.src); }; im.src = URL.createObjectURL(f); e.target.value = ''; };
-    let fd = null; face.addEventListener('pointerdown', e => { if (!doll.classList.contains('fedit')) return; e.stopPropagation(); fd = [e.clientX, e.clientY, F.x, F.y]; face.setPointerCapture(e.pointerId); });
+    let fd = null; const faceEv = () => { face.addEventListener('pointerdown', e => { if (!d0.classList.contains('fedit')) return; e.stopPropagation(); fd = [e.clientX, e.clientY, F.x, F.y]; face.setPointerCapture(e.pointerId); });
     face.addEventListener('pointermove', e => { if (!fd) return; const r = face.getBoundingClientRect(); F.x = fd[2] + (e.clientX - fd[0]) / r.width * 100 / (F.s / 100); F.y = fd[3] + (e.clientY - fd[1]) / r.height * 100 / (F.s / 100); showFace(); });
-    face.addEventListener('pointerup', () => { if (fd) { fd = null; store.set('salonFaceT', F); } });
+    face.addEventListener('pointerup', () => { if (fd) { fd = null; store.set('salonFaceT', F); } }); };
     $('.sfzoom', root).oninput = e => { F.s = +e.target.value; showFace(); store.set('salonFaceT', F); };
     pTap($('.sfdone', root), () => { editFace(false); store.set('salonFaceT', F); expr(1); PSay.say('slStyle', true); });
     pTap($('.sfdel', root), () => { store.set('salonFace', ''); editFace(false); showFace(); });
-    showFace();
-    paint(); PSay.say('slOpen', true);
-    if (firstTime(me.id)) setTimeout(() => alive(tok) && Hand.drag($('.sltool', root), doll), 1500);
+    const build = () => { mkDolls(); layout(); showFace(); faceEv(); for (let i = nD - 1; i >= 0; i--) { sel(i); paint(); paintMk(1); } $('.slppl span', root).textContent = ['🧒', '👭', '👨‍👩‍👧'][nD - 1]; };
+    $$('.slppl button', root).forEach(b => pTap(b, () => { const n = Math.min(3, Math.max(1, nD + +b.dataset.p)); if (n === nD) { sfx.boing(); return; } nD = n; store.set('salonN', nD); build(); sfx.pop(); if (+b.dataset.p > 0) { pop(); Voice.say('Có thêm bạn đến tiệm tóc rồi!'); } }));
+    const ro = new ResizeObserver(() => alive(tok) && layout()); ro.observe(box);
+    build(); PSay.say('slOpen', true);
+    if (firstTime(me.id)) setTimeout(() => alive(tok) && Hand.drag($('.sltool', root), $('.sdoll', box)), 1500);
     $('#hintBtn').onclick = () => Hand.tap($$('.slw', root)[rnd(0, 15)]);
   } });
 
@@ -283,3 +291,4 @@ Object.assign(NARR, {
   mermaid: 'Thế giới nàng tiên cá dưới đáy biển! Na kéo cá heo, rùa biển và các bạn nhỏ vào lâu đài, cho các bạn chơi xích đu, cầu trượt, và mở rương báu nhé.',
   school: 'Lớp mẫu giáo của Na! Cô giáo và các bạn cùng học chữ, hát, tập thể dục, vẽ tranh, ăn trưa và ngủ trưa. Na chọn hoạt động trên bảng nhé.'
 });
+window.EXTRA_SAY = (window.EXTRA_SAY || []).concat(['Có thêm bạn đến tiệm tóc rồi!']);

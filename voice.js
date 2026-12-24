@@ -21,7 +21,8 @@ const Voice = {
   },
   async load() { try { const r = await fetch('audio/index.json'); this.keys = new Set(await r.json()); } catch (e) { this.keys = new Set(); } },
   has(t) { const c = this.clean(t); return !!c && this.keys && this.keys.has(this.key(c)); },
-  stop() { this.token++; this.queue = []; if (this.cur) { this.cur.pause(); this.cur = null; } Mascot.talk(false); this.sub(''); if (Native.tts) Native.tts.stop().catch(() => {}); },
+  all: new Set(),
+  stop() { this.token++; this.queue = []; for (const a of this.all) { try { a.pause(); a.currentTime = 0; a.src = ''; } catch (_) {} } this.all.clear(); this.cur = null; Mascot.talk(false); this.sub(''); if (Native.tts) Native.tts.stop().catch(() => {}); },
   sub(t, force) { const s = $('#subtitle'); if (!s) return; s.textContent = t; s.classList.toggle('show', !!t && (settings.subs || !!force)); },
   /* Nói một hoặc nhiều câu nối tiếp; trả về Promise khi nói xong */
   say(...parts) {
@@ -32,10 +33,11 @@ const Voice = {
   },
   one(t, tok) {
     return new Promise(res => {
-      const k = this.key(t); const fin = () => { this.cur = null; Mascot.talk(false); this.sub(''); res(); };
+      const k = this.key(t); let a = null; const fin = () => { if (a) this.all.delete(a); if (tok === this.token) { this.cur = null; Mascot.talk(false); this.sub(''); } res(); };
+      if (tok !== this.token) return res();
       if (this.keys && this.keys.has(k)) {
-        const a = new Audio('audio/' + k + '.mp3'); this.cur = a; a.volume = 1;
-        a.onplay = () => { Mascot.talk(true); this.sub(t); }; a.onended = fin; a.onerror = fin;
+        a = new Audio('audio/' + k + '.mp3'); this.cur = a; this.all.add(a); a.volume = 1;
+        a.onplay = () => { if (tok !== this.token) { a.pause(); return fin(); } Mascot.talk(true); this.sub(t); }; a.onended = fin; a.onerror = fin;
         a.play().catch(fin); setTimeout(() => { if (tok !== this.token) fin(); }, 60000);
       } else if (settings.deviceTts && Native.tts) {
         Mascot.talk(true); this.sub(t);

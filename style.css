@@ -1551,3 +1551,14 @@ body.ghome #scene .hills,body.ghome #scene .field,body.ghome #scene .sun{display
 .rlruler{position:absolute;bottom:10px;width:94%;height:56px;background:repeating-linear-gradient(90deg,#333 0 2px,transparent 2px 6%) 0 0/100% 40% no-repeat,#ffd166;border-radius:8px;cursor:grab;box-shadow:0 3px 8px #0003}
 .rlruler b{position:absolute;bottom:4px;translate:-50% 0;font-size:13px}
 .rlkeys{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:700px}.rlkeys button{width:52px;height:46px;border:none;border-radius:12px;background:#fff;font:900 20px system-ui;box-shadow:0 2px 6px #0002}
+/* xoay đồ vật */
+.pi{rotate:calc(var(--tilt,0deg) + var(--rot,0deg))}
+.prz.prot{right:auto;left:-18px;cursor:grab}.prz.prot::after{content:'↻';font-size:22px;color:#3a86ff}.prz.prot{border-color:#3a86ff}
+/* tiệm tóc nhiều bạn */
+.sdolls{position:absolute;left:calc(min(150px,22%) + 8px);right:calc(min(150px,22%) + 8px);top:0;bottom:62px;z-index:3;display:flex;justify-content:center;align-items:flex-end;gap:0;padding-bottom:2%}
+.sdolls .sdoll{position:relative;left:auto;bottom:auto;translate:none;height:80%;flex:none;transition:filter .3s}
+.sdoll.slcur::after{content:'';position:absolute;left:30%;right:30%;bottom:-1%;height:3%;border-radius:50%;background:#ff6fae88;filter:blur(3px)}
+.slppl{position:absolute;left:50%;top:6px;translate:-50% 0;z-index:21;display:flex;align-items:center;gap:6px;background:#fff9;border-radius:16px;padding:4px 8px;backdrop-filter:blur(4px)}
+.slppl button{border:none;background:#ffe0ee;border-radius:12px;width:40px;height:36px;font-size:18px}.slppl span{font-size:26px}
+.pi.slaccp{font-size:clamp(84px,15vmin,170px)}.pi.slaccp .pimg{width:1.25em;height:1.25em}
+.slac .pimg{width:56px;height:56px}

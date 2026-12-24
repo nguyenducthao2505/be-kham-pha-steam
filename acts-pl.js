@@ -135,6 +135,13 @@ function pSel(el, root) {
   if (!el.classList.contains('psel')) { pUnsel(root); el.classList.add('psel'); }
   if (el.querySelector(':scope > .prz')) return;
   const h = document.createElement('i'); h.className = 'prz'; h.setAttribute('aria-label', 'Phóng to thu nhỏ'); el.appendChild(h); h.addEventListener('click', e => e.stopPropagation());
+  /* nút xoay */
+  const ro = document.createElement('i'); ro.className = 'prz prot'; el.appendChild(ro); ro.addEventListener('click', e => e.stopPropagation());
+  ro.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); Hand.stop(); try { ro.setPointerCapture(e.pointerId); } catch (_) {}
+    const b = el.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, a0 = Math.atan2(e.clientY - cy, e.clientX - cx), r0 = parseFloat(el.style.getPropertyValue('--rot')) || 0; let lt = 0;
+    const mv = ev => { let r = r0 + (Math.atan2(ev.clientY - cy, ev.clientX - cx) - a0) * 180 / Math.PI; for (const s of [0, 90, 180, 270, -90, -180, 360]) if (Math.abs(r - s) < 6) r = s; el.style.setProperty('--rot', r.toFixed(1) + 'deg'); const n = performance.now(); if (n - lt > 90) { lt = n; tone([500], .02, 'sine', .04); } };
+    const up = () => { ro.removeEventListener('pointermove', mv); ro.removeEventListener('pointerup', up); ro.removeEventListener('pointercancel', up); el.dispatchEvent(new CustomEvent('presize', { bubbles: true })); };
+    ro.addEventListener('pointermove', mv); ro.addEventListener('pointerup', up); ro.addEventListener('pointercancel', up); });
   h.addEventListener('pointerdown', e => {
     e.stopPropagation(); e.preventDefault(); Hand.stop(); try { h.setPointerCapture(e.pointerId); } catch (_) {}
     const b = el.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
@@ -157,7 +164,7 @@ function pGrab(el, e, root, o) {
     if (!el._pts.has(ev.pointerId)) return; el._pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (el._pts.size >= 2) { /* hai ngón: chụm/xòe để đổi cỡ */
       const [a, c] = [...el._pts.values()], d = Math.hypot(a.x - c.x, a.y - c.y) || 1;
-      if (!el._pin) el._pin = { d0: d, s0: pScaleOf(el) }; pScale(el, el._pin.s0 * d / el._pin.d0); return;
+      const an = Math.atan2(c.y - a.y, c.x - a.x); if (!el._pin) el._pin = { d0: d, s0: pScaleOf(el), a0: an, r0: parseFloat(el.style.getPropertyValue('--rot')) || 0 }; pScale(el, el._pin.s0 * d / el._pin.d0); el.style.setProperty('--tilt', '0deg'); el.style.setProperty('--rot', (el._pin.r0 + (an - el._pin.a0) * 180 / Math.PI).toFixed(1) + 'deg'); return;
     }
     if (el._pin) { const bb = el.getBoundingClientRect(); ox = ev.clientX - bb.left; oy = ev.clientY - bb.top; el._pin = null; }
     const r = root.getBoundingClientRect();
@@ -313,16 +320,17 @@ act({ id: 'kitchen', zone: 'P', brain: 'R', ic: '🍲', name: 'Bếp Việt', su
     $$('.psp', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.innerHTML, 0, 0, 'small ing', { k: 'ing', ing: s.dataset.ing }), dOpt));
     const sponge = pItem(root, PA.sponge, 88, 58, 'tool', { k: 'sponge' }); pDrag(sponge, root, dOpt);
     pTap($('[data-knob]', root), () => { fire = !fire; stove.classList.toggle('on', fire); fire ? tone([120, 160, 200], .08, 'sawtooth', .05) : sfx.tick(); if (fire) PSay.say('fireOn'); drawPot(); pTick(me); });
-    pTap(potEl, e => { if (!cooked) { sfx.boing(); return; } const d = dish(); const r = pRel(root, potEl);
+    pClick(potEl, e => { if (!cooked) { sfx.boing(); return; } const d = dish(); const r = pRel(root, potEl);
       const el = pItem(root, `<span class="bowl">${PLAY_DISH[d][1]}</span><small>${PLAY_DISH[d][0]}</small>`, 0, 0, 'dish', { k: 'dish', has: pot.join(',') }); pPut(el, root, r.x + r.w * .5, r.y - 40); pDrag(el, root, dOpt);
       Confetti.burst(innerWidth / 2, innerHeight / 3, 20); sfx.win(); Voice.say(PLAY_SAY['dish_' + d][0]); PSay.t = Date.now(); pot = []; cooked = false; drawPot(); pTick(me); });
-    pTap($('.pboard', root), () => { const it = $$('.pi.onboard', root)[0]; if (!it) { sfx.tick(); return; } const r = pRel(root, it);
+    pClick($('.pboard', root), () => { const it = $$('.pi.onboard', root)[0]; if (!it) { sfx.tick(); return; } const r = pRel(root, it);
       for (let i = 0; i < 3; i++) { const c = pItem(root, it.innerHTML, 0, 0, 'tiny ing', { k: 'ing', ing: it.dataset.ing }); pPut(c, root, r.x + r.w / 2 + (i - 1) * 26, r.y + r.h / 2 + (i % 2) * 8); pDrag(c, root, dOpt); }
       it.remove(); $('.knife', root).classList.add('chop'); setTimeout(() => $('.knife', root).classList.remove('chop'), 300); tone([900, 700], .04, 'square', .08); PSay.say('chop'); pTick(me); });
     pTap($('[data-bc]', root), () => { if (bc.size < 4) { sfx.boing(); return; } bc.clear(); $$('.bcslots i', root).forEach(i => i.classList.remove('have')); $('.bcmat', root).classList.remove('ready');
       const r = pRel(root, $('.bcmat', root)); const el = pItem(root, PA.bchung, 0, 0, 'dish big', { k: 'dish' }); pPut(el, root, r.x + r.w / 2, r.y - 30); pDrag(el, root, dOpt);
       sfx.win(); Confetti.burst(innerWidth / 2, innerHeight / 2, 40); PSay.say('bcDone', true); addStar(1, me.brain); });
     (function loop() { if (!alive(tok)) return; if (fire && pot.length && !cooked) { cookT++; if (cookT > 240) { cooked = true; drawPot(); sfx.ok(); PSay.say('cooked', true); } } requestAnimationFrame(loop); })();
+    setTimeout(() => alive(tok) && pFreeAll(['.stove', '.pboard', '.bcmat', '.sink', '.trash', '.diner'].map(q => $(q, root)), root, {}), 150);
     if (firstTime(me.id)) setTimeout(() => alive(tok) && Hand.drag && Hand.drag($('.psp.ing', root), potEl), 1200);
     $('#hintBtn').onclick = () => Hand.drag ? Hand.drag($('.psp.ing', root), potEl) : Hand.tap(potEl, 2);
   } });

@@ -14,6 +14,7 @@ Mỗi lần ba mẹ nhắn "làm tiếp", Claude lấy đợt tiếp theo trong 
 - v1.24–1.27: Phòng chơi của Na (19 trò), 9 trò học mới, Hành trình học, Báo cáo ba mẹ, tiệm tóc dùng mặt bé.
 - v1.28: tự nâng độ khó, chuỗi đúng liên tiếp, Tiếng Anh có giọng bản ngữ và chế độ nghe – chọn; màn khám phá cho Hệ Mặt Trời, Cơ thể em, Rắn – lỏng – khí (Đợt A phần 1).
 - v1.29: tiệm tóc có trang điểm (son, má, phấn mắt, lông mi, kim tuyến mặt).
+- v1.31: tiệm tóc 1–3 bạn cùng lúc, phụ kiện to hơn; bếp kéo/đổi cỡ/xoay được; mọi đồ vật có nút xoay ↻ và xoay bằng hai ngón; giọng nói không còn đè lên nhau.
 - v1.30: Đợt B – thực hành trước khi đố: kéo kim đồng hồ, trả tiền và thối tiền, tô phần bánh phân số, kéo thước đo độ dài.
 
 ## Đợt tiếp theo (ưu tiên từ trên xuống)
