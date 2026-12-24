@@ -76,6 +76,7 @@ const PA = {
   nep: `<svg viewBox="0 0 100 80"><path d="M10 50 q40 -50 80 0 q-40 30 -80 0Z" fill="#e9ecef" stroke="#adb5bd" stroke-width="2"/>${Array.from({ length: 14 }, (_, i) => `<ellipse cx="${20 + (i * 9) % 60}" cy="${38 + (i * 7) % 18}" rx="4" ry="2.5" fill="#fff" stroke="#ced4da"/>`).join('')}</svg>`,
   bchung: `<svg viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80" rx="6" fill="#40916c" stroke="#1b4332" stroke-width="3"/><path d="M10 37 h80 M10 63 h80 M37 10 v80 M63 10 v80" stroke="#f1dca7" stroke-width="5"/><path d="M14 14 l20 20 M86 14 l-20 20" stroke="#74c69d" stroke-width="2"/></svg>`,
   splat: `<svg viewBox="0 0 100 70"><path d="M20 40 q-14 -16 6 -22 q6 -14 22 -6 q16 -10 26 4 q18 0 12 18 q10 14 -8 18 q-10 12 -26 4 q-16 8 -24 -4 q-16 0 -8 -12Z" fill="#fff8e1" stroke="#e9c46a" stroke-width="2"/><circle cx="50" cy="38" r="13" fill="#ffb703"/></svg>`,
+  nam: `<svg viewBox="0 0 100 100"><path d="M40 52 Q38 80 34 88 Q50 94 66 88 Q62 80 60 52Z" fill="#f3e3c3" stroke="#c9a77c" stroke-width="3"/><path d="M8 56 Q12 18 50 14 Q88 18 92 56 Q70 64 50 62 Q30 64 8 56Z" fill="#7a4a2a" stroke="#4e2c17" stroke-width="3"/><path d="M22 40 Q34 30 44 34M58 26 Q70 30 76 42M40 22 Q50 18 60 20" stroke="#a9744c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M14 54 Q50 66 86 54" stroke="#e8cfa6" stroke-width="4" fill="none"/></svg>`,
   sponge: `<svg viewBox="0 0 100 70"><rect x="10" y="14" width="80" height="44" rx="10" fill="#ffd60a"/><rect x="10" y="44" width="80" height="14" rx="5" fill="#52b788"/>${[24, 44, 64, 80, 34, 56].map((x, i) => `<circle cx="${x}" cy="${24 + (i % 3) * 7}" r="3" fill="#e9c46a"/>`).join('')}</svg>`,
   spoon: `<svg viewBox="0 0 100 100"><ellipse cx="30" cy="30" rx="20" ry="14" transform="rotate(-40 30 30)" fill="#adb5bd" stroke="#6c757d" stroke-width="3"/><path d="M44 44 L88 88" stroke="#6c757d" stroke-width="9" stroke-linecap="round"/></svg>`
 };
@@ -280,11 +281,10 @@ act({ id: 'kitchen', zone: 'P', brain: 'R', ic: '🍲', name: 'Bếp Việt', su
   run() {
     const me = this;
     const ING = [['pho', PA.pho, 'Bánh phở'], ['bo', '🥩', 'Thịt bò'], ['ga', '🍗', 'Thịt gà'], ['ca', '🐟', 'Cá'], ['tom', '🦐', 'Tôm'], ['trung', '🥚', 'Trứng'],
-      ['gao', '🍚', 'Gạo'], ['cachua', '🍅', 'Cà chua'], ['hanh', '🧅', 'Hành'], ['rau', '🥬', 'Rau'], ['ot', '🌶️', 'Ớt'], ['chanh', '🍋', 'Chanh'], ['carot', '🥕', 'Cà rốt'], ['nam', '🍄', 'Nấm'],
+      ['gao', '🍚', 'Gạo'], ['cachua', '🍅', 'Cà chua'], ['hanh', '🧅', 'Hành'], ['rau', '🥬', 'Rau'], ['ot', '🌶️', 'Ớt'], ['chanh', '🍋', 'Chanh'], ['carot', '🥕', 'Cà rốt'], ['nam', PA.nam, 'Nấm hương'],
       ['la', PA.la, 'Lá dong'], ['nep', PA.nep, 'Gạo nếp'], ['dau', PA.dau, 'Đỗ xanh'], ['thit', '🥓', 'Thịt lợn']];
-    const { tok, root } = pStage(me, '🍲', 'Kéo đồ ăn vào nồi, bật bếp. Lá dong, gạo nếp, đỗ xanh, thịt đặt lên mâm để gói bánh chưng.', 'kitchen',
+    const { tok, root } = pStage(me, '🍲', 'Kéo đồ ăn thả vào nồi, vặn núm bật bếp. Lá dong, gạo nếp, đỗ xanh, thịt đặt lên mâm để gói bánh chưng.', 'kitchen',
       `<div class="pshelf">${ING.map(g => `<div class="psp ing" data-ing="${g[0]}" title="${g[2]}">${g[1]}</div>`).join('')}</div>
-      <div class="counter"></div>
       <div class="stove"><div class="pot2" data-z="pot"><div class="lid"></div><div class="inpot"></div><div class="psteam">♨️</div></div><div class="flame">🔥</div><button class="knob" data-knob>🔘</button></div>
       <div class="pboard" data-z="board"><span class="knife">🔪</span></div>
       <div class="bcmat" data-z="bc"><div class="bcslots">${['la', 'nep', 'dau', 'thit'].map(k => `<i data-s="${k}">${ING.find(g => g[0] === k)[1]}</i>`).join('')}</div><button class="bcbtn" data-bc>🎁 Gói bánh</button></div>
@@ -321,7 +321,7 @@ act({ id: 'kitchen', zone: 'P', brain: 'R', ic: '🍲', name: 'Bếp Việt', su
     };
     const dOpt = { drop: onDrop };
     $$('.psp', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.innerHTML, 0, 0, 'small ing', { k: 'ing', ing: s.dataset.ing }), dOpt));
-    const sponge = pItem(root, PA.sponge, 88, 58, 'tool', { k: 'sponge' }); pDrag(sponge, root, dOpt);
+    const sponge = pItem(root, PA.sponge, 70, 82, 'tool', { k: 'sponge' }); pDrag(sponge, root, dOpt);
     pTap($('[data-knob]', root), () => { fire = !fire; stove.classList.toggle('on', fire); fire ? tone([120, 160, 200], .08, 'sawtooth', .05) : sfx.tick(); if (fire) PSay.say('fireOn'); drawPot(); pTick(me); });
     pClick(potEl, e => { if (!cooked) { sfx.boing(); return; } const d = dish(); const r = pRel(root, potEl);
       const el = pItem(root, `<span class="bowl">${PLAY_DISH[d][1]}</span><small>${PLAY_DISH[d][0]}</small>`, 0, 0, 'dish', { k: 'dish', has: pot.join(',') }); pPut(el, root, r.x + r.w * .5, r.y - 40); pDrag(el, root, dOpt);

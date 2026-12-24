@@ -1579,3 +1579,12 @@ body.ghome #scene .hills,body.ghome #scene .field,body.ghome #scene .sun{display
 .wpch{display:flex;gap:16px;justify-content:center;margin-top:10px}
 .wpc{border:none;width:80px;height:70px;border-radius:18px;background:#fff;box-shadow:0 4px 0 #0002;font-size:32px;font-weight:900;color:#283044}
 .wpc.good{background:#b9f6ca}.wpc.bad{background:#ffcdd2;animation:bump .4s}
+/* bếp: đồ vật đặt trên mặt bàn thật của hình nền */
+.pr.kitchen .stove{top:50%;height:36%}
+.pr.kitchen .pboard{top:71%;height:13%}
+.pr.kitchen .bcmat{top:60%;height:24%}
+.pr.kitchen .sink{top:63%;height:21%}
+.bcbtn{opacity:.85;font-size:16px;padding:6px 12px;box-shadow:0 3px 0 #1b4332;text-shadow:0 1px 1px #0005}
+/* tiệm tóc: cột kiểu tóc không bị cắt */
+.slstyles{grid-template-columns:repeat(2,minmax(0,1fr));scrollbar-width:none;box-sizing:border-box}.slstyles::-webkit-scrollbar{display:none}
+.slstyles .slw{min-width:0}.slstyles .slw img{max-width:100%}

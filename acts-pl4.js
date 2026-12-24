@@ -38,7 +38,7 @@ act({ id: 'salon', zone: 'P', brain: 'R', ic: '💇‍♀️', name: 'Tiệm tó
         <div class="sface"><img alt="" draggable="false"></div><img class="wf" alt="" draggable="false"><i class="sblush"></i><i class="sglit"></i><i class="mkshadow l"></i><i class="mkshadow r"></i><i class="mklip"></i>
         <svg class="mklash" viewBox="0 0 678 700"><g class="ls1"><path d="M232 266l-12-10M244 260l-8-12M258 256l-4-12M274 255l0-12M288 258l4-11"/><path d="M392 258l-4-11M406 255l0-12M422 256l4-12M436 260l8-12M448 266l12-10"/></g></svg>
         <i class="mkspark"></i></div>`;
-    const { tok, root } = pStage(me, '💇‍♀️', 'Chạm kiểu tóc bên trái để đổi tóc, chạm màu để nhuộm. Kéo lược, máy sấy, kéo, máy uốn vào tóc bạn nhỏ. Kéo phụ kiện cài lên tóc nhé.', 'salon',
+    const { tok, root } = pStage(me, '💇‍♀️', 'Chạm kiểu tóc bên trái để đổi tóc, chạm màu để nhuộm. Đưa lược, máy sấy, cây kéo, máy uốn lên tóc bạn nhỏ. Cài phụ kiện lên tóc, bấm ➕ để thêm bạn.', 'salon',
       `<div class="slstyles">${Array.from({ length: 16 }, (_, i) => `<button class="slw" data-w="${i + 1}"><img src="${S}w${i + 1}.webp" alt="" draggable="false"></button>`).join('')}</div>
       <div class="sdolls"></div><div class="slppl"><button data-p="-1">➖</button><span>👭</span><button data-p="1">➕</button></div>
       <div class="sfacebar"><input type="range" min="50" max="300" value="100" class="sfzoom"><button class="sfdone">✅ Xong</button><button class="sfdel">🗑️</button></div>
@@ -94,7 +94,7 @@ act({ id: 'salon', zone: 'P', brain: 'R', ic: '💇‍♀️', name: 'Tiệm tó
           if (!el._done && el._rub > 650) { el._done = 1; toolDone(el.dataset.t, doll); } } else { el._lt = 0; $$('.sdoll', box).forEach(q => q.classList.remove('blow', 'pover')); } },
         drop: (el, z, x, y, ev) => { $$('.sdoll', box).forEach(q => q.classList.remove('pover')); if (!el._done) toolDone(el.dataset.t, el._over ? doll : null); else doll.classList.remove('comb', 'blow'); el.classList.add('pgone'); setTimeout(() => el.remove(), 300); } }));
     /* phụ kiện: kéo cài lên tóc, phóng to thu nhỏ được */
-    const accOpt = { drop: (el, z) => { if (el._over) { sfx.ok(); PSay.say('slAcc'); expr(1); pTick(me); } } };
+    const accOpt = { drop: (el, z, x, y) => { const tr = $('.slacc', root).getBoundingClientRect(), rr = root.getBoundingClientRect(); if (y + rr.top > tr.top - 10 && !el._over) { el.classList.add('pgone'); setTimeout(() => el.remove(), 300); return; } if (el._over) { sfx.ok(); PSay.say('slAcc'); expr(1); pTick(me); } } };
     accOpt.move = (el, ev) => { el._over = inDoll(ev); };
     $$('.slac', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.innerHTML, 0, 0, 'slaccp', {}), accOpt));
     /* trang điểm: son, má hồng, phấn mắt, lông mi, kim tuyến mặt */
