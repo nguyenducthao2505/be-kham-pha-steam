@@ -19,7 +19,7 @@ Mỗi lần ba mẹ nhắn "làm tiếp", Claude lấy đợt tiếp theo trong 
 
 ## Đợt tiếp theo (ưu tiên từ trên xuống)
 - [~] Đợt A – Khoa học: còn lại Chu trình tự nhiên (vòng tuần hoàn nước động), Ngày và đêm (Trái Đất quay), Thời tiết.
-- [~] Đợt B – Toán: còn lại Toán có lời văn (minh họa động), Lịch (thứ ngày tháng tương tác).
+- [~] Đợt B – Toán: đã có Toán có lời văn minh họa động (v1.31); còn lại Lịch (thứ ngày tháng tương tác).
 - [ ] Đợt C – Trí não: Mê cung nhiều cấp + bản đồ tự sinh, Tháp Hà Nội có đếm bước tối ưu, Cờ ca-rô AI 3 mức, Thám tử nhí nhiều vụ án.
 - [ ] Đợt D – Ngôn ngữ: Ghép vần có đánh vần bằng giọng, Tập tô chữ có chấm điểm nét, Truyện của bé có lật trang và câu hỏi hiểu bài.
 - [ ] Đợt E – Công nghệ & Kỹ thuật: Lập trình cho Mít thêm vòng lặp/điều kiện, Thắp sáng bóng đèn dạng mạch nối tiếp/song song, Xây tháp có vật lý.

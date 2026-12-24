@@ -322,7 +322,7 @@ withExplore('states', (box) => {
   box.innerHTML = `<div class="stx"><div class="stpot"><div class="stin" id="stin">🧊🧊🧊</div><div class="stfire" id="stf"></div></div><div class="stth"><div class="stmer" id="stm"></div><b id="stt">-10°C</b></div></div>
     <input type="range" min="-20" max="120" value="-10" class="stsl" data-ex="t"><div class="row"><span>❄️ Làm lạnh</span><span style="flex:1"></span><span>🔥 Đun nóng</span></div><div class="exinfo" id="exi">Kéo thanh trượt để đun nóng hoặc làm lạnh</div>`;
   let last = -1; const upd = v => { $('#stt').textContent = v + '°C'; $('#stm').style.height = ((v + 20) / 140 * 100) + '%'; $('#stf').style.opacity = v > 20 ? (v - 20) / 100 : 0;
-    const st = v < 0 ? 0 : v < 100 ? 1 : 2; $('#stin').innerHTML = ['🧊🧊🧊', '💧💧💧', '<span class="steam">💨💨💨</span>'][st]; $('#stin').className = 'stin s' + st;
+    const st = v < 0 ? 0 : v < 100 ? 1 : 2; $('#stin').innerHTML = ['🧊🧊🧊', '💧💧💧', '<span class="stvap">💨💨💨</span>'][st]; $('#stin').className = 'stin s' + st;
     if (st !== last) { if (last === 2 && st === 1) Voice.say(PLAY_SAY.stfact[3]); else Voice.say(PLAY_SAY.stfact[st]); $('#exi').textContent = PLAY_SAY.stfact[st]; last = st; tone([300 + st * 200], .1, 'sine', .1); } };
   $('.stsl', box).oninput = e => upd(+e.target.value); upd(-10);
 });
@@ -389,3 +389,28 @@ withPractice('ruler', 4, '📏 Kéo thước để đo', (area, done) => {
   $$('.rlkeys button', area).forEach(b => b.onclick = () => done(+b.dataset.v === L));
 });
 PLAY_SAY.rl = ['Bút chì', 'Bút màu', 'Củ cà rốt', 'Bàn chải', 'Quả chuối', 'Chìa khóa'].map(n => n + ' dài bao nhiêu xăng ti mét? Na kéo thước lại đo nhé.');
+/* --- Toán có lời văn: minh họa động --- */
+const WPI = [['🍎', 'quả táo'], ['🍬', 'cái kẹo'], ['🎈', 'quả bóng bay'], ['🐟', 'con cá'], ['🌸', 'bông hoa'], ['🚗', 'chiếc ô tô'], ['🐥', 'chú gà con'], ['⭐', 'ngôi sao']];
+const WPW = ['Na', 'Bin', 'Bông', 'bạn Tí', 'bà'];
+withPractice('wordprob', 4, '📝 Xem minh họa rồi tìm đáp số', (area, done) => {
+  const [ic, nm] = pick(WPI), who = pick(WPW), add = Math.random() < .55;
+  let a = rnd(add ? 2 : 5, add ? 9 : 14), b = add ? rnd(1, Math.min(8, 18 - a)) : rnd(1, a - 1); const ans = add ? a + b : a - b;
+  const q = add ? `${who} có ${a} ${nm}. ${pick(['Mẹ cho thêm', 'Bạn tặng thêm', 'Bố mua thêm'])} ${b} ${nm}. Hỏi ${who} có tất cả bao nhiêu ${nm}?`
+    : `${who} có ${a} ${nm}. ${pick([`${who} cho bạn`, `${who} đã dùng`, 'Bay mất'])} ${b} ${nm}. Hỏi ${who} còn lại bao nhiêu ${nm}?`;
+  const Q = q.replace(/(^|\. )(\p{Ll})/gu, (m, p, c) => p + c.toUpperCase());
+  area.innerHTML = `<div class="ckq wpq">${Q}</div><div class="wpstage"><div class="wpg wpa"></div><div class="wpop">${add ? '➕' : '➖'}</div><div class="wpg wpb"></div></div>
+    <div class="wpbar"><button class="wpplay">▶️ Xem lại</button><span class="wpeq">${a} ${add ? '+' : '−'} ${b} = <b>?</b></span></div><div class="wpch"></div>`;
+  const A = $('.wpa', area), B = $('.wpb', area); let busy = false;
+  const play = async () => { if (busy) return; busy = true; A.innerHTML = ''; B.innerHTML = ''; area.classList.remove('wpdone');
+    Voice.say(Q);
+    for (let i = 0; i < a; i++) { A.insertAdjacentHTML('beforeend', `<i class="wpi" style="animation-delay:${i * .12}s">${ic}</i>`); }
+    await sleep(a * 120 + 900); if (!area.isConnected) return;
+    if (add) { for (let i = 0; i < b; i++) { B.insertAdjacentHTML('beforeend', `<i class="wpi wpin" style="animation-delay:${i * .18}s">${ic}</i>`); tone([600 + i * 60], .05, 'triangle', .06); await sleep(180); } }
+    else { const L = [...A.children].slice(-b); for (const [i, el] of L.entries()) { el.classList.add('wpout'); el.style.animationDelay = i * .18 + 's'; tone([700 - i * 40], .05, 'triangle', .06); await sleep(180); } }
+    busy = false; };
+  pTap($('.wpplay', area), play);
+  const opts = shuffle([...new Set([ans, ans + 1, Math.max(0, ans - 1), ans + 2])].slice(0, 3)); if (!opts.includes(ans)) opts[0] = ans;
+  $('.wpch', area).innerHTML = shuffle(opts).map(v => `<button class="wpc" data-v="${v}">${v}</button>`).join('');
+  $$('.wpc', area).forEach(bt => pTap(bt, () => { const ok = +bt.dataset.v === ans; bt.classList.add(ok ? 'good' : 'bad'); if (ok) $('.wpeq b', area).textContent = ans; done(ok); }));
+  play();
+});

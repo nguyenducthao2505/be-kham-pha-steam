@@ -95,6 +95,9 @@ function pStage(me, icon, tip, cls, inner) {
   const tok = ++screenTok; played(me.id); me._n = 0; PSay.t = Date.now() + 2500;
   $('#app').innerHTML = `<div class="quiz pl">${topBar(icon, tip)}<div class="pr ${cls}" id="pr">${inner}</div></div>`;
   const root = $('#pr'); root.addEventListener('contextmenu', e => e.preventDefault());
+  /* ngón thứ hai đặt ở bất kỳ đâu trên màn chơi cũng chụm/xòe/xoay được đồ đang cầm */
+  root.addEventListener('pointerdown', e => { const g = $('.pi.pgrab', root); if (!g || g.contains(e.target) || !g._pts || g._pts.size !== 1) return;
+    e.stopPropagation(); e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch (_) {} g._pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); g._pin = null; }, true);
   /* khung chơi lấp đầy phần màn hình còn lại */
   const app = $('#app'); app.scrollTop = 0;
   const fitH = () => { if (!root.isConnected) return removeEventListener('resize', fitH); const pb = parseFloat(getComputedStyle(app).paddingBottom) || 0;
