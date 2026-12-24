@@ -12,11 +12,13 @@ Mỗi lần ba mẹ nhắn "làm tiếp", Claude lấy đợt tiếp theo trong 
 
 ## Đã làm
 - v1.24–1.27: Phòng chơi của Na (19 trò), 9 trò học mới, Hành trình học, Báo cáo ba mẹ, tiệm tóc dùng mặt bé.
-- v1.28: tự nâng độ khó, chuỗi đúng liên tiếp, Tiếng Anh có giọng bản ngữ và chế độ nghe – chọn.
+- v1.28: tự nâng độ khó, chuỗi đúng liên tiếp, Tiếng Anh có giọng bản ngữ và chế độ nghe – chọn; màn khám phá cho Hệ Mặt Trời, Cơ thể em, Rắn – lỏng – khí (Đợt A phần 1).
+- v1.29: tiệm tóc có trang điểm (son, má, phấn mắt, lông mi, kim tuyến mặt).
+- v1.30: Đợt B – thực hành trước khi đố: kéo kim đồng hồ, trả tiền và thối tiền, tô phần bánh phân số, kéo thước đo độ dài.
 
 ## Đợt tiếp theo (ưu tiên từ trên xuống)
-- [ ] Đợt A – Khoa học: Hệ Mặt Trời (xoay quỹ đạo, so kích thước), Cơ thể em (lắp bộ phận, nội tạng), Chu trình tự nhiên (vòng tuần hoàn nước động), Rắn – lỏng – khí (đun/làm lạnh).
-- [ ] Đợt B – Toán: Phân số (chia bánh kéo thả), Đo độ dài (thước thật), Tiền Việt (mua bán trả tiền thối), Đồng hồ (kéo kim), Toán có lời văn (minh họa động).
+- [~] Đợt A – Khoa học: còn lại Chu trình tự nhiên (vòng tuần hoàn nước động), Ngày và đêm (Trái Đất quay), Thời tiết.
+- [~] Đợt B – Toán: còn lại Toán có lời văn (minh họa động), Lịch (thứ ngày tháng tương tác).
 - [ ] Đợt C – Trí não: Mê cung nhiều cấp + bản đồ tự sinh, Tháp Hà Nội có đếm bước tối ưu, Cờ ca-rô AI 3 mức, Thám tử nhí nhiều vụ án.
 - [ ] Đợt D – Ngôn ngữ: Ghép vần có đánh vần bằng giọng, Tập tô chữ có chấm điểm nét, Truyện của bé có lật trang và câu hỏi hiểu bài.
 - [ ] Đợt E – Công nghệ & Kỹ thuật: Lập trình cho Mít thêm vòng lặp/điều kiện, Thắp sáng bóng đèn dạng mạch nối tiếp/song song, Xây tháp có vật lý.

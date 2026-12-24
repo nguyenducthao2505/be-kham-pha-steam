@@ -326,3 +326,66 @@ withExplore('states', (box) => {
     if (st !== last) { if (last === 2 && st === 1) Voice.say(PLAY_SAY.stfact[3]); else Voice.say(PLAY_SAY.stfact[st]); $('#exi').textContent = PLAY_SAY.stfact[st]; last = st; tone([300 + st * 200], .1, 'sine', .1); } };
   $('.stsl', box).oninput = e => upd(+e.target.value); upd(-10);
 });
+
+/* ================= ĐỢT B: THỰC HÀNH TRƯỚC KHI ĐỐ (Toán – Cuộc sống) ================= */
+/* màn thực hành có nhiều lượt: build(box, next) dựng một lượt, gọi done(ok) khi xong */
+function withPractice(id, rounds, title, buildRound) {
+  withExplore(id, (box, tok) => { let k = 0, score = 0;
+    const go = () => { if (!alive(tok)) return; box.innerHTML = `<div class="prhead">${title} · ${k + 1}/${rounds}</div><div class="prarea"></div>`;
+      buildRound($('.prarea', box), async ok => { if (!alive(tok)) return; if (ok) { score++; sfx.ok(); Voice.praise(); addStar(1, 'L'); Confetti.burst(null, null, 30); } else { sfx.bad(); Voice.retry(); }
+        await sleep(ok ? 1300 : 900); if (!alive(tok)) return; if (ok) k++; if (k >= rounds) { box.innerHTML = `<div class="prdone">🎉 Na làm đúng ${score} lượt thực hành! Bấm 🎯 Đố vui để chơi tiếp nhé.</div>`; Voice.say('Giỏi quá! Bấm đố vui để chơi tiếp nhé.'); } else go(); }); };
+    go(); });
+}
+PLAY_SAY.prDone = ['Giỏi quá! Bấm đố vui để chơi tiếp nhé.'];
+/* --- Đồng hồ: kéo kim --- */
+withPractice('clock', 4, '🕐 Kéo kim đồng hồ', (area, done) => {
+  const h = rnd(1, 12), m = byAge(0, pick([0, 30]), pick([0, 15, 30, 45, 10, 20, 40, 50])); let hh = 12, mm = 0;
+  area.innerHTML = `<div class="ckq">Hãy chỉnh đồng hồ thành <b>${tfmt(h, m)}</b></div><div class="ckwrap"><svg class="ck" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="#fff" stroke="#ff8fab" stroke-width="10"/>
+    ${Array.from({ length: 12 }, (_, k) => { const a = (k + 1) * 30 * Math.PI / 180; return `<text x="${100 + Math.sin(a) * 66}" y="${100 - Math.cos(a) * 66 + 7}" text-anchor="middle" font-size="20" font-weight="800" fill="#283044">${k + 1}</text>`; }).join('')}
+    <line id="hh" x1="100" y1="100" x2="100" y2="56" stroke="#e63946" stroke-width="9" stroke-linecap="round"/><line id="mh" x1="100" y1="100" x2="100" y2="28" stroke="#219ebc" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="100" r="8" fill="#283044"/></svg></div>
+    <div class="row"><span>Kéo kim <b style="color:#219ebc">dài xanh</b> chỉ phút, kim <b style="color:#e63946">ngắn đỏ</b> chỉ giờ</span><button class="btn green" id="ckok">✅</button></div>`;
+  const svg = $('.ck', area); svg.style.touchAction = 'none'; let drag = null;
+  const draw = () => { const ha = ((hh % 12) + mm / 60) * 30 * Math.PI / 180, ma = mm * 6 * Math.PI / 180; const H = $('#hh', area), M = $('#mh', area);
+    H.setAttribute('x2', 100 + Math.sin(ha) * 44); H.setAttribute('y2', 100 - Math.cos(ha) * 44); M.setAttribute('x2', 100 + Math.sin(ma) * 72); M.setAttribute('y2', 100 - Math.cos(ma) * 72); };
+  const ang = e => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return { a: (Math.atan2(q.x - 100, 100 - q.y) * 180 / Math.PI + 360) % 360, r: Math.hypot(q.x - 100, q.y - 100) }; };
+  svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); const { a, r } = ang(e); const ha = ((hh % 12) + mm / 60) * 30; const dh = Math.abs(((a - ha + 540) % 360) - 180), dm = Math.abs(((a - mm * 6 + 540) % 360) - 180); drag = r < 50 && dh < dm + 20 ? 'h' : 'm'; });
+  svg.addEventListener('pointermove', e => { if (!drag) return; const { a } = ang(e); if (drag === 'm') { const nm = Math.round(a / 6 / 5) * 5 % 60; if (nm !== mm) { if (mm > 45 && nm < 15) hh = hh % 12 + 1; if (mm < 15 && nm > 45) hh = (hh + 10) % 12 + 1; mm = nm; tone([1200], .02, 'square', .03); } } else { hh = Math.round(a / 30) || 12; } draw(); });
+  svg.addEventListener('pointerup', () => drag = null); draw();
+  $('#ckok', area).onclick = () => done(hh % 12 === h % 12 && mm === m);
+});
+/* --- Tiền Việt: trả tiền và thối tiền --- */
+withPractice('money', 4, '💵 Đi chợ trả tiền', (area, done) => {
+  const ITEMS = [['🥖', 'Bánh mì', [5, 10, 15]], ['🍜', 'Bát phở', [25, 30, 35]], ['🥛', 'Hộp sữa', [8, 10, 12]], ['🍉', 'Quả dưa hấu', [20, 25, 30]], ['📒', 'Quyển vở', [5, 8, 10]], ['🧸', 'Gấu bông', [45, 50, 60]]];
+  const it = pick(ITEMS), price = pick(it[2]) * 1000; const change = AGE() >= 3 && Math.random() < .5; const paid = change ? (price < 20000 ? 20000 : price < 50000 ? 50000 : 100000) : 0; const need = change ? paid - price : price; let sum = 0;
+  const NV = [1000, 2000, 5000, 10000, 20000, 50000].filter(v => v <= Math.max(need, 1000));
+  area.innerHTML = `<div class="mnshop"><span class="mnit">${it[0]}</span><div><b>${it[1]}</b><div class="mnprice">${vnd(price)}</div>${change ? `<div class="mnpaid">Khách đưa ${money(paid)}</div>` : ''}</div></div>
+    <div class="ckq">${change ? `Na hãy <b>thối lại</b> cho khách bao nhiêu tiền?` : `Na hãy <b>trả đúng</b> số tiền`}</div><div class="mntray" id="mnt"><i>Chạm tờ tiền để đặt vào đây</i></div><div class="mnsum">Tổng: <b id="mns">0đ</b></div>
+    <div class="mnnotes">${NV.map(v => `<button class="mnn" data-v="${v}">${money(v)}</button>`).join('')}</div><div class="row"><button class="btn red" id="mnc">↺</button><button class="btn green" id="mnok">✅</button></div>`;
+  Voice.say(change ? `Khách mua ${it[1].toLowerCase()} giá ${price / 1000} nghìn, đưa ${paid / 1000} nghìn. Na thối lại bao nhiêu?` : `${it[1]} giá ${price / 1000} nghìn đồng. Na trả tiền nào!`);
+  const tr = $('#mnt', area); $$('.mnn', area).forEach(b => b.onclick = () => { const v = +b.dataset.v; sum += v; if (tr.querySelector('i')) tr.innerHTML = ''; tr.insertAdjacentHTML('beforeend', money(v)); $('#mns', area).textContent = vnd(sum); sfx.pop(); });
+  $('#mnc', area).onclick = () => { sum = 0; tr.innerHTML = '<i>Chạm tờ tiền để đặt vào đây</i>'; $('#mns', area).textContent = '0đ'; };
+  $('#mnok', area).onclick = () => { if (sum !== need) Voice.say(sum > need ? 'Nhiều quá rồi, bớt ra một chút nhé!' : 'Còn thiếu, thêm tiền nữa nhé!'); done(sum === need); };
+});
+PLAY_SAY.mn = ['Nhiều quá rồi, bớt ra một chút nhé!', 'Còn thiếu, thêm tiền nữa nhé!'];
+/* --- Phân số: tô phần bánh --- */
+withPractice('fraction', 4, '🍕 Tô phần bánh', (area, done) => {
+  const n = pick(byAge([2, 3, 4], [2, 3, 4, 6, 8], [3, 4, 5, 6, 8, 10])), k = rnd(1, n - 1); const on = new Set();
+  const sl = i => { const a0 = i / n * 2 * Math.PI - Math.PI / 2, a1 = (i + 1) / n * 2 * Math.PI - Math.PI / 2; return `M100 100 L${100 + 90 * Math.cos(a0)} ${100 + 90 * Math.sin(a0)} A90 90 0 ${1 / n > .5 ? 1 : 0} 1 ${100 + 90 * Math.cos(a1)} ${100 + 90 * Math.sin(a1)}Z`; };
+  area.innerHTML = `<div class="ckq">Hãy tô màu <b class="frac">${k}/${n}</b> cái bánh</div><svg class="frsvg" viewBox="0 0 200 200">${Array.from({ length: n }, (_, i) => `<path d="${sl(i)}" data-i="${i}"/>`).join('')}</svg><button class="btn green" id="frok">✅</button>`;
+  Voice.say(`Hãy tô màu ${k} phần ${n} cái bánh.`);
+  $$('.frsvg path', area).forEach(p => p.addEventListener('pointerdown', () => { const i = +p.dataset.i; on.has(i) ? on.delete(i) : on.add(i); p.classList.toggle('on', on.has(i)); sfx.pop(); }));
+  $('#frok', area).onclick = () => done(on.size === k);
+});
+for (let n = 2; n <= 10; n++) for (let k = 1; k < n; k++) PLAY_SAY['fr' + k + n] = [`Hãy tô màu ${k} phần ${n} cái bánh.`];
+/* --- Đo độ dài: kéo thước đo đồ vật --- */
+withPractice('ruler', 4, '📏 Kéo thước để đo', (area, done) => {
+  const OBJ = [['✏️', 'Bút chì'], ['🖍️', 'Bút màu'], ['🥕', 'Củ cà rốt'], ['🪥', 'Bàn chải'], ['🍌', 'Quả chuối'], ['🔑', 'Chìa khóa']]; const o = pick(OBJ), L = rnd(byAge(3, 2, 2), byAge(8, 12, 15));
+  area.innerHTML = `<div class="ckq">${o[1]} dài bao nhiêu xăng-ti-mét?</div><div class="rlwrap" id="rlw"><div class="rlobj" style="width:${(L * 6 * .94).toFixed(2)}%">${o[0].repeat(1)}<i></i></div><div class="rlruler" id="rlr">${Array.from({ length: 16 }, (_, i) => `<b style="left:${i * 6}%">${i}</b>`).join('')}</div></div>
+    <div class="rlkeys">${Array.from({ length: 15 }, (_, i) => `<button data-v="${i + 1}">${i + 1}</button>`).join('')}</div>`;
+  Voice.say(o[1] + ' dài bao nhiêu xăng ti mét? Na kéo thước lại đo nhé.');
+  const rr = $('#rlr', area), w = $('#rlw', area); let x = 30; rr.style.left = x + '%'; rr.style.touchAction = 'none';
+  rr.addEventListener('pointerdown', e => { rr.setPointerCapture(e.pointerId); const r = w.getBoundingClientRect(), x0 = e.clientX, s = x;
+    const mv = ev => { x = Math.max(-10, Math.min(60, s + (ev.clientX - x0) / r.width * 100)); rr.style.left = x + '%'; }; const up = () => { rr.removeEventListener('pointermove', mv); rr.removeEventListener('pointerup', up); }; rr.addEventListener('pointermove', mv); rr.addEventListener('pointerup', up); });
+  $$('.rlkeys button', area).forEach(b => b.onclick = () => done(+b.dataset.v === L));
+});
+PLAY_SAY.rl = ['Bút chì', 'Bút màu', 'Củ cà rốt', 'Bàn chải', 'Quả chuối', 'Chìa khóa'].map(n => n + ' dài bao nhiêu xăng ti mét? Na kéo thước lại đo nhé.');

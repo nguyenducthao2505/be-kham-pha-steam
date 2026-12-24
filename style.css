@@ -1537,3 +1537,17 @@ body.ghome #scene .hills,body.ghome #scene .field,body.ghome #scene .sun{display
 .sltabs{position:absolute;left:calc(min(150px,22%) + 14px);bottom:70px;z-index:21;display:flex;gap:6px}.sltabs button{border:none;background:#fff;border-radius:14px;padding:3px 10px;font-size:20px;display:flex;flex-direction:column;align-items:center;box-shadow:0 2px 6px #0002}
 .sltabs button small{font-size:10px;font-weight:800;color:#c04a7a}.sltabs button.on{background:#ffe0ee}
 .slac.sticker{font-size:32px}
+/* thực hành toán */
+.prhead{font:900 20px system-ui;background:#fff;border-radius:14px;padding:4px 14px;box-shadow:0 2px 6px #0002}.prarea{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.prdone{background:#fff;border-radius:18px;padding:20px;font-size:22px;font-weight:800;box-shadow:0 4px 12px #0002}
+.ckq{font-size:22px;background:#fff;border-radius:14px;padding:6px 14px}.ckq b{color:#e0457b;font-size:1.2em}
+.ck{width:min(42vh,70vw);touch-action:none}
+.mnshop{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:8px 16px}.mnit{font-size:56px}.mnprice{font:900 26px system-ui;color:#e63946}.mnpaid{margin-top:4px}
+.mntray{min-height:70px;min-width:300px;max-width:90vw;background:#fff8;border:3px dashed #adb5bd;border-radius:14px;display:flex;flex-wrap:wrap;gap:4px;padding:4px;align-items:center;justify-content:center}.mnsum{font-weight:900;font-size:20px}
+.mnnotes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.mnn{border:none;background:none;padding:0}
+.frsvg{width:min(40vh,70vw)}.frsvg path{fill:#ffe8cc;stroke:#c97c3a;stroke-width:2;cursor:pointer;transition:fill .2s}.frsvg path.on{fill:#ff8fab}.frac{display:inline-flex;align-items:center;gap:1px}
+.rlwrap{position:relative;width:min(90vw,800px);height:150px;background:#fff8;border-radius:16px;overflow:hidden}
+.rlobj{position:absolute;left:12%;top:16px;height:46px;display:flex;align-items:center;justify-content:center;font-size:38px;background:#ffe8cc;border-radius:23px;border:3px solid #c97c3a}
+.rlruler{position:absolute;bottom:10px;width:94%;height:56px;background:repeating-linear-gradient(90deg,#333 0 2px,transparent 2px 6%) 0 0/100% 40% no-repeat,#ffd166;border-radius:8px;cursor:grab;box-shadow:0 3px 8px #0003}
+.rlruler b{position:absolute;bottom:4px;translate:-50% 0;font-size:13px}
+.rlkeys{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:700px}.rlkeys button{width:52px;height:46px;border:none;border-radius:12px;background:#fff;font:900 20px system-ui;box-shadow:0 2px 6px #0002}
