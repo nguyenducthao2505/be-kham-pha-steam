@@ -14,8 +14,12 @@ const SL_COL = [
 ];
 const SL_ACC = ['no', 'vuongmien', 'bangdo', 'kepsao', 'kepbuom', 'hoasen', 'mulen', 'murong', 'kinh', 'taitho'];
 const SL_TOOL = [['luoc', 'Lược'], ['maysay', 'Máy sấy'], ['keo', 'Kéo'], ['uon', 'Máy uốn'], ['xit', 'Kim tuyến'], ['phan', 'Phấn má']];
+const MK = [['lip', '#e5486a', '#e5486a', 'Son hồng'], ['lip', '#c1121f', '#c1121f', 'Son đỏ'], ['lip', '#f4845f', '#f4845f', 'Son cam đào'], ['lip', '#9d4edd', '#9d4edd', 'Son tím'],
+  ['blush', '#ff6fa0', '#ff8fab', 'Má hồng'], ['blush', '#ff9f7a', '#ffb38a', 'Má đào'], ['eye', '#b388eb', '#b388eb', 'Phấn mắt tím'], ['eye', '#72c6ef', '#72c6ef', 'Phấn mắt xanh'], ['eye', '#ffb3c6', '#ffb3c6', 'Phấn mắt hồng'], ['eye', '#ffd166', 'linear-gradient(135deg,#ffd166,#fff3b0,#e9c46a)', 'Nhũ vàng'],
+  ['lash', '1', '#fff', 'Lông mi', '👁️'], ['lash', '2', '#fff', 'Mi cong dài', '🦋'], ['spark', '1', '#fff', 'Kim tuyến mặt', '✨'], ['clear', '', '#fff', 'Tẩy trang', '🧽']];
 const SL_SHORT = [1, 9, 12, 16, 5, 11, 14], SL_CURL = [6, 12, 8, 16, 4];
 Object.assign(PLAY_SAY, {
+  mkLip: ['Tô son xinh quá!', 'Môi hồng xinh xinh!'], mkBlush: ['Đánh má hồng nào!'], mkEye: ['Thoa phấn mắt lấp lánh!'], mkLash: ['Thêm lông mi cong vút!'], mkSpark: ['Kim tuyến lấp lánh trên má!'], mkClear: ['Tẩy trang sạch sẽ rồi!'],
   slOpen: ['Chào mừng đến tiệm tóc của Na! Hôm nay bạn muốn kiểu tóc nào nhỉ?'],
   slStyle: ['Kiểu tóc mới xinh quá!', 'Ôi, đẹp ghê!', 'Mình thích kiểu này lắm!', 'Trông thật đáng yêu!'],
   slColor: ['Nhuộm màu mới nào!', 'Màu tóc này đẹp quá!'],
@@ -31,12 +35,16 @@ act({ id: 'salon', zone: 'P', brain: 'R', ic: '💇‍♀️', name: 'Tiệm tó
     const { tok, root } = pStage(me, '💇‍♀️', 'Chạm kiểu tóc bên trái để đổi tóc, chạm màu để nhuộm. Kéo lược, máy sấy, kéo, máy uốn vào tóc bạn nhỏ. Kéo phụ kiện cài lên tóc nhé.', 'salon',
       `<div class="slstyles">${Array.from({ length: 16 }, (_, i) => `<button class="slw" data-w="${i + 1}"><img src="${S}w${i + 1}.webp" alt="" draggable="false"></button>`).join('')}</div>
       <div class="sdoll" data-z="doll"><img class="wb" alt="" draggable="false"><img class="dbody" src="${S}b0.webp" alt="" draggable="false"><img class="cap" src="${S}cap.webp" alt="" draggable="false">
-        <div class="sface"><img alt="" draggable="false"></div><img class="wf" alt="" draggable="false"><i class="sblush"></i><i class="sglit"></i></div>
+        <div class="sface"><img alt="" draggable="false"></div><img class="wf" alt="" draggable="false"><i class="sblush"></i><i class="sglit"></i><i class="mkshadow l"></i><i class="mkshadow r"></i><i class="mklip"></i>
+        <svg class="mklash" viewBox="0 0 678 700"><g class="ls1"><path d="M232 266l-12-10M244 260l-8-12M258 256l-4-12M274 255l0-12M288 258l4-11"/><path d="M392 258l-4-11M406 255l0-12M422 256l4-12M436 260l8-12M448 266l12-10"/></g></svg>
+        <i class="mkspark"></i></div>
       <div class="sfacebar"><input type="range" min="50" max="300" value="100" class="sfzoom"><button class="sfdone">✅ Xong</button><button class="sfdel">🗑️</button></div>
       <div class="slright"><div class="slcols">${SL_COL.map(c => `<button class="slc" data-c="${c[0]}" style="background:${c[1]}"></button>`).join('')}</div>
         <div class="sltools">${SL_TOOL.map(t => `<div class="psp sltool" data-t="${t[0]}">${pG('sl-' + t[0], '✂️')}<small>${t[1]}</small></div>`).join('')}</div>
         <button class="slface">🙂<small>Mặt của Na</small></button><input type="file" accept="image/*" class="sffile" hidden><button class="slphoto">📸</button></div>
-      <div class="slacc">${SL_ACC.map(a => `<div class="psp slac" data-a="${a}">${pG('sl-' + a, '🎀')}</div>`).join('')}</div><div class="pkflash"></div>`);
+      <div class="slacc">${SL_ACC.map(a => `<div class="psp slac" data-a="${a}">${pG('sl-' + a, '🎀')}</div>`).join('')}${['⭐', '💖', '🌸', '🦋'].map(e => `<div class="psp slac sticker" data-a="st">${e}</div>`).join('')}</div>
+      <div class="slmk">${MK.map(m => `<button class="mkb" data-k="${m[0]}" data-v="${m[1]}" style="--c:${m[2]}" title="${m[3]}">${m[4] || ''}</button>`).join('')}</div>
+      <div class="sltabs"><button class="on" data-t="acc">🎀<small>Phụ kiện</small></button><button data-t="mk">💄<small>Trang điểm</small></button></div><div class="pkflash"></div>`);
     const doll = $('.sdoll', root), body = $('.dbody', root);
     let exprT = 0;
     const expr = (i, ms = 1400) => { body.src = S + 'b' + i + '.webp'; clearTimeout(exprT); if (i) exprT = setTimeout(() => body.src = S + 'b0.webp', ms); };
@@ -81,6 +89,16 @@ act({ id: 'salon', zone: 'P', brain: 'R', ic: '💇‍♀️', name: 'Tiệm tó
     const accOpt = { drop: (el, z) => { if (z === doll || el._over) { sfx.ok(); PSay.say('slAcc'); expr(1); pTick(me); } } };
     accOpt.move = (el, ev) => { el._over = inDoll(ev); };
     $$('.slac', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.innerHTML, 0, 0, 'slaccp', {}), accOpt));
+    /* trang điểm: son, má hồng, phấn mắt, lông mi, kim tuyến mặt */
+    const mk = Object.assign({ lip: '', blush: '', eye: '', lash: '', spark: '' }, store.get('salonMk', {}));
+    const paintMk = () => { doll.style.setProperty('--lip', mk.lip || 'transparent'); doll.style.setProperty('--blush', mk.blush || '#ff6fa0'); doll.style.setProperty('--eye', mk.eye || 'transparent');
+      doll.classList.toggle('blush', !!mk.blush || !!st.blush); doll.classList.toggle('mklashon', !!mk.lash); doll.classList.toggle('lash2', mk.lash === '2'); doll.classList.toggle('mksparkon', !!mk.spark); store.set('salonMk', mk); };
+    $$('.sltabs button', root).forEach(b => pTap(b, () => { $$('.sltabs button', root).forEach(x => x.classList.toggle('on', x === b)); root.classList.toggle('mkmode', b.dataset.t === 'mk'); sfx.flip(); }));
+    $$('.mkb', root).forEach(b => pTap(b, () => { const k = b.dataset.k, v = b.dataset.v;
+      if (k === 'clear') { Object.keys(mk).forEach(q => mk[q] = ''); st.blush = 0; save(); PSay.say('mkClear', true); for (let i = 0; i < 6; i++) setTimeout(() => { const r = pRel(root, doll); pFloat(root, '🫧', r.x + r.w * (.3 + Math.random() * .4), r.y + r.h * .45, 'up'); }, i * 90); }
+      else { mk[k] = mk[k] === v ? '' : v; PSay.say({ lip: 'mkLip', blush: 'mkBlush', eye: 'mkEye', lash: 'mkLash', spark: 'mkSpark' }[k], true); }
+      paintMk(); expr(pick([1, 3]), 1200); tone([880, 1175], .06, 'triangle', .1); const r = pRel(root, doll); pFloat(root, '✨', r.x + r.w / 2, r.y + r.h * .5, 'up'); pTick(me); }));
+    paintMk();
     /* khuôn mặt thật của bé: ảnh chỉ lưu trong máy (bộ nhớ của app), không gửi đi đâu */
     const face = $('.sface', root), fimg = $('img', face), fb = $('.sfacebar', root); let F = store.get('salonFaceT', { x: 0, y: 0, s: 100 });
     const showFace = () => { const d = store.get('salonFace', ''); doll.classList.toggle('hasface', !!d); if (d) fimg.src = d; fimg.style.transform = `translate(${F.x}%,${F.y}%) scale(${F.s / 100})`; $('.sfzoom', root).value = F.s; };

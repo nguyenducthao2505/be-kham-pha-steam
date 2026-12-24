@@ -1522,3 +1522,18 @@ body.ghome #scene .hills,body.ghome #scene .field,body.ghome #scene .sun{display
 .stin.s1{background:#90e0ef}.stin.s2{background:#e9ecef}.steam{display:inline-block;animation:pbub 1.4s infinite}.stfire{position:absolute;left:30px;right:30px;bottom:0;height:36px;background:radial-gradient(ellipse at 50% 100%,#ff6b00,#ffd60a 50%,transparent 70%);opacity:0;animation:pwig .3s infinite}
 .stth{position:relative;width:30px;height:180px;background:#fff;border-radius:15px;border:3px solid #adb5bd}.stmer{position:absolute;left:0;right:0;bottom:0;background:#e63946;transition:height .2s}.stth b{position:absolute;left:40px;top:40%;white-space:nowrap;font:900 20px system-ui}
 .stsl{width:min(520px,80vw)}
+/* trang điểm */
+.sdoll.blush .sblush{background:radial-gradient(circle at 34% 52%,color-mix(in srgb,var(--blush,#ff6fa0) 45%,transparent) 0 5%,transparent 9.5%),radial-gradient(circle at 66% 52%,color-mix(in srgb,var(--blush,#ff6fa0) 45%,transparent) 0 5%,transparent 9.5%)}
+.mklip{position:absolute;left:44.6%;top:55.3%;width:11%;height:3.8%;border-radius:50% 50% 45% 45%/40% 40% 60% 60%;background:var(--lip,transparent);mix-blend-mode:multiply;opacity:.6;filter:blur(1.5px);pointer-events:none;transition:background .4s}
+.mkshadow{position:absolute;top:37.4%;width:14%;height:4.6%;border-radius:50% 50% 40% 40%;background:radial-gradient(ellipse at 50% 70%,var(--eye,transparent) 30%,transparent 72%);opacity:.75;filter:blur(2px);pointer-events:none;transition:background .4s}
+.mkshadow.l{left:31%}.mkshadow.r{left:54.7%}
+.mklash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .3s}.mklash path{fill:none;stroke:#2a1a14;stroke-width:2.6;stroke-linecap:round}
+.sdoll.mklashon .mklash{opacity:1}.sdoll.lash2 .mklash path{stroke-width:3.4}.mklash g{transform:translate(0,40px)}.sdoll.lash2 .mklash g{transform:translate(0,38px) scale(1.08);transform-origin:50% 40%}
+.mkspark{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 30% 47%,#fff 0 .6%,transparent 1%),radial-gradient(circle at 36% 56%,#ffe9a8 0 .5%,transparent .9%),radial-gradient(circle at 70% 47%,#fff 0 .6%,transparent 1%),radial-gradient(circle at 64% 56%,#ffd6f5 0 .5%,transparent .9%),radial-gradient(circle at 40% 36%,#fff 0 .4%,transparent .8%),radial-gradient(circle at 60% 36%,#fff 0 .4%,transparent .8%)}
+.sdoll.mksparkon .mkspark{opacity:1;animation:slgl 1.2s linear infinite}
+.slmk{display:none;position:absolute;left:calc(min(150px,22%) + 14px);right:calc(min(150px,22%) + 14px);bottom:6px;z-index:20;gap:6px;overflow-x:auto;padding:6px;background:#fff9;border-radius:16px;justify-content:center;flex-wrap:wrap}
+.pr.mkmode .slmk{display:flex}.pr.mkmode .slacc{display:none}
+.mkb{width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 2px 6px #0003;font-size:22px}.mkb[data-k="lip"]{border-radius:40% 40% 50% 50%}
+.sltabs{position:absolute;left:calc(min(150px,22%) + 14px);bottom:70px;z-index:21;display:flex;gap:6px}.sltabs button{border:none;background:#fff;border-radius:14px;padding:3px 10px;font-size:20px;display:flex;flex-direction:column;align-items:center;box-shadow:0 2px 6px #0002}
+.sltabs button small{font-size:10px;font-weight:800;color:#c04a7a}.sltabs button.on{background:#ffe0ee}
+.slac.sticker{font-size:32px}
