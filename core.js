@@ -19,7 +19,7 @@ if (!settings.childName) { settings.childName = 'Na'; store.set('settings', sett
 if (!store.get('subsOff1')) { settings.subs = false; store.set('settings', settings); store.set('subsOff1', 1); }
 const progress = Object.assign({ stars: 0, left: 0, right: 0, stats: {}, stickers: [] }, store.get('progress', {}));
 /* Cấp tuổi: 1 = 5–6 tuổi, 2 = 7–8 tuổi, 3 = 9–10 tuổi */
-const AGE = () => settings.age || 1;
+const AGE = () => Math.min(3, (settings.age || 1) + (window.__boost || 0));
 const byAge = (a, b, c) => [a, b, c === undefined ? b : c][AGE() - 1];
 function save() { store.set('settings', settings); store.set('progress', progress); }
 

@@ -155,7 +155,7 @@ const Timer = {
     if (settings.limit && !this.unlocked && (Date.now() - this.start) / 60000 >= settings.limit && !$('.sleep')) this.rest();
   },
   rest() {
-    ++screenTok; runCleanups(); Hand.stop();
+    ++screenTok; runCleanups(); Hand.stop(); window.__boost = 0;
     const m = document.createElement('div'); m.className = 'sleep';
     Voice.say(NARR_MISC.sleep);
     m.innerHTML = `<div class="moon">🌙</div>${Array.from({ length: 12 }, (_, k) => `<i class="tw" style="left:${rnd(2, 96)}%;top:${rnd(2, 60)}%;animation-delay:${k * .3}s">✦</i>`).join('')}
@@ -167,7 +167,7 @@ const Timer = {
 
 /* ---- Điều hướng ---- */
 function route() {
-  ++screenTok; runCleanups(); Hand.stop();
+  ++screenTok; runCleanups(); Hand.stop(); window.__boost = 0;
   const h = location.hash || '#/'; const app = $('#app');
   app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); app.scrollTop = 0;
   const p = h.slice(2).split('/');

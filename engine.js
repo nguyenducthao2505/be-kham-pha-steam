@@ -17,6 +17,10 @@ async function runQuiz(act, opt) {
   let score = 0;
   const app = $('#app');
   played(act.id);
+  /* tự nâng độ khó khi bé đã làm tốt trò này */
+  { const s = progress.stats[act.id] || {}; const acc = s.total ? s.ok / s.total : 0; window.__boost = s.total >= 40 && acc >= .92 ? 2 : s.total >= 16 && acc >= .85 ? 1 : 0;
+    if (window.__boost && (settings.age || 1) < 3) setTimeout(() => alive(tok) && toast('⬆️ Na giỏi quá, Mít tăng độ khó lên nhé!'), 900); }
+  let streak = 0;
   const first = firstTime(act.id);
   for (let i = 0; i < rounds; i++) {
     if (!alive(tok)) return;
@@ -51,7 +55,7 @@ async function runQuiz(act, opt) {
     });
     if (!alive(tok)) return;
     stat(act.id, res);
-    if (res) { score++; addStar(1, act.brain); }
+    if (res) { score++; addStar(1, act.brain); streak++; if (streak >= 3 && streak % 3 === 0) { toast(`🔥 ${streak} câu đúng liên tiếp!`); if (streak % 6 === 0) addStar(1, act.brain); } } else streak = 0;
   }
   if (alive(tok)) finish(act, score, rounds);
 }

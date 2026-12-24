@@ -101,14 +101,18 @@ act({ id: 'alpha', zone: 'L', brain: 'L', ages: [1, 2], ic: '🔤', name: 'Bản
   } });
 
 const EN = [['🐱', 'cat'], ['🐶', 'dog'], ['🐟', 'fish'], ['🐦', 'bird'], ['🐘', 'elephant'], ['🐄', 'cow'], ['🦆', 'duck'], ['🐒', 'monkey'], ['🍎', 'apple'], ['🍌', 'banana'], ['🥭', 'mango'], ['🍊', 'orange'], ['🚗', 'car'], ['🚌', 'bus'], ['✈️', 'plane'], ['🚲', 'bike'], ['☀️', 'sun'], ['🌙', 'moon'], ['⭐', 'star'], ['🌳', 'tree'], ['🌸', 'flower'], ['🏠', 'house'], ['📚', 'book'], ['✏️', 'pencil'], ['🎒', 'bag'], ['⚽', 'ball'], ['🥛', 'milk'], ['🍚', 'rice'], ['🍞', 'bread'], ['🥚', 'egg'], ['👁️', 'eye'], ['👂', 'ear'], ['👃', 'nose'], ['✋', 'hand'], ['🦶', 'foot'], ['🔴', 'red'], ['🔵', 'blue'], ['🟢', 'green'], ['🟡', 'yellow'], ['🖤', 'black'], ['🤍', 'white'], ['1️⃣', 'one'], ['2️⃣', 'two'], ['3️⃣', 'three'], ['🔟', 'ten'], ['🏫', 'school'], ['👩‍🏫', 'teacher'], ['👨‍⚕️', 'doctor'], ['🌧️', 'rain'], ['❄️', 'snow']];
-act({ id: 'english', zone: 'L', brain: 'L', ages: [2, 3], ic: '🇬🇧', name: 'Tiếng Anh vui', sub: 'Hình ↔ từ tiếng Anh',
+act({ id: 'english', zone: 'L', brain: 'L', ages: [2, 3], ic: '🇬🇧', name: 'Tiếng Anh vui', sub: 'Nghe, đọc, chọn hình tiếng Anh',
   run() {
-    runQuiz(this, { rounds: 10, make(i) {
-      const [p, w] = pick(EN); const rev = i % 2 === 1;
-      if (rev) return { q: txt(w, 'read en'), tip: 'Từ tiếng Anh này là hình nào?', cols: byAge(3, 3, 4), options: choices(p, EN.map(x => x[0]), byAge(3, 3, 4)).map(o => ({ html: I(o.v), ok: o.ok })) };
-      return { q: `<span class="big">${I(p)}</span>`, tip: 'Hình này tiếng Anh là gì?', cols: byAge(3, 3, 4), options: choices(w, EN.map(x => x[1]), byAge(3, 3, 4)).map(o => ({ html: txt(o.v, 'word2 en'), ok: o.ok })) };
+    const en = w => Voice.say('[en]' + w);
+    runQuiz(this, { rounds: 12, make(i) {
+      const [p, w] = pick(EN); const mode = i % 3;
+      if (mode === 2) { setTimeout(() => en(w), 900); return { q: `<button class="big enplay" onclick="Voice.say('[en]${w}')">🔊</button>`, tip: 'Nghe từ tiếng Anh rồi chọn hình đúng. Chạm loa để nghe lại.', cols: byAge(3, 3, 4),
+        options: choices(p, EN.map(x => x[0]), byAge(3, 3, 4)).map(o => ({ html: I(o.v), ok: o.ok })), after: ok => ok && en(w) }; }
+      if (mode === 1) { setTimeout(() => en(w), 900); return { q: txt(w, 'read en'), tip: 'Từ tiếng Anh này là hình nào?', cols: byAge(3, 3, 4), options: choices(p, EN.map(x => x[0]), byAge(3, 3, 4)).map(o => ({ html: I(o.v), ok: o.ok })), after: ok => ok && en(w) }; }
+      return { q: `<span class="big">${I(p)}</span>`, tip: 'Hình này tiếng Anh là gì?', cols: byAge(3, 3, 4), options: choices(w, EN.map(x => x[1]), byAge(3, 3, 4)).map(o => ({ html: txt(o.v, 'word2 en'), ok: o.ok })), after: ok => ok && en(w) };
     } });
   } });
+window.EXTRA_SAY = (window.EXTRA_SAY || []).concat(EN.map(x => '[en]' + x[1]));
 
 /* ---------------- CUỘC SỐNG & THẾ GIỚI ---------------- */
 function clockSVG(h, m) {

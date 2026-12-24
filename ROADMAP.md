@@ -1,0 +1,25 @@
+# Lộ trình phát triển Bé Khám Phá STEAM
+
+Mỗi lần ba mẹ nhắn "làm tiếp", Claude lấy đợt tiếp theo trong danh sách dưới đây, nâng cấp, kiểm thử trên máy ảo, rồi dựng APK mới.
+
+## Tiêu chí chung cho mọi trò
+1. Hình ảnh 3D đồng bộ (Gemini), không còn hình phẳng/emoji rời rạc ở vị trí chính.
+2. Có lời dẫn tiếng Việt, gọi tên Na, giải thích khi sai (vì sao đúng/sai).
+3. Độ khó tăng dần: 3 cấp tuổi + tự nâng khi làm tốt (đã có cho trò dạng câu đố, v1.28).
+4. Có thử thách mở rộng / chế độ sáng tạo tự do, không chỉ chọn đáp án.
+5. Thưởng: chuỗi đúng liên tiếp, sao, huy hiệu Hành trình.
+6. Kiểm thử: không lỗi trên máy ảo; thao tác ngón tay to, rõ trên máy tính bảng.
+
+## Đã làm
+- v1.24–1.27: Phòng chơi của Na (19 trò), 9 trò học mới, Hành trình học, Báo cáo ba mẹ, tiệm tóc dùng mặt bé.
+- v1.28: tự nâng độ khó, chuỗi đúng liên tiếp, Tiếng Anh có giọng bản ngữ và chế độ nghe – chọn.
+
+## Đợt tiếp theo (ưu tiên từ trên xuống)
+- [ ] Đợt A – Khoa học: Hệ Mặt Trời (xoay quỹ đạo, so kích thước), Cơ thể em (lắp bộ phận, nội tạng), Chu trình tự nhiên (vòng tuần hoàn nước động), Rắn – lỏng – khí (đun/làm lạnh).
+- [ ] Đợt B – Toán: Phân số (chia bánh kéo thả), Đo độ dài (thước thật), Tiền Việt (mua bán trả tiền thối), Đồng hồ (kéo kim), Toán có lời văn (minh họa động).
+- [ ] Đợt C – Trí não: Mê cung nhiều cấp + bản đồ tự sinh, Tháp Hà Nội có đếm bước tối ưu, Cờ ca-rô AI 3 mức, Thám tử nhí nhiều vụ án.
+- [ ] Đợt D – Ngôn ngữ: Ghép vần có đánh vần bằng giọng, Tập tô chữ có chấm điểm nét, Truyện của bé có lật trang và câu hỏi hiểu bài.
+- [ ] Đợt E – Công nghệ & Kỹ thuật: Lập trình cho Mít thêm vòng lặp/điều kiện, Thắp sáng bóng đèn dạng mạch nối tiếp/song song, Xây tháp có vật lý.
+- [ ] Đợt F – Nghệ thuật & Cuộc sống: Vẽ tranh thêm cọ/hình dán 3D, Sáng tác nhạc lưu bài, Kỹ năng an toàn dạng tình huống, Phân loại rác có thùng 3D.
+- [ ] Đợt G – Hình ảnh: thay emoji trong các trò dạng câu đố bằng tranh 3D (Gemini) theo từng chủ đề.
+- [ ] Đợt H – Tiếng Anh mở rộng: thêm chủ đề (màu, số, gia đình, trường học), câu ngắn, trò nghe – nói.

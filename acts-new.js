@@ -292,3 +292,37 @@ function reportPage() {
     ${weak ? `<div class="rpsug"><b>Gợi ý tuần này:</b> khu <b>${weak.z.n}</b> bé chơi ít nhất. Thử: ${sug.map(a => `<button class="btn blue" onclick="go('#/a/${a.id}')">${a.ic} ${a.name}</button>`).join(' ')}</div>` : ''}
     <div class="row"><button class="btn blue" onclick="go('#/journey')">🗺️ Hành trình</button><button class="btn green" onclick="go('#/')">🏠</button></div></div>`;
 }
+
+/* ================= ĐỢT A: KHÁM PHÁ TRƯỚC KHI ĐỐ (Khoa học) ================= */
+/* bọc một trò dạng câu đố: hiện màn khám phá tương tác trước, bấm "Đố vui" mới vào câu đố */
+function withExplore(id, build) {
+  const a = ACTS.find(x => x.id === id); if (!a) return; const orig = a.run;
+  a.run = function () { const me = this; const tok = ++screenTok;
+    $('#app').innerHTML = `<div class="quiz nw explore">${topBar(`${a.ic} ${a.name}`, 'Chạm vào từng thứ để khám phá. Hiểu rồi thì bấm 🎯 Đố vui nhé!')}<div class="nwbox exbox"></div><button class="btn green exgo">🎯 Đố vui</button></div>`;
+    build($('.exbox'), tok); $('.exgo').onclick = () => orig.call(me); $('#hintBtn').onclick = () => Hand.tap($('.exbox [data-ex]') || $('.exgo'), 2); };
+}
+const PFACT = ['Sao Thủy ở gần Mặt Trời nhất, nhỏ nhất, một năm chỉ có 88 ngày.', 'Sao Kim nóng nhất, sáng nhất trên bầu trời đêm, còn gọi là sao Mai, sao Hôm.', 'Trái Đất là ngôi nhà của chúng ta, có nước, không khí và sự sống.',
+  'Sao Hỏa có màu đỏ vì đất có nhiều gỉ sắt.', 'Sao Mộc to nhất, có một cơn bão khổng lồ màu đỏ.', 'Sao Thổ có vành đai rất đẹp làm từ băng và đá.', 'Sao Thiên Vương nằm nghiêng, lăn quanh Mặt Trời.', 'Sao Hải Vương xa nhất, lạnh nhất và có gió rất mạnh.'];
+PLAY_SAY.pfact = PFACT.concat(['Mặt Trời là một ngôi sao khổng lồ, chiếu sáng và sưởi ấm cho các hành tinh.']);
+withExplore('space', (box, tok) => {
+  box.innerHTML = `<div class="sol"><div class="sun2x" data-ex="sun">☀️</div>${PLANETS.map((p, i) => `<div class="orb" style="--r:${17 + i * 4.4}%;--t:${6 + i * 3.2}s;animation-delay:-${(i * 2.3).toFixed(1)}s"><div class="pl" data-ex="${i}">${planet(i, false)}</div></div>`).join('')}</div><div class="exinfo" id="exi">Chạm Mặt Trời hoặc một hành tinh</div>`;
+  $$('[data-ex]', box).forEach(el => el.addEventListener('pointerdown', e => { e.stopPropagation(); const k = el.dataset.ex; const t = k === 'sun' ? PLAY_SAY.pfact[8] : PFACT[+k];
+    $('#exi').innerHTML = `<b>${k === 'sun' ? 'Mặt Trời' : PLANETS[+k][0]}</b>: ${t}`; Voice.say(t); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); sfx.pop(); }));
+});
+const BFACT = [['🧠', 'Não', 50, 9, 'Não giúp em suy nghĩ, nhớ bài và điều khiển cả cơ thể.'], ['👀', 'Mắt', 50, 15, 'Mắt giúp em nhìn thấy màu sắc và mọi vật.'], ['🫁', 'Phổi', 40, 34, 'Phổi giúp em hít thở không khí.'],
+  ['🫀', 'Tim', 56, 36, 'Tim đập thình thịch để bơm máu đi khắp cơ thể.'], ['🍽️', 'Dạ dày', 50, 47, 'Dạ dày nghiền nhỏ thức ăn để nuôi cơ thể.'], ['💪', 'Cơ bắp', 22, 42, 'Cơ bắp giúp em chạy nhảy, cầm nắm.'], ['🦴', 'Xương', 60, 74, 'Bộ xương nâng đỡ cơ thể, giúp em đứng thẳng.'], ['✋', 'Bàn tay', 80, 52, 'Bàn tay để cầm, viết, vẽ và vẫy chào.']];
+PLAY_SAY.bfact = BFACT.map(b => b[4]);
+withExplore('body', (box) => {
+  box.innerHTML = `<div class="bodyx"><svg viewBox="0 0 100 100" class="bsil"><circle cx="50" cy="13" r="10"/><rect x="36" y="24" width="28" height="36" rx="10"/><rect x="18" y="26" width="10" height="30" rx="5"/><rect x="72" y="26" width="10" height="30" rx="5"/><rect x="38" y="58" width="10" height="36" rx="5"/><rect x="52" y="58" width="10" height="36" rx="5"/></svg>
+    ${BFACT.map((b, i) => `<button class="borg" data-ex="${i}" style="left:${b[2]}%;top:${b[3]}%">${b[0]}</button>`).join('')}</div><div class="exinfo" id="exi">Chạm vào từng bộ phận</div>`;
+  $$('[data-ex]', box).forEach(el => el.addEventListener('pointerdown', () => { const b = BFACT[+el.dataset.ex]; $('#exi').innerHTML = `<b>${b[1]}</b>: ${b[4]}`; Voice.say(b[4]); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); sfx.pop(); if (b[1] === 'Tim') [0, 1, 2].forEach(i => setTimeout(() => tone([80], .12, 'sine', .3), i * 400)); }));
+});
+PLAY_SAY.stfact = ['Nước đá là thể rắn, lạnh dưới 0 độ.', 'Đá tan thành nước, đây là thể lỏng.', 'Nước sôi ở 100 độ, bay hơi thành thể khí.', 'Hơi nước gặp lạnh lại ngưng tụ thành giọt nước.'];
+withExplore('states', (box) => {
+  box.innerHTML = `<div class="stx"><div class="stpot"><div class="stin" id="stin">🧊🧊🧊</div><div class="stfire" id="stf"></div></div><div class="stth"><div class="stmer" id="stm"></div><b id="stt">-10°C</b></div></div>
+    <input type="range" min="-20" max="120" value="-10" class="stsl" data-ex="t"><div class="row"><span>❄️ Làm lạnh</span><span style="flex:1"></span><span>🔥 Đun nóng</span></div><div class="exinfo" id="exi">Kéo thanh trượt để đun nóng hoặc làm lạnh</div>`;
+  let last = -1; const upd = v => { $('#stt').textContent = v + '°C'; $('#stm').style.height = ((v + 20) / 140 * 100) + '%'; $('#stf').style.opacity = v > 20 ? (v - 20) / 100 : 0;
+    const st = v < 0 ? 0 : v < 100 ? 1 : 2; $('#stin').innerHTML = ['🧊🧊🧊', '💧💧💧', '<span class="steam">💨💨💨</span>'][st]; $('#stin').className = 'stin s' + st;
+    if (st !== last) { if (last === 2 && st === 1) Voice.say(PLAY_SAY.stfact[3]); else Voice.say(PLAY_SAY.stfact[st]); $('#exi').textContent = PLAY_SAY.stfact[st]; last = st; tone([300 + st * 200], .1, 'sine', .1); } };
+  $('.stsl', box).oninput = e => upd(+e.target.value); upd(-10);
+});
