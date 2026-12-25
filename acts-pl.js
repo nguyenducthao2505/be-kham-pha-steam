@@ -49,9 +49,10 @@ const PLAY_SAY = {
   pulley: ['Kéo dây xuống thì thùng đi lên. Đó là ròng rọc!'],
   lamp0: ['Tắt hết đèn rồi, tối om!']
 };
+const FDI = k => `<img class="pimg fdi" src="gfx/p/fd-${k}.webp" alt="" draggable="false">`;
 const PLAY_DISH = {
-  phobo: ['Phở bò', '🍜'], phoga: ['Phở gà', '🍜'], canhchua: ['Canh chua cá', '🥣'], comrang: ['Cơm rang trứng', '🍛'], com: ['Cơm trắng', '🍚'],
-  canhtom: ['Canh rau nấu tôm', '🥣'], trung: ['Trứng luộc', '🥚'], rau: ['Rau luộc', '🥗'], lau: ['Lẩu thập cẩm', '🍲']
+  phobo: ['Phở bò', FDI('phobo')], phoga: ['Phở gà', FDI('phobo')], canhchua: ['Canh chua cá', FDI('canh')], comrang: ['Cơm rang trứng', FDI('trung')], com: ['Cơm trắng', FDI('com')],
+  canhtom: ['Canh rau nấu tôm', FDI('canh')], trung: ['Trứng luộc', '🥚'], rau: ['Rau luộc', '🥗'], lau: ['Lẩu thập cẩm', FDI('lau')]
 };
 Object.keys(PLAY_DISH).forEach(k => { PLAY_SAY['dish_' + k] = ['Xong rồi! Món ' + PLAY_DISH[k][0] + ' đây!']; });
 const PLAY_GOODS = [
@@ -96,6 +97,7 @@ function pStage(me, icon, tip, cls, inner) {
   const tok = ++screenTok; played(me.id); me._n = 0; PSay.t = Date.now() + 2500;
   $('#app').innerHTML = `<div class="quiz pl">${topBar(icon, tip)}<div class="pr ${cls}" id="pr">${inner}</div></div>`;
   const root = $('#pr'); root.addEventListener('contextmenu', e => e.preventDefault());
+  setTimeout(() => window.pLife && window.pLife(root, tok), 0);
   /* ngón thứ hai đặt ở bất kỳ đâu trên màn chơi cũng chụm/xòe/xoay được đồ đang cầm */
   root.addEventListener('pointerdown', e => { const g = $('.pi.pgrab', root); if (!g || g.contains(e.target) || !g._pts || g._pts.size !== 1) return;
     e.stopPropagation(); e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch (_) {} g._pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); g._pin = null; }, true);
@@ -280,9 +282,9 @@ act({ id: 'house', zone: 'P', brain: 'R', ic: '🏡', name: 'Nhà của Mít', s
 act({ id: 'kitchen', zone: 'P', brain: 'R', ic: '🍲', name: 'Bếp Việt', sub: 'Nấu phở, gói bánh chưng, dọn rửa',
   run() {
     const me = this;
-    const ING = [['pho', PA.pho, 'Bánh phở'], ['bo', '🥩', 'Thịt bò'], ['ga', '🍗', 'Thịt gà'], ['ca', '🐟', 'Cá'], ['tom', '🦐', 'Tôm'], ['trung', '🥚', 'Trứng'],
-      ['gao', '🍚', 'Gạo'], ['cachua', '🍅', 'Cà chua'], ['hanh', '🧅', 'Hành'], ['rau', '🥬', 'Rau'], ['ot', '🌶️', 'Ớt'], ['chanh', '🍋', 'Chanh'], ['carot', '🥕', 'Cà rốt'], ['nam', PA.nam, 'Nấm hương'],
-      ['la', PA.la, 'Lá dong'], ['nep', PA.nep, 'Gạo nếp'], ['dau', PA.dau, 'Đỗ xanh'], ['thit', '🥓', 'Thịt lợn']];
+    const ING = [['pho', FDI('pho'), 'Bánh phở'], ['bo', '🥩', 'Thịt bò'], ['ga', '🍗', 'Thịt gà'], ['ca', '🐟', 'Cá'], ['tom', '🦐', 'Tôm'], ['trung', '🥚', 'Trứng'],
+      ['gao', '🍚', 'Gạo'], ['cachua', '🍅', 'Cà chua'], ['hanh', '🧅', 'Hành'], ['rau', '🥬', 'Rau'], ['ot', '🌶️', 'Ớt'], ['chanh', '🍋', 'Chanh'], ['carot', '🥕', 'Cà rốt'], ['nam', FDI('nam'), 'Nấm hương'], ['rauthom', FDI('rau'), 'Rau thơm'],
+      ['la', FDI('la'), 'Lá dong'], ['nep', FDI('nep'), 'Gạo nếp'], ['dau', FDI('dau'), 'Đỗ xanh'], ['thit', '🥓', 'Thịt lợn']];
     const { tok, root } = pStage(me, '🍲', 'Kéo đồ ăn thả vào nồi, vặn núm bật bếp. Lá dong, gạo nếp, đỗ xanh, thịt đặt lên mâm để gói bánh chưng.', 'kitchen',
       `<div class="pshelf">${ING.map(g => `<div class="psp ing" data-ing="${g[0]}" title="${g[2]}">${g[1]}</div>`).join('')}</div>
       <div class="stove"><div class="pot2" data-z="pot"><div class="lid"></div><div class="inpot"></div><div class="psteam">♨️</div></div><div class="flame">🔥</div><button class="knob" data-knob>🔘</button></div>
@@ -321,7 +323,7 @@ act({ id: 'kitchen', zone: 'P', brain: 'R', ic: '🍲', name: 'Bếp Việt', su
     };
     const dOpt = { drop: onDrop };
     $$('.psp', root).forEach(sp => pSpawner(sp, root, s => pItem(root, s.innerHTML, 0, 0, 'small ing', { k: 'ing', ing: s.dataset.ing }), dOpt));
-    const sponge = pItem(root, PA.sponge, 70, 82, 'tool', { k: 'sponge' }); pDrag(sponge, root, dOpt);
+    const sponge = pItem(root, FDI('sponge'), 70, 82, 'tool', { k: 'sponge' }); pDrag(sponge, root, dOpt);
     pTap($('[data-knob]', root), () => { fire = !fire; stove.classList.toggle('on', fire); fire ? tone([120, 160, 200], .08, 'sawtooth', .05) : sfx.tick(); if (fire) PSay.say('fireOn'); drawPot(); pTick(me); });
     pClick(potEl, e => { if (!cooked) { sfx.boing(); return; } const d = dish(); const r = pRel(root, potEl);
       const el = pItem(root, `<span class="bowl">${PLAY_DISH[d][1]}</span><small>${PLAY_DISH[d][0]}</small>`, 0, 0, 'dish', { k: 'dish', has: pot.join(',') }); pPut(el, root, r.x + r.w * .5, r.y - 40); pDrag(el, root, dOpt);
@@ -330,7 +332,7 @@ act({ id: 'kitchen', zone: 'P', brain: 'R', ic: '🍲', name: 'Bếp Việt', su
       for (let i = 0; i < 3; i++) { const c = pItem(root, it.innerHTML, 0, 0, 'tiny ing', { k: 'ing', ing: it.dataset.ing }); pPut(c, root, r.x + r.w / 2 + (i - 1) * 26, r.y + r.h / 2 + (i % 2) * 8); pDrag(c, root, dOpt); }
       it.remove(); $('.knife', root).classList.add('chop'); setTimeout(() => $('.knife', root).classList.remove('chop'), 300); tone([900, 700], .04, 'square', .08); PSay.say('chop'); pTick(me); });
     pTap($('[data-bc]', root), () => { if (bc.size < 4) { sfx.boing(); return; } bc.clear(); $$('.bcslots i', root).forEach(i => i.classList.remove('have')); $('.bcmat', root).classList.remove('ready');
-      const r = pRel(root, $('.bcmat', root)); const el = pItem(root, PA.bchung, 0, 0, 'dish big', { k: 'dish' }); pPut(el, root, r.x + r.w / 2, r.y - 30); pDrag(el, root, dOpt);
+      const r = pRel(root, $('.bcmat', root)); const el = pItem(root, FDI('banhchung'), 0, 0, 'dish big', { k: 'dish' }); pPut(el, root, r.x + r.w / 2, r.y - 30); pDrag(el, root, dOpt);
       sfx.win(); Confetti.burst(innerWidth / 2, innerHeight / 2, 40); PSay.say('bcDone', true); addStar(1, me.brain); });
     (function loop() { if (!alive(tok)) return; if (fire && pot.length && !cooked) { cookT++; if (cookT > 240) { cooked = true; drawPot(); sfx.ok(); PSay.say('cooked', true); } } requestAnimationFrame(loop); })();
     setTimeout(() => alive(tok) && pFreeAll(['.stove', '.pboard', '.bcmat', '.sink', '.trash', '.diner'].map(q => $(q, root)), root, {}), 150);

@@ -153,3 +153,38 @@ function pChatLoop(root) {
 }
 window.pInteract = pInteract; window.pChatLoop = pChatLoop; window.pFollowMove = pFollowMove;
 NARR.PLAY_IA = 'Na thả bạn này lên bạn kia để hai bạn ôm nhau, đập tay hay nắm tay. Ba bạn đứng gần nhau sẽ nắm tay nhảy vòng tròn đó!';
+
+/* ===== Nhân vật tự cử động như phim hoạt hình ===== */
+(() => {
+  const EMO = ['💕', '🎵', '😄', '❓', '✨', '💤', '😋', '👋', '⭐', '❗'];
+  const skip = el => el.matches('.pgrab, .psel, .fixed, .scust, .fanim, .ped, .pgone, .mride') || el.dataset.busy;
+  const stopWalk = el => { if (!el._aw) return; const cs = getComputedStyle(el); el.style.transition = ''; el.style.left = cs.left; el.style.top = cs.top; const root = el.parentElement, r = root.getBoundingClientRect(); el.style.left = parseFloat(cs.left) / r.width * 100 + '%'; el.style.top = parseFloat(cs.top) / r.height * 100 + '%'; clearTimeout(el._aw); el._aw = 0; el.classList.remove('walk', 'awalk'); };
+  const act = (el, root) => {
+    const r = root.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight; if (!r.width) return;
+    const x = el.offsetLeft, y = el.offsetTop, roll = Math.random();
+    if (roll < .42) { /* đi dạo */
+      const dx = (Math.random() < .5 ? -1 : 1) * r.width * (.06 + Math.random() * .14), dy = (Math.random() - .5) * r.height * .08;
+      let x0 = 0, x1 = r.width - w, y0 = r.height * .12, y1 = r.height - h;
+      const er = el.getBoundingClientRect(), cx = er.left + er.width / 2, cy = er.top + er.height / 2, rm = $$('.room', root).find(q => { const b = q.getBoundingClientRect(); return cx > b.left && cx < b.right && cy > b.top && cy < b.bottom; });
+      if (rm) { const b = rm.getBoundingClientRect(); x0 = Math.max(0, b.left - r.left - w * .2); x1 = Math.min(r.width - w, b.right - r.left - w * .8); y0 = b.top - r.top + b.height * .25; y1 = b.bottom - r.top - h * .95; }
+      const nx = Math.max(x0, Math.min(x1, x + dx)), ny = Math.max(y0, Math.min(Math.max(y0, y1), y + dy)); if (Math.abs(nx - x) < 10) return;
+      const d = Math.hypot(nx - x, ny - y), ms = Math.max(900, d / (r.width * .12) * 1000);
+      el.classList.toggle('aflip', nx < x); el.classList.add('walk', 'awalk');
+      el.style.transition = `left ${ms}ms linear, top ${ms}ms linear`; el.style.left = nx / r.width * 100 + '%'; el.style.top = ny / r.height * 100 + '%';
+      el._aw = setTimeout(() => { el._aw = 0; el.style.transition = ''; el.classList.remove('walk', 'awalk'); el.classList.add('aland'); setTimeout(() => el.classList.remove('aland'), 350); }, ms);
+    } else if (roll < .55) { el.classList.add('ahop'); setTimeout(() => el.classList.remove('ahop'), 700); }
+    else if (roll < .63) { el.classList.add('aspin'); setTimeout(() => el.classList.remove('aspin'), 900); }
+    else if (roll < .73) { el.classList.add('awave'); setTimeout(() => el.classList.remove('awave'), 1200); }
+    else if (roll < .83) { el.classList.toggle('aflip'); }
+    else { const b = document.createElement('i'); b.className = 'aemo'; b.textContent = EMO[Math.floor(Math.random() * EMO.length)]; el.appendChild(b); setTimeout(() => b.remove(), 1600); }
+  };
+  window.pLife = (root, tok) => {
+    root.addEventListener('pointerdown', e => { const c = e.target.closest && e.target.closest('.pi.awalk'); if (c) stopWalk(c); }, true);
+    const loop = () => {
+      if (!document.body.contains(root) || tok !== screenTok) return;
+      if (!document.hidden) { const L = $$('.pi.char', root).filter(el => !skip(el) && !el._aw && root.contains(el)); for (let n = Math.min(L.length, 1 + (L.length > 4)); n > 0; n--) { const i = Math.floor(Math.random() * L.length); act(L.splice(i, 1)[0], root); } }
+      setTimeout(loop, 1300 + Math.random() * 1200);
+    };
+    setTimeout(loop, 2500);
+  };
+})();

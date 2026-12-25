@@ -209,7 +209,7 @@ act({ id: 'super', zone: 'P', brain: 'LR', ic: '🛒', name: 'Siêu thị của 
 const PFOOD = [['banhmi', '🥖'], ['comnam', '🍙'], ['garan', '🍗'], ['duahau', '🍉'], ['xoi', '🍚'], ['nem', '🌯'], ['traicay', '🍇'], ['banhsn', '🎂'], ['coc', '🥤'], ['kem', '🍦'], ['pho', '🍜'], ['bento', '🍱']];
 const PRAW = [['xien', '🍢'], ['ngo', '🌽'], ['khoai', '🍠'], ['trung', '🥚']];
 const PFUN = [['cho', '🐶', 1], ['meo', '🐱', 1], ['vit', '🐥', 1], ['bong', '⚽'], ['dieu', '🪁'], ['xedap', '🚲'], ['leu', '⛺'], ['ban', '🪑'], ['o', '⛱️'], ['ghe', '🪑'], ['ghita', '🎸'], ['bongbong', '🫧'], ['chumbong', '🎈'], ['mayanh', '📷'], ['loa', '📻'], ['thungda', '🧊']];
-const PHOT = [['rau', '🥬'], ['nam', '🍄'], ['thit', '🥩'], ['ca', '🐟'], ['dauhu', '🧈']];
+const PHOT = [['rau', '🥬'], ['nam', FDI('nam')], ['thit', '🥩'], ['ca', '🐟'], ['dauhu', '🧈']];
 Object.assign(PLAY_SAY, {
   pkOpen: ['Cuối tuần rồi! Cả nhà và các bạn đi picnic nào!'],
   pkSit: ['Ngồi lên thảm nào!', 'Thảm picnic êm quá!'],

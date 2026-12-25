@@ -1588,3 +1588,16 @@ body.ghome #scene .hills,body.ghome #scene .field,body.ghome #scene .sun{display
 /* tiệm tóc: cột kiểu tóc không bị cắt */
 .slstyles{grid-template-columns:repeat(2,minmax(0,1fr));scrollbar-width:none;box-sizing:border-box}.slstyles::-webkit-scrollbar{display:none}
 .slstyles .slw{min-width:0}.slstyles .slw img{max-width:100%}
+/* nhân vật tự cử động */
+.pi.char.aflip>:not(.prz):not(.sbub):not(.sbasket):not(.aemo){scale:-1 1}
+.pi.char.ahop{animation:ahop .7s var(--ease)}
+.pi.char.aspin>:not(.prz):not(.sbub):not(.sbasket):not(.aemo){animation:aspin .9s ease-in-out}
+.pi.char.awave>:not(.prz):not(.sbub):not(.sbasket):not(.aemo){animation:awave .3s ease-in-out 4}
+.pi.char.aland>:not(.prz):not(.sbub):not(.sbasket):not(.aemo){animation:aland .35s ease-out}
+@keyframes ahop{0%,100%{translate:0 0}40%{translate:0 -28%}60%{translate:0 -28%}}
+@keyframes aspin{0%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
+@keyframes awave{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg) translateY(-3%)}}
+@keyframes aland{0%{transform:scale(1.08,.9)}100%{transform:scale(1)}}
+.aemo{position:absolute;left:50%;top:-6%;translate:-50% 0;font-style:normal;font-size:28px;pointer-events:none;animation:aemo 1.6s ease-out forwards;z-index:3}
+@keyframes aemo{0%{opacity:0;transform:translateY(10px) scale(.4)}20%{opacity:1;transform:translateY(0) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+.bowl .fdi{width:70px;height:70px;object-fit:contain}.pi.dish.big .fdi{width:110px;height:110px}
